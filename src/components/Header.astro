@@ -1,0 +1,291 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-icon.png';
+import { site, nav, audiences } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="container bar">
+    <a class="brand" href={withBase('/')} aria-label={`${site.name} home`}>
+      <Image src={logo} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <a class="call" href={site.phone.href}>
+      <span>Call</span>
+      <span class="call-number">{site.phone.display}</span>
+    </a>
+
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu">
+      <span>Menu</span>
+      <span class="menu-icon" aria-hidden="true"></span>
+    </button>
+
+    <nav id="site-menu" class="menu" data-menu aria-label="Primary">
+      <ul class="menu-primary list-plain">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu-audiences">
+        <p class="label" id="menu-audiences-label">Information for</p>
+        <ul class="list-plain" aria-labelledby="menu-audiences-label">
+          {
+            audiences.map((item) => (
+              <li>
+                <a href={withBase(item.href)}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms var(--ease);
+  }
+
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--rule);
+  }
+
+  .bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-rows: 4.5rem;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    justify-self: start;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .brand img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 1.4375rem;
+    font-variation-settings: 'opsz' 28;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .call,
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .call {
+    border: 1px solid var(--teal);
+    background: var(--teal);
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .call:hover {
+    background: var(--teal-deep);
+    border-color: var(--teal-deep);
+    color: var(--white);
+  }
+
+  .call-number {
+    display: none;
+  }
+
+  .menu-toggle {
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  /* Two short bars that cross when the menu is open. */
+  .menu-icon {
+    position: relative;
+    width: 1rem;
+    height: 0.75rem;
+  }
+
+  .menu-icon::before,
+  .menu-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform 200ms var(--ease);
+  }
+
+  .menu-icon::before {
+    top: 0.1875rem;
+  }
+
+  .menu-icon::after {
+    bottom: 0.1875rem;
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-icon::before {
+    transform: translateY(0.14rem) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] .menu-icon::after {
+    transform: translateY(-0.14rem) rotate(-45deg);
+  }
+
+  /* Small screens: the menu is a panel under the bar, closed until asked for.
+     Without scripting, BaseLayout's <noscript> rule leaves it open. */
+  .menu {
+    display: none;
+    grid-column: 1 / -1;
+    padding-block: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--rule);
+  }
+
+  .menu[data-open] {
+    display: block;
+  }
+
+  .menu a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .menu a:hover {
+    color: var(--teal);
+  }
+
+  .menu-primary a {
+    display: block;
+    padding-block: 0.55rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .menu-audiences {
+    margin-top: var(--space-5);
+  }
+
+  .menu-audiences ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-4);
+    margin-top: var(--space-1);
+  }
+
+  .menu-audiences a {
+    display: block;
+    padding-block: 0.5rem;
+  }
+
+  @media (max-width: 23.5rem) {
+    .brand img {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+
+    .brand-name {
+      font-size: 1.25rem;
+    }
+
+    .call,
+    .menu-toggle {
+      padding-inline: 0.7rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .bar {
+      grid-template-columns: auto 1fr auto;
+      grid-template-rows: 5.25rem;
+      column-gap: var(--space-6);
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .call {
+      order: 3;
+    }
+
+    .call-number {
+      display: inline;
+    }
+
+    .menu,
+    .menu[data-open] {
+      display: block;
+      grid-column: auto;
+      justify-self: end;
+      padding: 0;
+      border: 0;
+    }
+
+    .menu-audiences {
+      display: none;
+    }
+
+    .menu-primary {
+      display: flex;
+      gap: clamp(1.1rem, 2.2vw, 2.1rem);
+    }
+
+    .menu-primary a {
+      padding-block: 0.5rem;
+      border-bottom: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 1.0625rem;
+      line-height: 1.3;
+    }
+
+    .menu-primary a:hover,
+    .menu-primary a[aria-current='page'] {
+      border-bottom-color: currentColor;
+    }
+  }
+</style>

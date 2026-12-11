@@ -1,0 +1,133 @@
+---
+import PrivacyNote from './PrivacyNote.astro';
+import { site } from '../data/site';
+
+interface Props {
+  heading: string;
+  body: string;
+  mode?: 'patient' | 'referral' | 'legal' | 'faa';
+}
+
+const { heading, body, mode = 'patient' } = Astro.props;
+
+// Only the email wording and the fax line change by audience; every mode
+// offers a call, an email and the privacy note.
+const emailLabel = {
+  patient: 'Email the office',
+  referral: 'Email the office',
+  legal: 'Email about a legal matter',
+  faa: 'Email about an FAA evaluation',
+}[mode];
+---
+
+<section class="cta tone-stone" data-mode={mode}>
+  <div class="container inner">
+    <div class="copy">
+      <h2>{heading}</h2>
+      <p class="lede">{body}</p>
+    </div>
+
+    <div class="ways">
+      <a class="phone" href={site.phone.href}>
+        <span class="label">Call</span>
+        <span class="number">{site.phone.display}</span>
+      </a>
+      {
+        mode === 'referral' && (
+          <p class="fax">
+            <span class="label">Fax referrals to</span>
+            <span class="number">{site.fax.display}</span>
+          </p>
+        )
+      }
+      <p class="email">
+        <span class="label">{emailLabel}</span>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </p>
+      <PrivacyNote />
+      <p class="note">{site.hours}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    padding-block: var(--section-y);
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .copy h2 {
+    max-width: 16ch;
+  }
+
+  .copy .lede {
+    margin-top: var(--space-5);
+    max-width: 30em;
+    color: var(--text-muted);
+  }
+
+  .ways > * {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .ways > :first-child {
+    border-top-color: var(--rule-strong);
+  }
+
+  .ways > .note {
+    padding-bottom: 0;
+  }
+
+  .ways :global(.privacy-note) {
+    padding-bottom: var(--space-4);
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .phone {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .number {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    font-variant-numeric: lining-nums;
+  }
+
+  .phone:hover .number {
+    color: var(--teal);
+  }
+
+  .fax .number {
+    font-size: var(--step-2);
+  }
+
+  .email a {
+    font-size: var(--step-1);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 64rem) {
+    .inner {
+      grid-template-columns: 6fr 1fr 5fr;
+    }
+
+    .ways {
+      grid-column: 3;
+    }
+  }
+</style>

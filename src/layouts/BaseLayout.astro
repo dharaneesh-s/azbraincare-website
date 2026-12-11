@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  jsonLd?: object;
+}
+
+const { title, description, path, noindex = false, jsonLd } = Astro.props;
+// The canonical URL always names the production origin, whatever the base path.
+// Preview builds set SITE_NOINDEX=1 so they never reach a search index.
+const hideFromSearch = noindex || process.env.SITE_NOINDEX === '1';
+const isHome = path === '/';
+const fullTitle = isHome ? `${site.name} | Board-Certified Neuropsychology in Phoenix` : `${title} | ${site.name}`;
+const canonical = site.url + path;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {hideFromSearch && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+
+    <link rel="icon" href={withBase('/favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Without scripting the menu cannot be opened, so it is shown in full. -->
+    <noscript>
+      <style>
+        [data-menu] {
+          display: block !important;
+        }
+        [data-menu-toggle] {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <Header path={path} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/ui.ts';
+    </script>
+  </body>
+</html>

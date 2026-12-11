@@ -1,0 +1,31 @@
+---
+interface Props {
+  id?: string;
+  tone?: 'paper' | 'stone' | 'ink';
+  width?: 'narrow' | 'wide';
+}
+
+const { id, tone = 'paper', width = 'wide' } = Astro.props;
+---
+
+<section id={id} class:list={['section', `tone-${tone}`]}>
+  <div class:list={['container', { 'container--narrow': width === 'narrow' }]}>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: var(--section-y);
+  }
+
+  /* Two paper sections in a row are separated by a rule, not by a colour change. */
+  .tone-paper + .tone-paper > .container {
+    border-top: 1px solid var(--rule);
+    padding-top: var(--section-y);
+  }
+
+  .tone-paper + .tone-paper {
+    padding-top: 0;
+  }
+</style>

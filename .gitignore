@@ -1,0 +1,10 @@
+.env*
+.DS_Store
+node_modules/
+.superpowers/
+dist/
+.astro/
+test-results/
+playwright-report/
+.claude/settings.local.json
+dist-base/

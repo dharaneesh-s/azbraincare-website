@@ -1,0 +1,68 @@
+/* Design tokens — AZ BrainCare.
+   Palette is built outward from the logo's teal (#52C2CC): the same hue
+   deepened until it holds AA on paper, a blue-green ink, a warm paper,
+   and a desert sand used only for small marks. Contrast ratios are noted
+   against the backgrounds each colour is allowed on. */
+:root {
+  /* Surfaces */
+  --paper: #f6f4ee;
+  --stone: #ece8de;
+  --ink: #12302f;
+  --white: #ffffff;
+
+  /* Text on paper / stone */
+  --text: #12302f; /* 12.8:1 paper, 11.5:1 stone */
+  --text-muted: #4f5f5c; /* 6.1:1 paper, 5.5:1 stone */
+  --teal: #0e6770; /* 6.0:1 paper, 5.4:1 stone — links, primary buttons */
+  --teal-deep: #0a525a; /* 8.1:1 paper — hover, pressed */
+  --clay: #87552f; /* 5.7:1 paper, 5.1:1 stone — small labels only */
+
+  /* Text on ink */
+  --on-ink: #f6f4ee; /* 12.8:1 */
+  --on-ink-muted: #c9d3cf; /* 9.2:1 */
+  --aqua: #7fd0d6; /* 8.0:1 on ink — links on ink; the logo teal, lightened */
+  --sand: #d9b48c; /* 7.3:1 on ink — numerals and small marks */
+
+  /* Rules (decorative, never the only carrier of meaning) */
+  --rule: #cfc9ba;
+  --rule-strong: #12302f;
+  --rule-on-ink: rgb(246 244 238 / 0.24);
+
+  /* Type */
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans: 'Source Sans 3 Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Fluid scale, 390px → 1440px. Body is 18px; headings step by roughly 1.3. */
+  --step--1: 0.9375rem; /* 15px — notes, labels */
+  --step-0: clamp(1.0625rem, 1.04rem + 0.1vw, 1.125rem); /* 17–18px body */
+  --step-1: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem); /* lede */
+  --step-2: clamp(1.5rem, 1.36rem + 0.6vw, 1.875rem); /* h3, questions */
+  --step-3: clamp(1.9375rem, 1.6rem + 1.45vw, 2.875rem); /* h2 */
+  --step-4: clamp(2.625rem, 1.65rem + 4vw, 5.25rem); /* h1 display */
+
+  --leading-body: 1.6;
+  --leading-heading: 1.12;
+  --measure: 62ch;
+
+  /* Space — 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-y: clamp(4rem, 2.6rem + 6vw, 7.5rem);
+  --gutter: clamp(1.25rem, 0.5rem + 3.4vw, 3rem);
+  --container: 76rem;
+  --container-narrow: 44rem;
+  --col-gap: clamp(1.25rem, 0.8rem + 1.6vw, 2.5rem);
+
+  /* Shape and motion */
+  --radius: 3px;
+  --radius-lg: 6px;
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --duration: 480ms;
+}

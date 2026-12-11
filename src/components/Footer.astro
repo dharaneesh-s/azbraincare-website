@@ -1,0 +1,146 @@
+---
+import PrivacyNote from './PrivacyNote.astro';
+import { site, nav, audiences } from '../data/site';
+import { withBase } from '../lib/url';
+
+const { address } = site;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer tone-ink">
+  <div class="container">
+    <div class="columns">
+      <div class="about">
+        <p class="name">{site.name}</p>
+        <p class="note">
+          The neuropsychology practice of {site.clinician.displayName}.
+        </p>
+        <address class="note">
+          {address.street}, {address.suite}<br />
+          {address.city}, {address.region} {address.postal}<br />
+          {site.hours}
+        </address>
+      </div>
+
+      <nav aria-labelledby="footer-services">
+        <h2 class="label" id="footer-services">Practice</h2>
+        <ul class="list-plain">
+          {nav.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-audiences">
+        <h2 class="label" id="footer-audiences">Information for</h2>
+        <ul class="list-plain">
+          {audiences.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="label" id="footer-contact">Contact</h2>
+        <ul class="list-plain" aria-labelledby="footer-contact">
+          <li><a href={site.phone.href}>Call {site.phone.display}</a></li>
+          <li>Fax {site.fax.display}</li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+        <PrivacyNote />
+      </div>
+    </div>
+
+    <p class="emergency">
+      If this is a medical emergency, call 911. For a mental health crisis, call or text 988.
+    </p>
+
+    <div class="legal note">
+      <p>© {year} {site.name}</p>
+      <ul class="list-plain">
+        <li><a href={withBase('/privacy/')}>Website privacy policy</a></li>
+        <li><a href={withBase('/privacy/#notice-of-privacy-practices')}>Notice of Privacy Practices</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-6);
+  }
+
+  .columns {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .about .note {
+    margin-top: var(--space-3);
+    max-width: 22rem;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  h2.label {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    margin-bottom: var(--space-3);
+  }
+
+  li {
+    padding-block: 0.3rem;
+  }
+
+  .site-footer a {
+    color: var(--on-ink);
+    text-decoration-color: var(--rule-on-ink);
+  }
+
+  .site-footer a:hover {
+    color: var(--aqua);
+    text-decoration-color: currentColor;
+  }
+
+  .site-footer :global(.privacy-note) {
+    margin-top: var(--space-3);
+    max-width: 20rem;
+  }
+
+  .emergency {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-on-ink);
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-5);
+  }
+
+  .legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  @media (min-width: 40rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: 4fr 2fr 2.5fr 3.5fr;
+    }
+  }
+</style>

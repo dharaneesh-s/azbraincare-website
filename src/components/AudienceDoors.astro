@@ -1,0 +1,97 @@
+---
+import { audiences } from '../data/site';
+import { withBase } from '../lib/url';
+---
+
+<ul class="doors list-plain" data-reveal>
+  {
+    audiences.map((door) => (
+      <li class="door">
+        <h3>{door.label}</h3>
+        <p>{door.blurb}</p>
+        <a href={withBase(door.href)}>{door.linkLabel}</a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  /* Four equal doors: one ruled row, no cards. Each door is a single
+     target — the link's hit area is stretched over the whole cell. */
+  .doors {
+    display: grid;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .door {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--space-5) var(--space-6);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  h3 {
+    transition: color 160ms var(--ease);
+  }
+
+  p {
+    margin-block: var(--space-3) var(--space-5);
+    color: var(--text-muted);
+    max-width: 30em;
+  }
+
+  a {
+    margin-top: auto;
+    font-weight: 600;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .door:hover h3 {
+    color: var(--teal);
+  }
+
+  .door:has(a:focus-visible) {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+  }
+
+  .door a:focus-visible {
+    outline: none;
+  }
+
+  @media (min-width: 40rem) {
+    .doors {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--col-gap);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .doors {
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .door {
+      padding: var(--space-6) var(--space-6) var(--space-7);
+      border-bottom: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .door:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .door:last-child {
+      padding-right: 0;
+    }
+  }
+</style>

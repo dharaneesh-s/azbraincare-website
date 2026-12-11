@@ -1,0 +1,78 @@
+---
+import PrivacyNote from './PrivacyNote.astro';
+import { site } from '../data/site';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lede: string;
+  actions?: boolean;
+}
+
+const { eyebrow, title, lede, actions = false } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="container">
+    {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
+    <h1>{title}</h1>
+    <div class="body">
+      <p class="lede">{lede}</p>
+      {
+        actions && (
+          <div class="actions">
+            <div class="button-row">
+              <a class="button" href={site.phone.href}>
+                Call {site.phone.display}
+              </a>
+              <a class="button button--quiet" href={`mailto:${site.email}`}>
+                Email the office
+              </a>
+            </div>
+            <PrivacyNote />
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: clamp(3rem, 2rem + 5vw, 6rem) clamp(3rem, 2rem + 4vw, 5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-4);
+  }
+
+  h1 {
+    max-width: 18ch;
+    font-size: clamp(2.5rem, 1.75rem + 3.1vw, 4.5rem);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .actions :global(.privacy-note) {
+    margin-top: var(--space-3);
+    max-width: 26rem;
+  }
+
+  @media (min-width: 64rem) {
+    .body {
+      grid-template-columns: 7fr 5fr;
+      column-gap: var(--col-gap);
+      align-items: start;
+      margin-top: var(--space-7);
+    }
+
+    .actions {
+      justify-self: end;
+    }
+  }
+</style>
