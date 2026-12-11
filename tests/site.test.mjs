@@ -811,3 +811,24 @@ test('checklist covers the wording added in the final fix wave', () => {
     assert.ok(doc.includes(topic), `content-confirmation.md does not cover "${topic}"`);
   }
 });
+
+// Owner's decision (December 2026): the site shows no ratings or reviews of
+// the practice, in its text or its structured data, and its map links open a
+// plain address pin, not the business listing with its rating.
+test('no page shows a rating, a review or a testimonial', () => {
+  for (const { route, html } of pages) {
+    assert.ok(!/aggregateRating|ratingValue|reviewCount|"@type":\s*"Review"/i.test(html), `${route} has rating data in its markup`);
+    const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+    assert.ok(!/\b(testimonials?|star rating|\d(\.\d)? stars?|google reviews?|patient reviews?|leave (us )?a review)\b/i.test(text), `${route} mentions ratings or reviews`);
+  }
+});
+
+test('map links open the address, not the business listing', () => {
+  for (const { route, html } of pages) {
+    for (const href of tags(html, 'a').map((tag) => attr(tag, 'href')).filter((h) => h && h.includes('google.com/maps'))) {
+      const decoded = decodeURIComponent(href.replace(/&amp;/g, '&'));
+      assert.ok(decoded.includes('2400 N Central Ave'), `${route}: map link has no street address: ${href}`);
+      assert.ok(!/BrainCare/i.test(decoded), `${route}: map link names the practice, which opens the rated listing: ${href}`);
+    }
+  }
+});
