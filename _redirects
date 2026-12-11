@@ -1,0 +1,8 @@
+# Redirects for the static host (Cloudflare Pages / Netlify format).
+# Addresses from the previous website, sent to the page that replaced them.
+/services                    /evaluations/  301
+/services/                   /evaluations/  301
+/clinical-neuropsychology    /evaluations/  301
+/clinical-neuropsychology/   /evaluations/  301
+/contact-us                  /contact/      301
+/contact-us/                 /contact/      301
