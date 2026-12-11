@@ -1,0 +1,597 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+
+const { clinician } = site;
+
+// Wording on this page follows the FAA Guide for Aviation Medical Examiners.
+// Statements about this practice's own policies are listed in
+// docs/content-confirmation.md and stay neutral until the owner confirms them.
+const faaLinks = [
+  {
+    label: 'Neurocognitive evaluations',
+    href: 'https://www.faa.gov/ame_guide/dec_cons/disease_prot/neurocog',
+  },
+  {
+    label: 'Psychiatric and psychological evaluations',
+    href: 'https://www.faa.gov/ame_guide/dec_cons/disease_prot/ppevals',
+  },
+];
+
+const glance = [
+  { term: 'Where', detail: 'In person, in Phoenix' },
+  { term: 'Evaluator', detail: 'Independent of your treatment' },
+  { term: 'Payment', detail: 'Self-pay' },
+  { term: 'Coordination', detail: 'With your AME or HIMS AME' },
+];
+
+const evaluated = [
+  'Commercial and private pilots',
+  'Pilot applicants',
+  'Air traffic controllers',
+  'Air traffic controller applicants',
+];
+
+const requesters = [
+  'The FAA',
+  'An aviation medical examiner (AME)',
+  'A Regional Flight Surgeon',
+  'An employer',
+  'The pilot, controller or applicant',
+];
+
+const evaluations = [
+  {
+    name: 'Neurocognitive evaluation',
+    detail:
+      'When the FAA asks whether a medical condition, injury or event has affected thinking skills. Includes CogScreen-AE when the FAA requires it.',
+  },
+  {
+    name: 'Antidepressant (formerly SSRI) protocol',
+    detail: 'Evaluation under the FAA’s protocol for airmen treated with an antidepressant medication.',
+  },
+  {
+    name: 'ADHD',
+    detail: 'Evaluation under the FAA’s protocols for a history of ADHD or of ADHD medication use.',
+  },
+  {
+    name: 'Substance use',
+    detail: 'Evaluation the FAA requests in connection with alcohol or other substance use.',
+  },
+  {
+    name: 'HIV-related neurocognitive evaluation',
+    detail: 'Neurocognitive evaluation the FAA requests in connection with HIV.',
+  },
+  {
+    name: 'Psychological evaluation',
+    detail: 'When the FAA asks for a psychological evaluation, alone or alongside neuropsychological testing.',
+  },
+  {
+    name: 'Follow-up and other evaluations',
+    detail: 'Repeat evaluations, and other evaluations as requested by the FAA.',
+  },
+];
+
+const steps = [
+  {
+    title: 'Call the office',
+    body: 'Tell us who has asked for the evaluation and what kind. Have the FAA’s letter with you if you have received one.',
+  },
+  {
+    title: 'Send the letter and records',
+    body: 'We need the FAA authorization or request letter and the records it calls for before the appointment. The office will arrange a secure way to send them.',
+  },
+  {
+    title: 'Attend in person',
+    body: 'The interview and testing take place at our Phoenix office. The FAA requires these evaluations to be done in person.',
+  },
+  {
+    title: 'The report is written',
+    body: `${clinician.shortName} reviews the records and test results and writes a report that addresses the questions in the FAA’s letter.`,
+  },
+  {
+    title: 'The report is released',
+    body: 'The report goes where you authorize and where the FAA process requires. The office coordinates with your AME or HIMS AME.',
+  },
+];
+
+const documents = [
+  {
+    name: 'FAA authorization or request letter',
+    detail: 'The letter sets out what the evaluation must include. Send every page.',
+  },
+  {
+    name: 'FAA medical file or records',
+    detail: 'The records the FAA holds about you, where the letter asks the evaluator to review them.',
+  },
+  {
+    name: 'Relevant medical and mental health records',
+    detail: 'Records from the doctors and other providers who have treated the condition in question.',
+  },
+  {
+    name: 'Academic records, when requested',
+    detail: 'Only when the FAA’s letter asks for them.',
+  },
+];
+
+const conduct = [
+  {
+    term: 'In person',
+    statement:
+      'FAA evaluations are conducted in person at our Phoenix office, as the FAA requires. They are not offered by video or telephone.',
+  },
+  {
+    term: 'Independence',
+    statement: `${clinician.shortName} does not serve as the treating provider for airmen she evaluates for the FAA.`,
+  },
+  {
+    term: 'Testing',
+    statement:
+      'The tests given are those the FAA’s letter and evaluation specifications call for. CogScreen-AE is administered when the FAA requires it.',
+  },
+  {
+    term: 'Your AME',
+    statement:
+      'With your authorization, the office coordinates with your AME or HIMS AME about what the FAA has requested and where the report is to be sent.',
+  },
+  {
+    term: 'Cost',
+    statement:
+      'Self-pay. FAA evaluations are generally not covered by health insurance; please contact our office about fees.',
+  },
+  {
+    term: 'Confidentiality',
+    statement: 'Evaluation results are shared only as authorized by you and as the FAA process requires.',
+  },
+];
+---
+
+<BaseLayout
+  title="FAA Evaluations for Pilots and Air Traffic Controllers"
+  description="FAA-required psychological and neuropsychological evaluations for pilots, controllers and applicants, conducted in person in Phoenix. What to send and how it works."
+  path="/faa/"
+>
+  <PageHero
+    eyebrow="For pilots and air traffic controllers"
+    title="FAA evaluations"
+    lede="Psychological and neuropsychological evaluations requested by the FAA, conducted in person in Phoenix by a board-certified clinical neuropsychologist."
+    actions
+  />
+
+  <div class="container">
+    <dl class="glance">
+      {
+        glance.map((item) => (
+          <div>
+            <dt class="label">{item.term}</dt>
+            <dd>{item.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+
+  <Section id="who">
+    <div class="split">
+      <div class="split-head">
+        <h2>Who these evaluations are for</h2>
+        <p>
+          The FAA may require a pilot, an air traffic controller or an applicant to have a psychological or
+          neuropsychological evaluation as part of deciding medical certification or clearance.
+        </p>
+        <p>
+          The FAA makes that decision. The evaluation gives the FAA the examination, test results and report it has
+          asked for.
+        </p>
+      </div>
+      <div class="split-body pair">
+        <div>
+          <h3 class="label list-label">Who is evaluated</h3>
+          <ul class="ruled plain-rows list-plain">
+            {evaluated.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 class="label list-label">Who may request an evaluation</h3>
+          <ul class="ruled plain-rows list-plain">
+            {requesters.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="evaluations" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>Evaluations provided</h2>
+        <p>
+          The FAA’s letter states which evaluation is required and what it must include. The evaluation follows the
+          letter.
+        </p>
+        <p>
+          Your letter may also say who is qualified to perform the evaluation. Please read that part to us when you
+          call, so the office can confirm before scheduling that an evaluation here meets the requirement.
+        </p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled rows">
+          {
+            evaluations.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="note after-list">
+          FAA requirements change. For the current requirements, see the FAA Guide for Aviation Medical Examiners:{' '}
+          {
+            faaLinks.map((link, index) => (
+              <>
+                <a href={link.href} rel="noopener noreferrer">
+                  {link.label}
+                </a>
+                {index < faaLinks.length - 1 ? ' and ' : ' (faa.gov).'}
+              </>
+            ))
+          }
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="steps" tone="ink">
+    <div class="steps-head">
+      <h2>How it works</h2>
+      <p class="lede">Five steps, from the first call to the report.</p>
+    </div>
+    <ol class="steps list-plain">
+      {
+        steps.map((step, index) => (
+          <li>
+            <span class="numeral" aria-hidden="true">
+              {index + 1}
+            </span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="timelines">
+      <span class="label">Scheduling and timelines</span>
+      <span>
+        Contact our office for current scheduling and report timelines. If the FAA has given you a deadline, tell us
+        when you call.
+      </span>
+    </p>
+  </Section>
+
+  <Section id="send">
+    <div class="split">
+      <div class="split-head">
+        <h2>What to send or bring</h2>
+        <p>
+          An evaluation cannot be completed without the FAA’s letter and the records it refers to. Please gather them
+          before your appointment.
+        </p>
+        <p class="note">
+          Please don’t send records or case details by email. Call the office and we will arrange a secure way to share
+          them.
+        </p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled rows">
+          {
+            documents.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="conduct">
+    <div class="split">
+      <div class="split-head">
+        <h2>How evaluations are conducted</h2>
+        <p>What you can expect from this office, and what the FAA expects of the evaluation.</p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled terms">
+          {
+            conduct.map((item) => (
+              <div>
+                <dt class="label">{item.term}</dt>
+                <dd>{item.statement}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="ames">
+    <aside class="ame" aria-labelledby="ame-heading">
+      <div class="ame-head">
+        <p class="label">For AMEs</p>
+        <h2 id="ame-heading">Referring an airman</h2>
+      </div>
+      <div class="ame-body">
+        <p>
+          If you are an AME or HIMS AME arranging an evaluation for an airman, call the office to discuss what the FAA
+          has requested. The FAA’s letter and supporting records can be sent by fax.
+        </p>
+        <dl class="ame-contacts">
+          <div>
+            <dt class="label">Office phone</dt>
+            <dd><a href={site.phone.href}>{site.phone.display}</a></dd>
+          </div>
+          <div>
+            <dt class="label">Fax</dt>
+            <dd>{site.fax.display}</dd>
+          </div>
+        </dl>
+        <p class="note">Reports are released with the airman’s authorization and as the FAA process requires.</p>
+      </div>
+    </aside>
+  </Section>
+
+  <CtaBand
+    mode="faa"
+    heading="Arrange an FAA evaluation"
+    body="Call the office with your FAA letter to hand. We will tell you which records to send and how to send them."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- At a glance ---------- */
+  .glance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--col-gap);
+  }
+
+  .glance > div {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .glance dt {
+    margin-bottom: var(--space-1);
+  }
+
+  .glance dd {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  /* ---------- Lists ---------- */
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .pair {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+    align-items: start;
+  }
+
+  .plain-rows li {
+    padding-block: var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .rows dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .rows dd {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    max-width: 38em;
+  }
+
+  .after-list {
+    margin-top: var(--space-4);
+    max-width: 38em;
+  }
+
+  /* ---------- Steps ---------- */
+  .steps-head .lede {
+    margin-top: var(--space-4);
+    color: var(--on-ink-muted);
+  }
+
+  .steps {
+    margin-top: var(--space-7);
+    border-top: 1px solid var(--sand);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule-on-ink);
+  }
+
+  .numeral {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    line-height: 0.95;
+    font-variant-numeric: lining-nums;
+    color: var(--sand);
+  }
+
+  .steps h3 {
+    font-size: var(--step-2);
+  }
+
+  .steps p {
+    margin-top: var(--space-2);
+    max-width: 36em;
+    color: var(--on-ink-muted);
+  }
+
+  .timelines {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+    margin-top: var(--space-6);
+  }
+
+  .timelines span:last-child {
+    max-width: 38em;
+    color: var(--on-ink-muted);
+  }
+
+  /* ---------- Conduct ---------- */
+  .terms > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .terms dd {
+    max-width: 36em;
+  }
+
+  /* ---------- For AMEs ---------- */
+  .ame {
+    display: grid;
+    gap: var(--space-5) var(--col-gap);
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--rule);
+    border-top: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+  }
+
+  .ame h2 {
+    margin-top: var(--space-2);
+    font-size: var(--step-2);
+  }
+
+  .ame-body > p {
+    max-width: 38em;
+  }
+
+  .ame-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-7);
+    margin-block: var(--space-5) var(--space-4);
+  }
+
+  .ame-contacts dd {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+  }
+
+  .ame-contacts a {
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+  }
+
+  .ame-contacts a:hover {
+    color: var(--teal);
+  }
+
+  @media (min-width: 40rem) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .terms > div {
+      grid-template-columns: 9rem 1fr;
+      align-items: baseline;
+    }
+
+    .timelines {
+      grid-template-columns: 14rem 1fr;
+      align-items: baseline;
+    }
+
+    .ame {
+      padding: var(--space-7) var(--space-6);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .glance {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .glance > div {
+      padding-block: var(--space-5);
+      border-bottom: 0;
+    }
+
+    .pair {
+      grid-template-columns: 1fr;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      column-gap: var(--col-gap);
+    }
+
+    .steps li {
+      display: block;
+      padding-block: var(--space-5) 0;
+      border-bottom: 0;
+    }
+
+    .numeral {
+      display: block;
+      font-size: 4.5rem;
+      margin-bottom: var(--space-5);
+    }
+
+    .steps h3 {
+      font-size: var(--step-1);
+      line-height: 1.2;
+    }
+
+    .timelines {
+      margin-top: var(--space-8);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--rule-on-ink);
+    }
+
+    .ame {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      padding: var(--space-7);
+    }
+
+    .ame-head {
+      grid-column: 1 / span 4;
+    }
+
+    .ame-body {
+      grid-column: 6 / -1;
+    }
+  }
+</style>

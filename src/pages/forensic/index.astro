@@ -1,0 +1,455 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+
+const { clinician } = site;
+
+// There is no earlier source text for this page. Everything here is written
+// in neutral professional terms; each statement that implies a practice
+// policy is listed in docs/content-confirmation.md for the owner to confirm.
+const matters = [
+  {
+    name: 'Personal injury and brain injury claims',
+    detail:
+      'Whether, and how far, an injury has affected a person’s thinking, mood or behavior, and what that means for daily life and work.',
+  },
+  {
+    name: 'Questions of cognitive capacity',
+    detail: 'Whether a person has the cognitive abilities a particular decision or task calls for.',
+  },
+];
+
+const components = [
+  {
+    name: 'Records review',
+    detail: 'The records provided by retaining counsel are read before the examination and cited in the report.',
+  },
+  {
+    name: 'Interview and examination',
+    detail: 'A clinical interview with the person being evaluated, conducted in person.',
+  },
+  {
+    name: 'Standardized testing',
+    detail:
+      'Tests of thinking skills, mood and behavior, scored against appropriate normative data. Testing includes measures of effort and response validity.',
+  },
+];
+
+const retain = [
+  {
+    title: 'Contact the office',
+    body: 'Call or email with the names of the parties and counsel and the kind of matter. Please leave case details and records out of email.',
+  },
+  {
+    title: 'Conflict check',
+    body: 'A conflict check is completed before the practice accepts a matter or receives records.',
+  },
+  {
+    title: 'Engagement terms',
+    body: 'Scope, timing and engagement terms are discussed directly with the office. Contact our office for current fees and availability.',
+  },
+];
+
+const records = [
+  { name: 'Medical records', detail: 'Before and after the event in question, including imaging reports.' },
+  { name: 'Educational records', detail: 'Transcripts, testing and school evaluations.' },
+  { name: 'Employment records', detail: 'Job descriptions, performance reviews and attendance.' },
+  { name: 'Prior testing', detail: 'Earlier psychological or neuropsychological evaluations.' },
+  { name: 'Deposition transcripts', detail: 'As relevant to the questions asked.' },
+];
+
+const deliverables = [
+  {
+    title: 'A written report',
+    detail:
+      'The records reviewed, the examination, the test results, and the opinions reached with the reasoning behind them.',
+  },
+  {
+    title: 'Deposition and trial testimony',
+    detail: 'Available on request. Please raise expected dates when you first contact the office.',
+  },
+  {
+    title: 'Curriculum vitae',
+    detail: `${clinician.shortName}’s CV is available on request.`,
+  },
+];
+---
+
+<BaseLayout
+  title="Forensic Neuropsychological Evaluation for Attorneys"
+  description="Independent forensic neuropsychological evaluation in Phoenix for attorneys and legal professionals: scope, how to retain, records reviewed, report and testimony."
+  path="/forensic/"
+>
+  <PageHero
+    eyebrow="For attorneys and legal professionals"
+    title="Forensic neuropsychological evaluation"
+    lede={`Independent evaluation for legal matters by ${clinician.name}, ${clinician.postnominals}, board certified in clinical neuropsychology.`}
+    actions
+  />
+
+  <Section id="independence" tone="ink">
+    <div class="principle">
+      <p class="label">Independence and objectivity</p>
+      <p class="statement">
+        Opinions rest on the records, the examination and the test data. They do not depend on who has retained the
+        practice.
+      </p>
+      <p class="principle-note">
+        A forensic evaluation is not treatment. {clinician.shortName}’s role in a legal matter is that of an
+        independent evaluator, not a treating provider.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="scope">
+    <div class="split">
+      <div class="split-head">
+        <h2>Scope of work</h2>
+        <p>
+          Forensic neuropsychology answers a legal question about a person’s cognitive or psychological functioning
+          with clinical evidence.
+        </p>
+        <p class="note">
+          The matters listed are examples. Call the office to ask whether a particular matter is one the practice can
+          accept.
+        </p>
+      </div>
+      <div class="split-body">
+        <h3 class="label list-label">Examples of matters</h3>
+        <dl class="ruled rows">
+          {
+            matters.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <h3 class="label list-label second-label">What an evaluation involves</h3>
+        <dl class="ruled rows">
+          {
+            components.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="retain" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>How to retain</h2>
+        <p>Retention begins with a call or an email to the office.</p>
+        <dl class="contacts">
+          <div>
+            <dt class="label">Phone</dt>
+            <dd><a href={site.phone.href} class="nowrap">{site.phone.display}</a></dd>
+          </div>
+          <div>
+            <dt class="label">Email</dt>
+            <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="split-body">
+        <ol class="retain list-plain">
+          {
+            retain.map((step, index) => (
+              <li>
+                <span class="numeral" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="records">
+    <div class="split">
+      <div class="split-head">
+        <h2>Records typically reviewed</h2>
+        <p>
+          Retaining counsel provides the records. Which records matter depends on the question; the office will say
+          what is needed once the matter is accepted.
+        </p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled pairs">
+          {
+            records.map((item) => (
+              <div>
+                <dt>{item.name}</dt>
+                <dd>{item.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="deliverables">
+    <h2>What you receive</h2>
+    <ul class="deliverables list-plain">
+      {
+        deliverables.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="test-security" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>Test security and raw data</h2>
+      </div>
+      <div class="split-body flow">
+        <p class="policy">
+          Test materials and raw test data are released only to qualified professionals, consistent with professional
+          and legal guidelines.
+        </p>
+        <p class="muted">
+          Neuropsychological tests work only if their content stays out of general circulation. If opposing counsel
+          has retained a psychologist, raw test data can be sent to that psychologist directly.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="evaluator">
+    <div class="split">
+      <div class="split-head">
+        <h2>The evaluator</h2>
+      </div>
+      <div class="split-body">
+        <p class="evaluator-name">
+          {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>
+        </p>
+        <dl class="ruled credentials">
+          <div>
+            <dt class="label">Board certification</dt>
+            <dd>{clinician.credentials}</dd>
+          </div>
+          <div>
+            <dt class="label">License</dt>
+            <dd>{clinician.license}</dd>
+          </div>
+          <div>
+            <dt class="label">Curriculum vitae</dt>
+            <dd>Available on request</dd>
+          </div>
+        </dl>
+        <p class="more"><a href={withBase('/about/')}>About {clinician.shortName}</a></p>
+      </div>
+    </div>
+  </Section>
+
+  <CtaBand
+    mode="legal"
+    heading="Discuss a matter"
+    body="Call or email the office to begin a conflict check. Fees, availability and engagement terms are discussed directly."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- Independence ---------- */
+  .principle {
+    max-width: 58rem;
+  }
+
+  .statement {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+  }
+
+  .principle-note {
+    margin-top: var(--space-6);
+    max-width: 36em;
+    color: var(--on-ink-muted);
+  }
+
+  /* ---------- Lists ---------- */
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .second-label {
+    margin-top: var(--space-7);
+  }
+
+  .rows dt,
+  .pairs dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .rows dd {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    max-width: 38em;
+  }
+
+  .pairs > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .pairs dd {
+    color: var(--text-muted);
+  }
+
+  /* ---------- Retain ---------- */
+  .contacts {
+    margin-top: var(--space-6);
+  }
+
+  .contacts > div + div {
+    margin-top: var(--space-4);
+  }
+
+  .contacts dd {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    font-variant-numeric: lining-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .contacts a {
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+  }
+
+  .contacts a:hover {
+    color: var(--teal);
+  }
+
+  .retain {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .retain li {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .numeral {
+    font-family: var(--font-serif);
+    font-size: 2.75rem;
+    line-height: 0.95;
+    font-variant-numeric: lining-nums;
+    color: var(--clay);
+  }
+
+  .retain h3 {
+    font-size: var(--step-2);
+  }
+
+  .retain p {
+    margin-top: var(--space-2);
+    max-width: 36em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Deliverables ---------- */
+  .deliverables {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-7);
+  }
+
+  .deliverables li {
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .deliverables p {
+    margin-top: var(--space-3);
+    max-width: 34em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Test security ---------- */
+  .policy {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+  }
+
+  .muted {
+    max-width: 36em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Evaluator ---------- */
+  .evaluator-name {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .credentials > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .more {
+    margin-top: var(--space-5);
+  }
+
+  /* "neuropsychological" is wider than a 320px screen at the hero size. */
+  @media (max-width: 22.5rem) {
+    :global(.page-hero h1) {
+      font-size: 2.125rem;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .pairs > div {
+      grid-template-columns: 14rem 1fr;
+      align-items: baseline;
+    }
+
+    .credentials > div {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .deliverables {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

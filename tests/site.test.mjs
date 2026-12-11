@@ -12,8 +12,6 @@ const ORIGIN = 'https://azbraincare.com';
 // Routes linked from the nav and audience doors that later tasks build.
 // Each task removes the routes it ships; the final task asserts this is empty.
 export const PENDING_ROUTES = [
-  '/forensic/',
-  '/faa/',
   '/about/',
   '/contact/',
   '/privacy/',
@@ -210,4 +208,88 @@ test('physicians page shows fax (602) 847-2586 and referral contents list', () =
     '/physicians/ does not carry the neutral turnaround wording',
   );
   assert.match(physicians.html, /data-mode="referral"/, '/physicians/ should end with the referral CtaBand');
+});
+
+test('faa page states in-person and self-pay and CogScreen-AE', () => {
+  const faa = page('/faa/');
+  assert.ok(faa, 'dist/faa/index.html is missing');
+  const body = text(faa.html);
+  assert.match(body, /in person/i, '/faa/ does not state the in-person requirement');
+  assert.match(body, /self-pay/i, '/faa/ does not state that FAA evaluations are self-pay');
+  assert.ok(
+    body.includes('FAA evaluations are generally not covered by health insurance'),
+    '/faa/ does not carry the neutral insurance wording',
+  );
+  assert.ok(body.includes('CogScreen-AE'), '/faa/ does not mention CogScreen-AE');
+  assert.match(body, /antidepressant \(formerly SSRI\) protocol/i, '/faa/ does not use the current protocol name');
+  assert.ok(
+    body.includes('does not serve as the treating provider for airmen she evaluates for the FAA'),
+    '/faa/ does not carry the evaluator independence statement',
+  );
+  assert.ok(
+    body.includes('Evaluation results are shared only as authorized by you and as the FAA process requires.'),
+    '/faa/ does not carry the confidentiality statement',
+  );
+  assert.match(body, /HIMS AME/, '/faa/ does not mention coordination with the AME / HIMS AME');
+  assert.match(body, /authorization or request letter/i, '/faa/ does not ask for the FAA letter');
+  assert.match(faa.html, /data-mode="faa"/, '/faa/ should end with the FAA CtaBand');
+  const external = tags(faa.html, 'a').filter((t) => (attr(t, 'href') ?? '').startsWith('https://www.faa.gov/'));
+  assert.ok(external.length >= 2, '/faa/ should link to the FAA AME Guide pages');
+  for (const tag of external) {
+    assert.equal(attr(tag, 'rel'), 'noopener noreferrer', `/faa/ external link without rel: ${tag}`);
+  }
+});
+
+test('faa page does not claim FAAR listing', () => {
+  const faa = page('/faa/');
+  assert.ok(faa, 'dist/faa/index.html is missing');
+  const body = text(faa.html);
+  for (const claim of [
+    /we are FAA[- ]Recognized/i,
+    /FAAR[- ]listed/i,
+    /FAAR Neuropsychologist/i,
+    /FAA[- ]Recognized/i,
+    /FAA[- ](approved|certified|designated)/i,
+    /HIMS[- ](trained|neuropsychologist|psychologist)/i,
+  ]) {
+    assert.doesNotMatch(body, claim, `/faa/ makes or implies an FAA recognition claim (${claim})`);
+  }
+  // No fees and no turnaround promises.
+  assert.doesNotMatch(body, /\$\s?\d/, '/faa/ states a price');
+  assert.doesNotMatch(body, /within \d+ (business )?(days|weeks)/i, '/faa/ states a turnaround');
+});
+
+test('forensic page mentions independence and records review', () => {
+  const forensic = page('/forensic/');
+  assert.ok(forensic, 'dist/forensic/index.html is missing');
+  const body = text(forensic.html);
+  assert.match(body, /independen(t|ce)/i, '/forensic/ does not address independence');
+  assert.match(body, /objectiv/i, '/forensic/ does not address objectivity');
+  assert.match(body, /records review|review of records|records typically reviewed/i, '/forensic/ does not mention records review');
+  assert.match(body, /deposition/i, '/forensic/ does not mention deposition');
+  assert.match(body, /available on request/i, '/forensic/ should word testimony and CV as available on request');
+  assert.match(body, /raw test data/i, '/forensic/ does not address raw test data');
+  assert.match(body, /conflict check/i, '/forensic/ does not mention the conflict check');
+  assert.match(forensic.html, /data-mode="legal"/, '/forensic/ should end with the legal CtaBand');
+  assert.doesNotMatch(body, /\$\s?\d/, '/forensic/ states a price');
+  assert.doesNotMatch(body, /within \d+ (business )?(days|weeks)/i, '/forensic/ states a turnaround');
+});
+
+test('content-confirmation.md exists and lists ≥ 8 items', () => {
+  const file = fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url));
+  assert.ok(existsSync(file), 'docs/content-confirmation.md is missing');
+  const doc = readFileSync(file, 'utf8');
+  assert.ok(doc.includes('| # | Where | Current website wording | Question for Dr. Perumparaichallai |'), 'table header is missing');
+  const rows = doc.split('\n').filter((line) => /^\|\s*\d+\s*\|/.test(line));
+  assert.ok(rows.length >= 8, `checklist has ${rows.length} numbered items (want at least 8)`);
+  for (const row of rows) {
+    const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
+    assert.equal(cells.length, 4, `row does not have four cells: ${row}`);
+    assert.ok(cells.every(Boolean), `row has an empty cell: ${row}`);
+  }
+  const numbers = rows.map((row) => Number(row.match(/^\|\s*(\d+)/)[1]));
+  assert.deepEqual(numbers, numbers.map((_, i) => i + 1), 'items should be numbered 1..n without gaps');
+  for (const topic of ['FAAR', 'Harley', '15 years', 'Barrow', 'NPI', 'Notice of Privacy Practices', 'testimony', 'treating provider']) {
+    assert.ok(doc.includes(topic), `checklist does not cover "${topic}"`);
+  }
 });
