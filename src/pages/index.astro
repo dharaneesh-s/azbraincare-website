@@ -98,10 +98,12 @@ const jsonLd = {
         <Picture
           src={clinician.portrait}
           formats={['avif', 'webp']}
-          widths={[420, 640, 840, 1200]}
-          sizes="(min-width: 64rem) 30rem, (min-width: 40rem) 60vw, 100vw"
-          width={1200}
+          widths={[420, 640, 840, 960]}
+          sizes="(min-width: 64rem) 30rem, (min-width: 48rem) 32vw, 100vw"
+          width={960}
           height={1200}
+          fit="cover"
+          position="top"
           alt="Dr. Kavitha Perumparaichallai"
         />
       </figure>
@@ -169,8 +171,8 @@ const jsonLd = {
             {`${address.city}, ${address.region} ${address.postal}`}
           </dd>
           <dd class="fact-links">
-            <a href={address.mapsUrl} rel="noopener">Open in Google Maps</a>
-            <a href={address.directionsUrl} rel="noopener">Get directions</a>
+            <a href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+            <a href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
           </dd>
         </div>
         <div>
@@ -242,9 +244,6 @@ const jsonLd = {
 
   .portrait :global(img) {
     width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
-    object-position: 50% 20%;
     border-radius: var(--radius);
   }
 

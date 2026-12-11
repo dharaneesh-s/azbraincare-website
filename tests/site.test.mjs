@@ -1,9 +1,10 @@
 // Static checks over the built site. Run after `astro build`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { attr, loadPages, tags, walk } from './helpers.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const ORIGIN = 'https://azbraincare.com';
@@ -35,23 +36,8 @@ const FORBIDDEN = [
   'HIMS Neuropsychologist',
 ];
 
-function walk(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).flatMap((name) => {
-    const full = join(dir, name);
-    return statSync(full).isDirectory() ? walk(full) : [full];
-  });
-}
+const pages = loadPages(DIST);
 
-const pages = walk(DIST)
-  .filter((file) => file.endsWith(`${sep}index.html`) || file === join(DIST, 'index.html'))
-  .map((file) => {
-    const dir = relative(DIST, file).split(sep).slice(0, -1).join('/');
-    return { route: dir ? `/${dir}/` : '/', html: readFileSync(file, 'utf8') };
-  });
-
-const attr = (tag, name) => tag.match(new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)')`, 'i'))?.slice(1).find((v) => v !== undefined);
-const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) ?? [];
 const title = (html) => html.match(/<title>([^<]*)<\/title>/i)?.[1].trim() ?? '';
 const description = (html) => {
   const tag = tags(html, 'meta').find((t) => attr(t, 'name') === 'description');

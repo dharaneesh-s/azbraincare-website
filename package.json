@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "astro build && node --test tests/site.test.mjs && playwright test",
+    "test": "astro build && node --test tests/site.test.mjs && playwright test && npm run test:base",
     "test:base": "SITE_BASE=/azbraincare-website/ SITE_NOINDEX=1 astro build --outDir dist-base && node --test tests/base.test.mjs"
   },
   "dependencies": {
