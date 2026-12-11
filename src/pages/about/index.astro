@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { site } from '../../data/site';
+import { site, team } from '../../data/site';
 import { publications, pubmedUrl } from '../../data/publications';
 import { personSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
@@ -95,6 +95,40 @@ const interests = [
       </div>
     </div>
   </Section>
+
+  {
+    team.length > 0 && (
+      <Section id="team">
+        <div class="split">
+          <div class="split-head">
+            <h2>The team</h2>
+            <p>
+              Members of the team who are in training work under {clinician.shortName}’s supervision.
+            </p>
+          </div>
+          <div class="split-body">
+            <dl class="ruled facts team">
+              {team.map((m) => (
+                <div>
+                  <dt>{m.role}</dt>
+                  <dd>
+                    <p>
+                      {m.name}
+                      {m.credentials && `, ${m.credentials}`}
+                    </p>
+                    {m.supervised && (
+                      <p class="note">Works under the supervision of {clinician.shortName}.</p>
+                    )}
+                    {m.bio && <p class="note">{m.bio}</p>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </Section>
+    )
+  }
 
   <Section id="credentials" tone="stone">
     <div class="split">

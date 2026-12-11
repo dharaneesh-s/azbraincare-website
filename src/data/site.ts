@@ -60,6 +60,22 @@ export const site = {
   logoPath: '/apple-touch-icon.png',
 } as const;
 
+// Clinicians and trainees who work with Dr. Perumparaichallai. Add a person only
+// after the clinic has confirmed their name, role and credentials in writing
+// (owner checklist item 87). While this list is empty, the About page shows no
+// team section at all.
+// `supervised: true` is for postdoctoral residents, interns and other trainees
+// who are not independently licensed. Their entry then says they work under
+// Dr. Perumparaichallai's supervision.
+export type TeamMember = {
+  name: string;
+  credentials?: string; // e.g. 'PhD', 'PsyD', 'MA'
+  role: string; // e.g. 'Postdoctoral resident in clinical neuropsychology'
+  supervised?: boolean;
+  bio?: string; // one or two sentences, confirmed by the clinic
+};
+export const team: TeamMember[] = [];
+
 // hrefs here are site routes; render them with withBase() from src/lib/url.
 export const nav: { label: string; href: string }[] = [
   { label: 'Evaluations', href: '/evaluations/' },
