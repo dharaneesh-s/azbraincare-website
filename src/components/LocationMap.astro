@@ -13,62 +13,63 @@ const id = `map-${Astro.props.id ?? 'office'}`;
   <svg viewBox="0 0 500 430" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
     <title id={`${id}-title`}>Map: where {site.name} is</title>
     <desc id={`${id}-desc`}>
-      {address.street} is on Central Avenue in midtown Phoenix, between McDowell Road to the south and Thomas Road to
-      the north. The light rail runs along Central Avenue; the nearest stop is Encanto/Central Ave, beside the Heard
-      Museum.
+      {address.street} is on the west side of Central Avenue in midtown Phoenix, on the northwest corner of Central
+      Avenue and Lewis Avenue. The light rail runs along Central Avenue; the nearest stop, Encanto/Central Ave, is about
+      two blocks south, between Vernon Avenue and Encanto Boulevard.
     </desc>
 
-    {/* Streets */}
+    {/* Cross streets: west side of Central Ave, then east side */}
     <g class="streets">
-      <line x1="24" y1="78" x2="470" y2="78"></line>
-      <line x1="24" y1="372" x2="470" y2="372"></line>
-      <line x1="50" y1="42" x2="50" y2="410"></line>
-      <line x1="446" y1="42" x2="446" y2="410"></line>
-      <line class="minor" x1="50" y1="214" x2="270" y2="214"></line>
+      <line x1="30" y1="66" x2="470" y2="66"></line>
+      <line class="minor" x1="30" y1="124" x2="292" y2="124"></line>
+      <line x1="30" y1="206" x2="292" y2="206"></line>
+      <line class="minor" x1="30" y1="290" x2="292" y2="290"></line>
+      <line x1="30" y1="388" x2="470" y2="388"></line>
+      <line class="minor" x1="308" y1="186" x2="470" y2="186"></line>
     </g>
-    <line class="central" x1="270" y1="28" x2="270" y2="416"></line>
-    <line class="rail" x1="270" y1="28" x2="270" y2="416"></line>
+    <line class="central" x1="300" y1="24" x2="300" y2="418"></line>
+    <line class="rail" x1="300" y1="24" x2="300" y2="418"></line>
 
-    {/* Light-rail stops */}
-    <g class="stops">
-      <circle cx="270" cy="94" r="5.5"></circle>
-      <circle cx="270" cy="214" r="5.5"></circle>
-      <circle cx="270" cy="388" r="5.5"></circle>
-    </g>
+    {/* The building, on the corner of Lewis Ave */}
+    <rect class="building" x="228" y="136" width="56" height="58" rx="2"></rect>
 
-    {/* Landmark */}
-    <rect class="landmark" x="292" y="228" width="34" height="26" rx="2"></rect>
+    {/* Walk from the light-rail stop, up the west sidewalk */}
+    <path class="walk" d="M300 340 L286 340 L286 206"></path>
+
+    {/* Light-rail stop */}
+    <circle class="stop" cx="300" cy="340" r="6"></circle>
 
     {/* Street names */}
     <g class="names">
-      <text x="62" y="68">Thomas Rd</text>
-      <text x="62" y="362">McDowell Rd</text>
-      <text x="62" y="238">Encanto Blvd</text>
-      <text x="50" y="30" text-anchor="middle">7th Ave</text>
-      <text x="446" y="30" text-anchor="middle">7th St</text>
-      <text x="286" y="152">Central Ave</text>
+      <text x="36" y="56">W Virginia Ave</text>
+      <text x="318" y="56">E Virginia Ave</text>
+      <text x="36" y="114">W Wilshire Dr</text>
+      <text x="36" y="226">W Lewis Ave</text>
+      <text x="318" y="176">E Ashland Ave</text>
+      <text x="36" y="280">W Vernon Ave</text>
+      <text x="36" y="378">Encanto Blvd</text>
+      <text x="318" y="252">N Central Ave</text>
     </g>
     <g class="stop-names">
-      <text x="286" y="99">Thomas/Central stop</text>
-      <text x="286" y="207">Encanto/Central stop</text>
-      <text x="286" y="393">McDowell/Central stop</text>
-      <text x="334" y="246">Heard Museum</text>
+      <text x="318" y="336">Encanto/Central</text>
+      <text x="318" y="354">light rail stop</text>
     </g>
 
     {/* The office */}
-    <circle class="here-ring" cx="253" cy="184" r="14"></circle>
-    <circle class="here" cx="253" cy="184" r="7"></circle>
-    <text class="here-name" x="230" y="180" text-anchor="end">{address.street}</text>
-    <text class="here-note" x="230" y="200" text-anchor="end">{site.name}, {address.suite}</text>
+    <circle class="here-ring" cx="256" cy="165" r="15"></circle>
+    <circle class="here" cx="256" cy="165" r="7.5"></circle>
+    <text class="here-name" x="214" y="160" text-anchor="end">{address.street}</text>
+    <text class="here-note" x="214" y="180" text-anchor="end">{address.suite}</text>
 
     {/* North */}
     <g class="north">
-      <path d="M478 136 L478 106 M472 115 L478 105 L484 115"></path>
-      <text x="478" y="154" text-anchor="middle">N</text>
+      <path d="M478 128 L478 98 M472 107 L478 97 L484 107"></path>
+      <text x="478" y="146" text-anchor="middle">N</text>
     </g>
   </svg>
   <figcaption class="note">
-    A drawing, not to scale. Light rail runs along Central Ave; the nearest stop is Encanto/Central Ave.
+    A drawing, not to scale. The office is on the corner of Central Ave and Lewis Ave, on the west side of the street.
+    The Encanto/Central light rail stop is about two blocks south.
   </figcaption>
 </figure>
 
@@ -116,16 +117,23 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     stroke-dasharray: 2 6;
   }
 
-  .stops circle {
+  .stop {
     fill: var(--paper);
     stroke: var(--teal);
     stroke-width: 1.75;
   }
 
-  .landmark {
+  .building {
     fill: var(--stone);
-    stroke: var(--text-muted);
-    stroke-width: 1;
+    stroke: var(--ink);
+    stroke-width: 1.25;
+  }
+
+  .walk {
+    stroke: var(--clay);
+    stroke-width: 2;
+    stroke-dasharray: 1 5;
+    stroke-linejoin: round;
   }
 
   text {
