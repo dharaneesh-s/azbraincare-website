@@ -12,8 +12,6 @@ const ORIGIN = 'https://azbraincare.com';
 // Routes linked from the nav and audience doors that later tasks build.
 // Each task removes the routes it ships; the final task asserts this is empty.
 export const PENDING_ROUTES = [
-  '/patients/',
-  '/physicians/',
   '/forensic/',
   '/faa/',
   '/about/',
@@ -162,4 +160,54 @@ test('treatment page has anchors #psychotherapy #neurorehabilitation #memory-cli
     assert.ok(treatment.html.includes(`id="${id}"`), `/treatment/ has no element with id="${id}"`);
     assert.ok(treatment.html.includes(`#${id}"`), `/treatment/ has no link to #${id}`);
   }
+});
+
+// Visible text of a page: tags stripped, entities for the characters we use decoded.
+const text = (html) =>
+  html
+    .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/\s+/g, ' ');
+
+test('patients page states arrival 15–20 minutes and photo ID', () => {
+  const patients = page('/patients/');
+  assert.ok(patients, 'dist/patients/index.html is missing');
+  const body = text(patients.html);
+  assert.ok(body.includes('15–20 minutes'), '/patients/ does not state arrival 15–20 minutes early');
+  assert.match(body, /photo ID/i, '/patients/ does not mention photo ID');
+  assert.ok(
+    body.includes('We work with many insurance plans; please call to verify your coverage.'),
+    '/patients/ does not carry the exact insurance wording',
+  );
+  assert.ok(body.includes('“1-hour visitor”'), '/patients/ does not give the parking instruction');
+  const questions = tags(patients.html, 'summary').length;
+  assert.equal(tags(patients.html, 'details').length, questions, '/patients/ FAQ needs one <summary> per <details>');
+  assert.ok(questions >= 5 && questions <= 7, `/patients/ FAQ has ${questions} questions (want 5–7)`);
+  assert.ok(body.includes('911') && body.includes('988'), '/patients/ has no emergency notice (911 / 988)');
+  assert.ok(patients.html.includes('/evaluations/#school"'), '/patients/ does not link to the school comparison');
+});
+
+test('physicians page shows fax (602) 847-2586 and referral contents list', () => {
+  const physicians = page('/physicians/');
+  assert.ok(physicians, 'dist/physicians/index.html is missing');
+  const body = text(physicians.html);
+  assert.ok(body.includes('(602) 847-2586'), '/physicians/ does not show the fax number');
+  const list = physicians.html.match(/<ul[^>]*id="referral-contents"[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(list, '/physicians/ has no <ul id="referral-contents">');
+  const items = [...list.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]).trim().toLowerCase());
+  assert.deepEqual(items, [
+    'patient name',
+    'date of birth',
+    'contact number',
+    'reason for referral',
+    'relevant records',
+    'insurance information',
+  ]);
+  assert.ok(
+    body.includes('Contact our office for current scheduling and report timelines.'),
+    '/physicians/ does not carry the neutral turnaround wording',
+  );
+  assert.match(physicians.html, /data-mode="referral"/, '/physicians/ should end with the referral CtaBand');
 });

@@ -1,0 +1,415 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { conditions } from '../../data/conditions';
+import { withBase } from '../../lib/url';
+
+const { clinician } = site;
+
+const reasons = [
+  {
+    title: 'Diagnostic clarification',
+    detail:
+      'To help make or confirm a diagnosis. For example: normal aging or disease, a psychiatric condition or a brain-related syndrome.',
+  },
+  {
+    title: 'Baseline before treatment',
+    detail: 'To record how a patient is functioning before treatment with medication or surgery.',
+  },
+  {
+    title: 'Change after treatment',
+    detail: 'To measure change after treatment. Testing can be repeated to see whether functioning has changed.',
+  },
+];
+
+// The order and wording of this list are fixed; the office asks for exactly these.
+const referralContents = [
+  'Patient name',
+  'Date of birth',
+  'Contact number',
+  'Reason for referral',
+  'Relevant records',
+  'Insurance information',
+];
+
+const receive = [
+  {
+    title: 'A written report',
+    detail:
+      'Findings and recommendations: the patient’s neuropsychological strengths and weaknesses, patterns of diagnostic significance, and recommendations for further evaluation, treatment, or both.',
+  },
+  {
+    title: 'Feedback to the patient',
+    detail: `${clinician.shortName} meets the patient, and family if the patient wishes, for a feedback session on the findings and recommendations.`,
+  },
+  {
+    title: 'The report, sent to you',
+    detail:
+      'With the patient’s permission, the report is shared with the referring provider and with other health care providers involved in the patient’s care.',
+  },
+];
+---
+
+<BaseLayout
+  title="For Referring Physicians: How to Refer a Patient"
+  description="When a neuropsychological evaluation helps, how to refer a patient to AZ BrainCare in Phoenix by fax, what to include, and what the referring provider receives."
+  path="/physicians/"
+>
+  <PageHero
+    eyebrow="For referring physicians"
+    title="Referring a patient"
+    lede={`${site.name} provides neuropsychological evaluation for adolescents aged 14 and older, adults and seniors. Referrals come to the office by fax.`}
+  />
+
+  <div class="facts-band">
+    <div class="container">
+      <dl class="facts">
+        <div>
+          <dt class="label">Fax referrals to</dt>
+          <dd class="figure">{site.fax.display}</dd>
+        </div>
+        <div>
+          <dt class="label">Office phone</dt>
+          <dd class="figure"><a href={site.phone.href}>{site.phone.display}</a></dd>
+        </div>
+        <div>
+          <dt class="label">Patients seen</dt>
+          <dd>Age 14 and older</dd>
+        </div>
+        <div>
+          <dt class="label">Office hours</dt>
+          <dd>{site.hours}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <Section id="when">
+    <div class="split">
+      <div class="split-head">
+        <h2>When to refer</h2>
+        <p>
+          Refer when the clinical question is how a condition is affecting a patient’s thinking, mood or behavior, and
+          what follows for diagnosis or treatment.
+        </p>
+        <p><a href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
+      </div>
+      <div class="split-body">
+        <h3 class="label list-label">Reasons to refer</h3>
+        <dl class="ruled rows">
+          {
+            reasons.map((reason) => (
+              <div>
+                <dt>{reason.title}</dt>
+                <dd>{reason.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <h3 class="label list-label conditions-label">Conditions evaluated</h3>
+        <dl class="ruled rows">
+          {
+            conditions.map((condition) => (
+              <div>
+                <dt>{condition.group}</dt>
+                <dd>{condition.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="note after-list">This list is not complete. Call the office if you are unsure about a referral.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="how" tone="ink">
+    <div class="how">
+      <div class="how-head">
+        <h2>How to refer</h2>
+        <p class="fax">
+          <span class="label">Fax the referral to</span>
+          <span class="fax-number">{site.fax.display}</span>
+        </p>
+        <p class="how-note">
+          Questions about a referral? Call{' '}
+          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+        </p>
+      </div>
+      <div class="how-body">
+        <h3 class="label list-label">Please include</h3>
+        <ul id="referral-contents" class="contents list-plain">
+          {referralContents.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="receive">
+    <div class="receive-head">
+      <h2>What you receive</h2>
+    </div>
+    <ul class="receive list-plain">
+      {
+        receive.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.detail}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="timelines">
+      <span class="label">Scheduling and timelines</span>
+      <span>Contact our office for current scheduling and report timelines.</span>
+    </p>
+  </Section>
+
+  <Section id="clinician">
+    <div class="split">
+      <div class="split-head">
+        <h2>Who conducts the evaluation</h2>
+      </div>
+      <div class="split-body">
+        <p class="clinician-name">
+          {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>
+        </p>
+        <dl class="ruled credentials">
+          <div>
+            <dt class="label">Board certification</dt>
+            <dd>{clinician.credentials}</dd>
+          </div>
+          <div>
+            <dt class="label">License</dt>
+            <dd>{clinician.license}</dd>
+          </div>
+          <div>
+            <dt class="label">NPI</dt>
+            <dd>{clinician.npi}</dd>
+          </div>
+        </dl>
+        <p class="more"><a href={withBase('/about/')}>About {clinician.shortName}</a></p>
+      </div>
+    </div>
+  </Section>
+
+  <CtaBand
+    mode="referral"
+    heading="Send a referral"
+    body="Fax the referral with the six items listed above. To discuss a patient or a referral, call the office."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- Facts row ---------- */
+  /* Sits directly under the hero; the section below supplies the space. */
+  .facts-band {
+    padding-bottom: 0;
+  }
+
+  .facts {
+    display: grid;
+  }
+
+  .facts > div {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    margin-bottom: var(--space-1);
+  }
+
+  .facts dd {
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .facts .figure {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+  }
+
+  .facts a {
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+  }
+
+  .facts a:hover {
+    color: var(--teal);
+  }
+
+  /* ---------- When ---------- */
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .conditions-label {
+    margin-top: var(--space-7);
+  }
+
+  .rows dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .rows dd {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    max-width: 38em;
+  }
+
+  .after-list {
+    margin-top: var(--space-4);
+  }
+
+  /* ---------- How ---------- */
+  .how {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .fax {
+    margin-top: var(--space-6);
+  }
+
+  .fax .label {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  .fax-number {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums;
+    white-space: nowrap;
+  }
+
+  .how-note {
+    margin-top: var(--space-5);
+    color: var(--on-ink-muted);
+  }
+
+  .contents {
+    display: grid;
+    column-gap: var(--col-gap);
+    border-top: 1px solid var(--sand);
+  }
+
+  .contents li {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule-on-ink);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  /* ---------- Receive ---------- */
+  .receive {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-7);
+  }
+
+  .receive li {
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .receive p {
+    margin-top: var(--space-3);
+    max-width: 34em;
+    color: var(--text-muted);
+  }
+
+  .timelines {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--rule);
+  }
+
+  /* ---------- Clinician ---------- */
+  .clinician-name {
+    margin-bottom: var(--space-5);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .credentials > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .more {
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 30rem) {
+    .contents {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--col-gap);
+    }
+
+    .credentials > div {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+    }
+
+    .timelines {
+      grid-template-columns: 14rem 1fr;
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .receive {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .facts {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .facts > div {
+      padding-block: var(--space-5);
+      border-bottom: 0;
+    }
+
+    .how {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+
+    .how-head {
+      grid-column: 1 / span 6;
+    }
+
+    .how-body {
+      grid-column: 8 / -1;
+    }
+  }
+</style>

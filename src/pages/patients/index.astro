@@ -1,0 +1,458 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+
+const { clinician, address } = site;
+
+const visit = [
+  {
+    when: 'First',
+    title: 'A conversation about your history',
+    body: `${clinician.shortName} talks with you about what you have noticed, your medical history and your daily life, and reviews your records. With your permission, a family member or someone who knows you well may be asked to share what they have seen.`,
+  },
+  {
+    when: 'Then',
+    title: 'Testing',
+    body: 'You work through standardized tests one at a time: spoken questions, paper and pencil, computer tasks, and hands-on materials such as blocks and puzzles. They look at skills such as memory, attention, language and problem solving. Some parts will feel easy and others hard. That is expected, and there is nothing to study for.',
+  },
+  {
+    when: 'Afterwards',
+    title: 'A report and a feedback session',
+    body: 'Your results are interpreted and set out in a written report. You then meet for a feedback session to go through the findings and recommendations, with your family if you wish.',
+  },
+];
+
+const bring: { item: string; detail?: string }[] = [
+  { item: 'Photo ID' },
+  { item: 'Insurance card' },
+  { item: 'A list of your medications', detail: 'The names and doses of everything you currently take.' },
+  { item: 'Glasses and hearing aids', detail: 'If you use them, you will need them for the tests.' },
+  {
+    item: 'Prior records and reports',
+    detail: 'Reports from any earlier testing, and relevant medical or school records, if you have them.',
+  },
+];
+
+const insurance = 'We work with many insurance plans; please call to verify your coverage.';
+---
+
+<BaseLayout
+  title="For Patients and Families: Your First Visit"
+  description="What happens at a first visit to AZ BrainCare in Phoenix: how long it takes, what to bring, where to park, insurance, and answers to common questions."
+  path="/patients/"
+>
+  <PageHero
+    eyebrow="For patients and families"
+    title="Your first visit"
+    lede="It is normal to feel unsure before an evaluation. This page explains what the day involves, what to bring and how to find the office."
+    actions
+  />
+
+  <Section id="first-visit">
+    <div class="split">
+      <div class="split-head">
+        <h2>What happens at the visit</h2>
+        <p class="length">An evaluation usually takes four to six hours.</p>
+        <p>
+          Depending on the question, it can be shorter, or spread over more than one appointment.{' '}
+          <a href={withBase('/evaluations/#process')}>How an evaluation works</a>
+        </p>
+      </div>
+      <div class="split-body">
+        <ol class="visit list-plain">
+          {
+            visit.map((stage) => (
+              <li>
+                <p class="label">{stage.when}</p>
+                <div>
+                  <h3>{stage.title}</h3>
+                  <p>{stage.body}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="what-to-bring" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>What to bring</h2>
+        <p>
+          Five things. If you cannot find earlier records, come anyway. Bring what you have.
+        </p>
+      </div>
+      <div class="split-body">
+        <ul class="bring list-plain">
+          {
+            bring.map((entry) => (
+              <li>
+                <span class="item">{entry.item}</span>
+                {entry.detail && <span class="detail">{entry.detail}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="arriving">
+    <div class="split">
+      <div class="split-head">
+        <h2>Arriving and parking</h2>
+        <p>
+          Allow a little extra time to park and find the suite.{' '}
+          <a href={withBase('/contact/')}>Directions and contact details</a>
+        </p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled arriving">
+          <div>
+            <dt class="label">When to arrive</dt>
+            <dd>{site.arrival}</dd>
+          </div>
+          <div>
+            <dt class="label">Parking</dt>
+            <dd>{site.parking}</dd>
+          </div>
+          <div>
+            <dt class="label">Address</dt>
+            <dd>
+              <address>
+                {address.street}, {address.suite}<br />
+                {address.city}, {address.region}&nbsp;{address.postal}
+              </address>
+              <a class="map" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Office hours</dt>
+            <dd>{site.hours}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="insurance">
+    <div class="pair">
+      <div>
+        <h2>Insurance</h2>
+        <p>{insurance}</p>
+        <p><a href={site.phone.href}>Call <span class="nowrap">{site.phone.display}</span></a></p>
+      </div>
+      <div id="family">
+        <h2>Bringing a family member</h2>
+        <p>
+          With your permission, a family member or someone who knows you well may be asked to share what they have
+          noticed. Family can also join the feedback session, if you wish, when the findings and recommendations are
+          explained.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="questions" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>Common questions</h2>
+        <p>
+          If yours is not here, call the office on{' '}
+          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+        </p>
+      </div>
+      <div class="split-body faq">
+        <details>
+          <summary>How long will the evaluation take?</summary>
+          <div class="answer">
+            <p>
+              Usually four to six hours. A brief screening can take as little as an hour, and a comprehensive
+              evaluation may be spread over more than one appointment.
+            </p>
+            <p><a href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
+          </div>
+        </details>
+        <details>
+          <summary>Do I need to prepare or study?</summary>
+          <div class="answer">
+            <p>
+              No. The tests are meant to show how you function on an ordinary day. Arrive rested, and take your usual
+              medications unless your doctor has told you otherwise.
+            </p>
+            <p><a href={withBase('/evaluations/#preparing')}>Preparing for your visit</a></p>
+          </div>
+        </details>
+        <details>
+          <summary>Will my family be involved?</summary>
+          <div class="answer">
+            <p>
+              Only with your permission. A family member or someone who knows you well may be asked to share what
+              they have noticed, and family can join the feedback session if you wish.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>How will I get the results?</summary>
+          <div class="answer">
+            <p>
+              After testing, {clinician.shortName} interprets your results and writes a report. You then meet for a
+              feedback session to go through the findings and recommendations. For current timing, please call the
+              office.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Who will see my report?</summary>
+          <div class="answer">
+            <p>
+              With your permission, the report is shared with the doctor or other professional who referred you, and
+              with other health care providers involved in your care.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>Will my insurance cover the evaluation?</summary>
+          <div class="answer">
+            <p>{insurance}</p>
+          </div>
+        </details>
+        <details>
+          <summary>How is this different from a school evaluation?</summary>
+          <div class="answer">
+            <p>
+              A school evaluation asks whether a student has a problem with academic skills. A neuropsychological
+              evaluation asks why.
+            </p>
+            <p><a href={withBase('/evaluations/#school')}>School and neuropsychological evaluations compared</a></p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="emergency" width="narrow">
+    <aside class="emergency" aria-labelledby="emergency-heading">
+      <h2 id="emergency-heading">In an emergency</h2>
+      <p>
+        If this is a medical emergency, call <a href="tel:911">911</a>. If you or someone close to you is in crisis
+        or thinking about suicide, call or text <a href="tel:988">988</a>, the 988 Suicide &amp; Crisis Lifeline, at
+        any hour.
+      </p>
+    </aside>
+  </Section>
+
+  <CtaBand
+    heading="Questions before your visit"
+    body="Call the office about scheduling, insurance or anything on this page. If you email, tell us who you are and how to reach you."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- First visit ---------- */
+  .length {
+    max-width: 16em;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .visit li {
+    display: grid;
+    gap: var(--space-2) var(--col-gap);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .visit li:first-child {
+    border-top-color: var(--rule-strong);
+  }
+
+  .visit li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .visit h3 {
+    font-size: var(--step-2);
+  }
+
+  .visit h3 + p {
+    margin-top: var(--space-3);
+    max-width: 38em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- What to bring ---------- */
+  .bring {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .bring li {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .item {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .detail {
+    color: var(--text-muted);
+    max-width: 34em;
+  }
+
+  /* ---------- Arriving ---------- */
+  .arriving > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .arriving dd {
+    max-width: 30em;
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .map {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-size: var(--step-0);
+  }
+
+  /* ---------- Insurance and family ---------- */
+  .pair {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .pair h2 {
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .pair p:first-of-type {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .pair p {
+    margin-top: var(--space-3);
+    max-width: 34em;
+  }
+
+  .pair h2 + p {
+    margin-top: var(--space-4);
+  }
+
+  /* ---------- Questions ---------- */
+  .faq {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  details {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plus that becomes a minus when the answer is open. */
+  summary::after {
+    content: '';
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    translate: 0 0.05rem;
+    background:
+      linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
+      linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
+  }
+
+  details[open] > summary::after {
+    background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
+  }
+
+  summary:hover {
+    color: var(--teal-deep);
+  }
+
+  summary:focus-visible {
+    outline-offset: 0;
+  }
+
+  .answer {
+    padding-bottom: var(--space-5);
+    max-width: 38em;
+  }
+
+  .answer > * + * {
+    margin-top: var(--space-3);
+  }
+
+  /* ---------- Emergency ---------- */
+  .emergency {
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--clay);
+  }
+
+  .emergency h2 {
+    font-size: var(--step-2);
+  }
+
+  .emergency p {
+    margin-top: var(--space-3);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .emergency a {
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    .visit li {
+      grid-template-columns: 7rem 1fr;
+      align-items: baseline;
+    }
+
+    .arriving > div {
+      grid-template-columns: 9rem 1fr;
+      align-items: baseline;
+    }
+
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
