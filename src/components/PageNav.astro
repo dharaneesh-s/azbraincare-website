@@ -1,0 +1,69 @@
+---
+// "On this page" row for the long pages: a short list of jump links under
+// the hero. Plain links; nothing here needs scripting.
+interface Props {
+  items: { label: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="page-nav" aria-label="On this page">
+  <div class="container inner">
+    <p class="label">On this page</p>
+    <ul class="list-plain">
+      {
+        items.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .page-nav {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .inner {
+    display: grid;
+    gap: 0 var(--space-6);
+    padding-block: var(--space-3);
+  }
+
+  .label {
+    padding-block: 0.5rem 0;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+  }
+
+  a:hover {
+    color: var(--teal);
+    text-decoration-color: currentColor;
+  }
+
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+    }
+
+    .label {
+      padding-block: 0.5rem;
+    }
+  }
+</style>

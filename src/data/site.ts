@@ -8,7 +8,7 @@ export const site = {
   name: 'AZ BrainCare',
   url: 'https://azbraincare.com',
   phone: { display: '(602) 892-4403', href: 'tel:+16028924403' },
-  fax: { display: '(602) 847-2586' },
+  fax: { display: '(602) 847-2586', e164: '+16028472586' },
   email: 'admin@azbraincare.com',
   address: {
     street: '2400 N Central Ave',
@@ -20,6 +20,10 @@ export const site = {
     directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${mapsQuery}`,
   },
   hours: 'Monday – Friday, 9:00 AM – 5:00 PM',
+  // The same hours as they read inside a sentence.
+  hoursProse: 'Monday to Friday, 9:00 AM to 5:00 PM',
+  // Youngest age seen. Checklist items 31 and 46 track this fact.
+  minAge: 14,
   parking: 'Park in the “1-hour visitor” spaces on the ground floor of the parking garage.',
   arrival: 'Please arrive 15–20 minutes early with a photo ID and your insurance card.',
   clinician: {
@@ -35,6 +39,10 @@ export const site = {
     jobTitle: 'Clinical Neuropsychologist',
     // Public directory entry for the board certification.
     abppUrl: 'https://abpp.org/directory/entry/244001',
+    // Public lookups for the license and the National Provider Identifier.
+    licenseBoard: 'Arizona Board of Psychologist Examiners',
+    licenseVerifyUrl: 'https://psychboard.az.gov',
+    npiUrl: 'https://npiregistry.cms.hhs.gov/provider-view/1851689376',
     memberships: [
       'International Neuropsychological Society',
       'American Academy of Clinical Neuropsychology',

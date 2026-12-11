@@ -1,0 +1,189 @@
+---
+// Who conducts the evaluation: the same block on every audience page, so a
+// physician, an attorney and a pilot all see the clinician's face, the same
+// verified credentials and the public registers where each can be checked.
+// Verified facts only (design spec §6). The doctorate is not listed: its
+// institution and year are unconfirmed (docs/content-confirmation.md, item 53).
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+import { publications } from '../data/publications';
+import { withBase } from '../lib/url';
+import { countWord } from '../lib/words';
+
+interface Props {
+  /** Show the National Provider Identifier row (physicians, FAA). */
+  npi?: boolean;
+  /** Show the research row, with a link to the publication list (attorneys). */
+  research?: boolean;
+  /** Show the "request a CV" row (attorneys). */
+  cv?: boolean;
+}
+
+const { npi = false, research = false, cv = false } = Astro.props;
+const { clinician } = site;
+
+const years = publications.map((item) => item.year);
+const publicationCount = countWord(publications.length, true);
+---
+
+<div class="evaluator">
+  <figure class="face">
+    <Picture
+      src={clinician.portrait}
+      formats={['avif', 'webp']}
+      widths={[192, 288, 384]}
+      sizes="(min-width: 40rem) 11rem, 9rem"
+      width={384}
+      height={480}
+      fit="cover"
+      position="top"
+      alt={`Dr. ${clinician.name}`}
+    />
+  </figure>
+  <div class="who">
+    <p class="name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></p>
+    <p class="role">{clinician.jobTitle}</p>
+    <dl class="ruled rows">
+      <div>
+        <dt class="label">Board certification</dt>
+        <dd>
+          <p>{clinician.credentials}</p>
+          <p class="verify-links">
+            <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+          </p>
+        </dd>
+      </div>
+      <div>
+        <dt class="label">License</dt>
+        <dd>
+          <p>Licensed psychologist, {clinician.license}</p>
+          <p class="verify-links">
+            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">Verify with the {clinician.licenseBoard}</a>
+          </p>
+        </dd>
+      </div>
+      {
+        npi && (
+          <div>
+            <dt class="label">NPI</dt>
+            <dd>
+              <p class="figures">{clinician.npi}</p>
+              <p class="verify-links">
+                <a href={clinician.npiUrl} rel="noopener noreferrer">
+                  View the NPI registry record
+                </a>
+              </p>
+            </dd>
+          </div>
+        )
+      }
+      {
+        research && (
+          <div>
+            <dt class="label">Research</dt>
+            <dd>
+              <p>
+                {publicationCount} peer-reviewed publications on acquired brain injury and neurorehabilitation
+                outcomes, {Math.min(...years)}–{Math.max(...years)}
+              </p>
+              <p class="verify-links">
+                <a href={withBase('/about/#publications')}>See the publications</a>
+              </p>
+            </dd>
+          </div>
+        )
+      }
+      {
+        cv && (
+          <div>
+            <dt class="label">Curriculum vitae</dt>
+            <dd>
+              <p>Available on request</p>
+              <p class="verify-links">
+                <a href={`mailto:${site.email}?subject=${encodeURIComponent('Request for curriculum vitae')}`}>
+                  Request the CV by email
+                </a>
+              </p>
+            </dd>
+          </div>
+        )
+      }
+    </dl>
+    <slot />
+    <p class="more"><a class="link-line" href={withBase('/about/')}>About {clinician.shortName}</a></p>
+  </div>
+</div>
+
+<style>
+  .evaluator {
+    display: grid;
+    gap: var(--space-5) var(--col-gap);
+  }
+
+  .face {
+    width: 9rem;
+  }
+
+  .face :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+
+  /* The rows set label beside value only when this column is wide enough;
+     in a narrow column the label sits above. */
+  .who {
+    container-type: inline-size;
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+  }
+
+  .role {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+  }
+
+  .rows {
+    margin-top: var(--space-5);
+  }
+
+  .rows > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .rows dd > p:first-child {
+    max-width: 34em;
+  }
+
+  .figures {
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .more {
+    margin-top: var(--space-3);
+  }
+
+  @media (min-width: 40rem) {
+    .evaluator {
+      grid-template-columns: 11rem 1fr;
+      align-items: start;
+    }
+
+    .face {
+      width: auto;
+    }
+  }
+
+  @container (min-width: 32rem) {
+    .rows > div {
+      grid-template-columns: 10rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

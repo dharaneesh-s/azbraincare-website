@@ -3,6 +3,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Evaluator from '../../components/Evaluator.astro';
+import PageNav from '../../components/PageNav.astro';
 import { site } from '../../data/site';
 
 const { clinician } = site;
@@ -23,9 +25,18 @@ const faaLinks = [
 
 const glance = [
   { term: 'Where', detail: 'In person, in Phoenix' },
-  { term: 'Evaluator', detail: 'Independent of your treatment' },
+  { term: 'Role', detail: 'Independent evaluator, not your treating provider' },
   { term: 'Payment', detail: 'Self-pay' },
-  { term: 'Coordination', detail: 'With your AME or HIMS AME' },
+  { term: 'Coordination', detail: 'With your AME or HIMS AME, with your authorization' },
+];
+
+const sections = [
+  { label: 'The evaluator', href: '#evaluator' },
+  { label: 'Evaluations provided', href: '#evaluations' },
+  { label: 'How it works', href: '#steps' },
+  { label: 'What to send', href: '#send' },
+  { label: 'How evaluations are conducted', href: '#conduct' },
+  { label: 'For AMEs', href: '#ames' },
 ];
 
 const evaluated = [
@@ -150,7 +161,7 @@ const conduct = [
 ---
 
 <BaseLayout
-  title="FAA Evaluations for Pilots and Air Traffic Controllers"
+  title="FAA Evaluations for Pilots and Controllers"
   description="FAA-required psychological and neuropsychological evaluations for pilots, controllers and applicants, conducted in person in Phoenix. What to send and how it works."
   path="/faa/"
 >
@@ -161,8 +172,10 @@ const conduct = [
     actions
   />
 
+  <PageNav items={sections} />
+
   <div class="container">
-    <dl class="glance">
+    <dl class="fact-row glance">
       {
         glance.map((item) => (
           <div>
@@ -173,6 +186,29 @@ const conduct = [
       }
     </dl>
   </div>
+
+  <Section id="evaluator">
+    <div class="split">
+      <div class="split-head">
+        <h2>Who conducts the evaluation</h2>
+        <p>
+          {clinician.shortName} is a board-certified clinical neuropsychologist, licensed in Arizona. In an FAA
+          evaluation she acts as an independent evaluator, not as your treating provider.
+        </p>
+        <div class="accept">
+          <h3>Will the FAA accept an evaluation from this office?</h3>
+          <p>
+            For some evaluations the FAA says what kind of evaluator it will accept, and your letter may state the
+            requirement. Read that part of the letter to us when you call. The office will confirm before scheduling
+            whether an evaluation here meets it.
+          </p>
+        </div>
+      </div>
+      <div class="split-body">
+        <Evaluator npi />
+      </div>
+    </div>
+  </Section>
 
   <Section id="who">
     <div class="split">
@@ -212,10 +248,6 @@ const conduct = [
           The FAA’s letter states which evaluation is required and what it must include. The evaluation follows the
           letter.
         </p>
-        <p>
-          Your letter may also say who is qualified to perform the evaluation. Please read that part to us when you
-          call, so the office can confirm before scheduling that an evaluation here meets the requirement.
-        </p>
       </div>
       <div class="split-body">
         <dl class="ruled rows">
@@ -250,7 +282,7 @@ const conduct = [
       <h2>How it works</h2>
       <p class="lede">Five steps, from the first call to the report.</p>
     </div>
-    <ol class="steps list-plain">
+    <ol class="steps list-plain" data-reveal="steps">
       {
         steps.map((step, index) => (
           <li>
@@ -268,8 +300,8 @@ const conduct = [
     <p class="timelines">
       <span class="label">Scheduling and timelines</span>
       <span>
-        Contact our office for current scheduling and report timelines. If the FAA has given you a deadline, tell us
-        when you call.
+        When you call, we will tell you the next available appointment and when to expect the report. If the FAA has
+        given you a deadline, tell us on that call.
       </span>
     </p>
   </Section>
@@ -352,31 +384,30 @@ const conduct = [
   <CtaBand
     mode="faa"
     heading="Arrange an FAA evaluation"
-    body="Call the office with your FAA letter to hand. We will tell you which records to send and how to send them."
+    body="Call the office with your FAA letter in hand. We will tell you which records to send and how to send them."
   />
 </BaseLayout>
 
 <style>
   /* ---------- At a glance ---------- */
+  /* Directly under the hero and the page links, which already draw a rule. */
   .glance {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    column-gap: var(--col-gap);
+    border-top: 0;
   }
 
-  .glance > div {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--rule);
+  /* ---------- Evaluator ---------- */
+  .accept {
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--clay);
   }
 
-  .glance dt {
-    margin-bottom: var(--space-1);
-  }
-
-  .glance dd {
-    font-family: var(--font-serif);
+  .accept h3 {
     font-size: var(--step-1);
     line-height: 1.25;
+  }
+
+  .accept p {
+    margin-top: var(--space-2);
   }
 
   /* ---------- Lists ---------- */
@@ -537,21 +568,6 @@ const conduct = [
   }
 
   @media (min-width: 64rem) {
-    .glance {
-      grid-template-columns: repeat(4, auto);
-      justify-content: space-between;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .glance > div {
-      padding-block: var(--space-5);
-      border-bottom: 0;
-    }
-
-    .pair {
-      grid-template-columns: 1fr;
-    }
-
     .steps {
       display: grid;
       grid-template-columns: repeat(5, 1fr);

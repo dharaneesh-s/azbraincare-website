@@ -1,5 +1,6 @@
-// JSON-LD for search engines. Verified facts only (design spec §6): nothing
-// here that is not also stated, and sourced, on the pages themselves.
+// JSON-LD for search engines. Nothing here that is not also stated on the
+// pages themselves: verified facts, plus the memberships the clinic states
+// (design spec §6), which the About page lists in the same words.
 // URLs always name the production origin, like the canonical link.
 import { site } from '../data/site';
 
@@ -12,13 +13,12 @@ export const clinicSchema = {
   name: site.name,
   url: `${site.url}/`,
   telephone: site.phone.href.replace('tel:', ''),
-  faxNumber: site.fax.display,
+  faxNumber: site.fax.e164,
   email: site.email,
   image: site.url + site.ogImage.path,
   logo: site.url + site.logoPath,
-  // schema.org has no neuropsychology value; Neurologic is the closest member
-  // of its MedicalSpecialty list.
-  medicalSpecialty: 'https://schema.org/Neurologic',
+  // No medicalSpecialty: schema.org's list has no neuropsychology value, and
+  // the nearest member (Neurologic) would present a psychologist as a neurologist.
   address: {
     '@type': 'PostalAddress',
     streetAddress: `${address.street}, ${address.suite}`,

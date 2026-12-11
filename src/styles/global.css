@@ -3,6 +3,38 @@
 @import '@fontsource-variable/source-sans-3/wght.css';
 @import './tokens.css';
 
+/* Local stand-ins for the two web fonts, resized to their metrics so that
+   the swap moves nothing. Measured against the latin files: Newsreader sets
+   as wide as Georgia; Source Sans 3 is narrower than Arial. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 100.3%;
+  ascent-override: 73.8%;
+  descent-override: 25.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Sans Fallback';
+  src: local('Arial');
+  font-weight: 100 500;
+  size-adjust: 93.7%;
+  ascent-override: 108.9%;
+  descent-override: 42.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Source Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 501 900;
+  size-adjust: 89.8%;
+  ascent-override: 113.6%;
+  descent-override: 44.5%;
+  line-gap-override: 0%;
+}
+
 *,
 *::before,
 *::after {
@@ -49,6 +81,9 @@ h1 {
   font-size: var(--step-4);
   line-height: 1.02;
   letter-spacing: -0.022em;
+  /* A long word breaks before it can push the page sideways (WCAG 1.4.10). */
+  overflow-wrap: break-word;
+  hyphens: manual;
 }
 
 h2 {
@@ -293,6 +328,44 @@ a:hover {
   }
 }
 
+/* A numbered sequence arrives one step after another: the one composed
+   moment of motion on a page. Each step is still opacity/translate, 480ms. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal='steps'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js [data-reveal='steps'] > * {
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition:
+      opacity var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+  }
+
+  .js [data-reveal='steps'] > :nth-child(2) {
+    transition-delay: 90ms;
+  }
+
+  .js [data-reveal='steps'] > :nth-child(3) {
+    transition-delay: 180ms;
+  }
+
+  .js [data-reveal='steps'] > :nth-child(4) {
+    transition-delay: 270ms;
+  }
+
+  .js [data-reveal='steps'] > :nth-child(n + 5) {
+    transition-delay: 360ms;
+  }
+
+  .js [data-reveal='steps'].is-visible > * {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Reduced motion: no transitions anywhere, including hover and menu states. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -333,6 +406,90 @@ a:hover {
   }
 }
 
+/* The heading column keeps its section company while a long list scrolls
+   past. Only on windows tall enough to show the whole column, so nothing in
+   it can be cut off. */
+@media (min-width: 64rem) and (min-height: 46rem) {
+  .split > .split-head {
+    position: sticky;
+    top: 7.5rem;
+    align-self: start;
+  }
+}
+
+/* Facts row: a few short facts under a page hero or across a section.
+   Equal columns with a rule to the left of each, like the audience doors. */
+.fact-row {
+  display: grid;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.fact-row > div {
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.fact-row dt {
+  margin-bottom: var(--space-1);
+}
+
+.fact-row dd {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+@media (min-width: 40rem) {
+  .fact-row {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--col-gap);
+  }
+}
+
+@media (min-width: 64rem) {
+  .fact-row {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .fact-row > div {
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    border-bottom: 0;
+    border-left: 1px solid var(--rule);
+  }
+
+  .fact-row > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .fact-row > div:last-child {
+    padding-right: 0;
+  }
+}
+
+/* A link that stands by itself gets a finger-sized target. */
+.link-line {
+  display: inline-block;
+  padding-block: 0.5rem;
+}
+
+/* Verification links: small, grouped, each opening a public register. */
+.verify-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  font-size: var(--step--1);
+}
+
+.verify-links a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  font-weight: 600;
+}
+
 /* Ruled rows: a strong rule opens the group, light rules divide items. */
 .ruled > * {
   padding-block: var(--space-4);
@@ -350,4 +507,65 @@ a:hover {
 .tone-ink .ruled > *,
 .tone-ink .ruled > :last-child {
   border-color: var(--rule-on-ink);
+}
+
+/* ---------- Print ----------
+   People print "what to bring" and the directions for a relative. Paper gets
+   the content, the address and the phone number; not the navigation. */
+@media print {
+  .js [data-reveal],
+  .js [data-reveal] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .skip-link,
+  .utility,
+  .site-header .menu,
+  .site-header .menu-toggle,
+  .site-header .call,
+  .page-nav,
+  .site-footer nav,
+  video {
+    display: none !important;
+  }
+
+  .site-header {
+    position: static !important;
+  }
+
+  body,
+  .tone-stone,
+  .tone-ink {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .tone-ink *,
+  .site-footer * {
+    color: #000 !important;
+  }
+
+  details > :not(summary) {
+    display: block !important;
+  }
+
+  a {
+    color: #000;
+  }
+
+  .section,
+  .cta {
+    padding-block: 1.5rem !important;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  li,
+  dl > div {
+    break-inside: avoid;
+  }
 }

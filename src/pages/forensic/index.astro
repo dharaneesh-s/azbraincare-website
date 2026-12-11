@@ -3,8 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Evaluator from '../../components/Evaluator.astro';
+import PageNav from '../../components/PageNav.astro';
 import { site } from '../../data/site';
-import { withBase } from '../../lib/url';
 
 const { clinician } = site;
 
@@ -50,7 +51,7 @@ const retain = [
   },
   {
     title: 'Engagement terms',
-    body: 'Scope, timing and engagement terms are discussed directly with the office. Contact our office for current fees and availability.',
+    body: 'Scope, timing and engagement terms are discussed directly with the office. Fees and availability are confirmed when you call.',
   },
 ];
 
@@ -72,15 +73,20 @@ const deliverables = [
     title: 'Deposition and trial testimony',
     detail: 'Available on request. Please raise expected dates when you first contact the office.',
   },
-  {
-    title: 'Curriculum vitae',
-    detail: `${clinician.shortName}’s CV is available on request.`,
-  },
+];
+
+const sections = [
+  { label: 'Scope of work', href: '#scope' },
+  { label: 'How to retain', href: '#retain' },
+  { label: 'Records', href: '#records' },
+  { label: 'Report and testimony', href: '#deliverables' },
+  { label: 'Test security', href: '#test-security' },
+  { label: 'The evaluator', href: '#evaluator' },
 ];
 ---
 
 <BaseLayout
-  title="Forensic Neuropsychological Evaluation for Attorneys"
+  title="Forensic Neuropsychology for Attorneys"
   description="Independent forensic neuropsychological evaluation in Phoenix for attorneys and legal professionals: scope, how to retain, records reviewed, report and testimony."
   path="/forensic/"
 >
@@ -90,6 +96,8 @@ const deliverables = [
     lede={`Independent evaluation for legal matters by ${clinician.name}, ${clinician.postnominals}, board certified in clinical neuropsychology.`}
     actions
   />
+
+  <PageNav items={sections} />
 
   <Section id="independence" tone="ink">
     <div class="principle">
@@ -110,8 +118,8 @@ const deliverables = [
       <div class="split-head">
         <h2>Scope of work</h2>
         <p>
-          Forensic neuropsychology answers a legal question about a person’s cognitive or psychological functioning
-          with clinical evidence.
+          Forensic neuropsychology addresses questions about a person’s cognitive or psychological functioning that
+          arise in a legal matter, using clinical evidence.
         </p>
         <p class="note">
           The matters listed are examples. Call the office to ask whether a particular matter is one the practice can
@@ -207,7 +215,7 @@ const deliverables = [
   </Section>
 
   <Section id="deliverables">
-    <h2>What you receive</h2>
+    <h2>Report and testimony</h2>
     <ul class="deliverables list-plain">
       {
         deliverables.map((item) => (
@@ -227,12 +235,13 @@ const deliverables = [
       </div>
       <div class="split-body flow">
         <p class="policy">
-          Test materials and raw test data are released only to qualified professionals, consistent with professional
-          and legal guidelines.
+          Test materials and raw test data are released only to qualified professionals, with appropriate
+          authorization, consistent with professional and legal guidelines.
         </p>
         <p class="muted">
           Neuropsychological tests work only if their content stays out of general circulation. If opposing counsel
-          has retained a psychologist, raw test data can be sent to that psychologist directly.
+          has retained a psychologist, raw test data can be sent directly to that psychologist, with appropriate
+          authorization or a court order.
         </p>
       </div>
     </div>
@@ -242,26 +251,13 @@ const deliverables = [
     <div class="split">
       <div class="split-head">
         <h2>The evaluator</h2>
+        <p>
+          Board certification, licensure and publications can each be checked against a public record. The links open
+          those records.
+        </p>
       </div>
       <div class="split-body">
-        <p class="evaluator-name">
-          {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>
-        </p>
-        <dl class="ruled credentials">
-          <div>
-            <dt class="label">Board certification</dt>
-            <dd>{clinician.credentials}</dd>
-          </div>
-          <div>
-            <dt class="label">License</dt>
-            <dd>{clinician.license}</dd>
-          </div>
-          <div>
-            <dt class="label">Curriculum vitae</dt>
-            <dd>Available on request</dd>
-          </div>
-        </dl>
-        <p class="more"><a href={withBase('/about/')}>About {clinician.shortName}</a></p>
+        <Evaluator research cv />
       </div>
     </div>
   </Section>
@@ -411,45 +407,17 @@ const deliverables = [
     color: var(--text-muted);
   }
 
-  /* ---------- Evaluator ---------- */
-  .evaluator-name {
-    margin-bottom: var(--space-5);
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.2;
-  }
-
-  .credentials > div {
-    display: grid;
-    gap: var(--space-1) var(--col-gap);
-  }
-
-  .more {
-    margin-top: var(--space-5);
-  }
-
-  /* "neuropsychological" is wider than a 320px screen at the hero size. */
-  @media (max-width: 22.5rem) {
-    :global(.page-hero h1) {
-      font-size: 2.125rem;
-    }
-  }
-
   @media (min-width: 40rem) {
     .pairs > div {
       grid-template-columns: 14rem 1fr;
       align-items: baseline;
     }
 
-    .credentials > div {
-      grid-template-columns: 11rem 1fr;
-      align-items: baseline;
-    }
   }
 
   @media (min-width: 48rem) {
     .deliverables {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>
