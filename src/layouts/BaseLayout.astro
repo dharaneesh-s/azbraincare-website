@@ -4,6 +4,10 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
+// The two faces every page draws above the fold. Preloading them keeps the
+// swap from the fallback fonts short; the URLs are fingerprinted by the build.
+import serifFont from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import sansFont from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -15,8 +19,11 @@ interface Props {
 
 const { title, description, path, noindex = false, jsonLd } = Astro.props;
 // The canonical URL always names the production origin, whatever the base path.
-// Preview builds set SITE_NOINDEX=1 so they never reach a search index.
-const hideFromSearch = noindex || process.env.SITE_NOINDEX === '1';
+// A build served from a sub-path is a preview and must never reach a search
+// index, whether or not SITE_NOINDEX was also set. GitHub Pages cannot send an
+// X-Robots-Tag header, so this meta tag is the only guard there.
+const isPreview = import.meta.env.BASE_URL !== '/';
+const hideFromSearch = noindex || isPreview || process.env.SITE_NOINDEX === '1';
 const isHome = path === '/';
 const fullTitle = isHome ? `${site.name} | Board-Certified Neuropsychology in Phoenix` : `${title} | ${site.name}`;
 const canonical = site.url + path;
@@ -29,7 +36,8 @@ const canonical = site.url + path;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {/* A page that is noindex by design (the 404) has no canonical address. */}
+    {!noindex && <link rel="canonical" href={canonical} />}
     {hideFromSearch && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#f6f4ee" />
     <meta name="format-detection" content="telephone=no" />
@@ -49,9 +57,12 @@ const canonical = site.url + path;
 
     <link rel="icon" href={withBase('/favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
-    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    {!isPreview && <link rel="sitemap" href={withBase('/sitemap-index.xml')} />}
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
 
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {/* "<" is escaped so no value can close the script element early. */}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
     {/* Without scripting the menu cannot be opened, so it is shown in full.
         A linked file, not an inline style block, so the CSP stays style-src 'self'. */}
