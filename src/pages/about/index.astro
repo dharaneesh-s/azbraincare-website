@@ -1,0 +1,418 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { publications, pubmedUrl } from '../../data/publications';
+import { personSchema } from '../../lib/schema';
+import { withBase } from '../../lib/url';
+
+const { clinician } = site;
+
+// Each interest corresponds to one or more of the publications listed below.
+const interests = [
+  'Long-term outcomes of neurorehabilitation after acquired brain injury',
+  'Community reintegration in the years after discharge',
+  'Return to driving after brain injury',
+  'Self-awareness after brain injury and its effect on caregiver burden',
+  'Brain injury acquired in childhood compared with adulthood',
+];
+---
+
+<BaseLayout
+  title={`${clinician.displayName}: Clinical Neuropsychologist`}
+  description="Credentials, training and published research of Kavitha Perumparaichallai, PhD, ABPP-CN, the board-certified clinical neuropsychologist who leads AZ BrainCare."
+  path="/about/"
+  jsonLd={personSchema}
+>
+  <section class="profile">
+    <div class="container profile-grid">
+      <div class="profile-text">
+        <p class="label">About the clinician</p>
+        <h1>
+          {clinician.name}<span class="visually-hidden">, </span>
+          <span class="postnominals">{clinician.postnominals}</span>
+        </h1>
+        <p class="role">{clinician.jobTitle}</p>
+        <p class="lede">
+          {clinician.shortName} is board certified in clinical neuropsychology by the American Board of Professional
+          Psychology and has been licensed as a psychologist in Arizona since {clinician.licensedSince}. She leads{' '}
+          {site.name}.
+        </p>
+        <p class="verify">
+          <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
+          <span class="note">Opens her entry in the ABPP directory.</span>
+        </p>
+      </div>
+      <figure class="portrait">
+        <Picture
+          src={clinician.portrait}
+          formats={['avif', 'webp']}
+          widths={[360, 480, 720, 960]}
+          sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 20rem, 100vw"
+          width={960}
+          height={1200}
+          fit="cover"
+          position="top"
+          loading="eager"
+          alt="Dr. Kavitha Perumparaichallai"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <Section id="background">
+    <div class="split">
+      <div class="split-head">
+        <h2>Background</h2>
+      </div>
+      <div class="split-body flow measure bio">
+        <p>
+          {clinician.shortName} is a clinical neuropsychologist with 15 years of experience in neuropsychological
+          evaluation, neurorehabilitation, cognitive retraining and psychotherapy for people with neurological
+          conditions.
+        </p>
+        <p>
+          She completed her internship and postdoctoral residency in clinical neuropsychology at Barrow Neurological
+          Institute, St. Joseph’s Hospital and Medical Center, in Phoenix. She went on to serve as a faculty
+          neuropsychologist at Barrow’s Center for Transitional Neuro-Rehabilitation.
+        </p>
+        <p>
+          At {site.name} she sees adolescents aged 14 and older, adults and seniors. The practice offers{' '}
+          <a href={withBase('/evaluations/')}>neuropsychological evaluation</a>,{' '}
+          <a href={withBase('/treatment/')}>treatment</a>,{' '}
+          <a href={withBase('/forensic/')}>independent forensic evaluation</a> and{' '}
+          <a href={withBase('/faa/')}>evaluations required by the FAA</a>.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="credentials" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>Credentials</h2>
+        <p>
+          Board certification, licensure and the National Provider Identifier are public records. Public registries
+          list her under her full name, {clinician.directoryName}.
+        </p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled facts">
+          <div>
+            <dt class="label">Board certification</dt>
+            <dd>
+              <p>Clinical Neuropsychology, American Board of Professional Psychology (ABPP)</p>
+              <p class="note">
+                Board certification is a voluntary credential beyond a state license. ABPP awards it after a review of
+                credentials, a written examination, a review of practice samples and an oral examination.
+              </p>
+              <p><a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a></p>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">License</dt>
+            <dd>
+              <p>Licensed psychologist, {clinician.license}</p>
+              <p class="note">Licensed in Arizona since {clinician.licensedSince}.</p>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">National Provider Identifier</dt>
+            <dd>
+              <p class="figures">{clinician.npi}</p>
+              <p class="note">Registered as a clinical neuropsychologist.</p>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Training</dt>
+            <dd>
+              <p>Internship and postdoctoral residency in clinical neuropsychology</p>
+              <p class="note">
+                Barrow Neurological Institute, St. Joseph’s Hospital and Medical Center, Phoenix
+              </p>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Faculty appointment</dt>
+            <dd>
+              <p>Faculty neuropsychologist</p>
+              <p class="note">Center for Transitional Neuro-Rehabilitation, Barrow Neurological Institute</p>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Professional memberships</dt>
+            <dd>
+              <ul class="list-plain memberships">
+                {clinician.memberships.map((name) => <li>{name}</li>)}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="research">
+    <div class="split">
+      <div class="split-head">
+        <h2>Research</h2>
+        <p>
+          {clinician.shortName}’s published research addresses acquired brain injury and neurorehabilitation outcomes.
+          She has presented at national and international conferences.
+        </p>
+      </div>
+      <div class="split-body">
+        <h3 class="label list-label">Research interests</h3>
+        <ul class="ruled interests list-plain">
+          {interests.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="split publications">
+      <div class="split-head">
+        <h3 id="publications">Peer-reviewed publications</h3>
+        <p class="note">
+          Each title opens its record in PubMed, the National Library of Medicine’s index, where the full list of
+          authors is given.
+        </p>
+      </div>
+      <div class="split-body">
+        <ol id="publications-list" class="list-plain publication-list" aria-labelledby="publications">
+          {
+            publications.map((item) => (
+              <li>
+                <span class="year">{item.year}</span>
+                <span class="citation">
+                  <a class="title" href={pubmedUrl(item.pmid)} rel="noopener noreferrer">
+                    {item.title}
+                  </a>
+                  <span class="source">
+                    <cite>{item.journal}</cite>
+                    {item.firstAuthor && <span class="role-note">First author</span>}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <CtaBand
+    heading="Ask about an evaluation"
+    body="Call the office to make an appointment or to ask whether an evaluation fits your question. Referring physicians, attorneys and pilots will find the details on their own pages."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- Profile header ---------- */
+  .profile {
+    padding-block: clamp(2.5rem, 1.6rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .profile-grid {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  /* The surname is one long word; the size keeps it on a line at 320px. */
+  h1 {
+    margin-top: var(--space-4);
+    font-size: clamp(2rem, 1.35rem + 2.8vw, 3.75rem);
+    line-height: 1.05;
+  }
+
+  .postnominals {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+
+  .role {
+    margin-top: var(--space-4);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.2;
+    color: var(--text-muted);
+  }
+
+  .lede {
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .verify {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  .verify a {
+    font-weight: 600;
+  }
+
+  .portrait {
+    max-width: 24rem;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+
+  /* ---------- Background ---------- */
+  .bio p:first-child {
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  /* ---------- Credentials ---------- */
+  .facts > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+    padding-block: var(--space-5);
+  }
+
+  .facts dd > p:first-child,
+  .memberships li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .facts dd > * + * {
+    margin-top: var(--space-2);
+  }
+
+  .facts .note {
+    max-width: 36em;
+  }
+
+  .facts .figures {
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .memberships li + li {
+    margin-top: var(--space-2);
+  }
+
+  /* ---------- Research ---------- */
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .interests li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .publications {
+    margin-top: var(--section-y);
+  }
+
+  .publications h3 {
+    font-size: var(--step-3);
+    line-height: var(--leading-heading);
+  }
+
+  .publications .note {
+    max-width: 30em;
+  }
+
+  .publication-list {
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .publication-list li {
+    display: grid;
+    gap: var(--space-2) var(--col-gap);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .year {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--clay);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .citation {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .title {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.28;
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+    text-wrap: balance;
+    max-width: 34em;
+  }
+
+  .title:hover {
+    color: var(--teal);
+    text-decoration-color: currentColor;
+  }
+
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    color: var(--text-muted);
+  }
+
+  .role-note {
+    font-size: var(--step--1);
+    align-self: center;
+  }
+
+  .role-note::before {
+    content: '·';
+    margin-right: var(--space-4);
+  }
+
+  @media (min-width: 40rem) {
+    .profile-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+
+    .profile-text {
+      grid-column: 1 / span 7;
+    }
+
+    .portrait {
+      grid-column: 9 / -1;
+      max-width: none;
+    }
+
+    .facts > div {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+    }
+
+    .publication-list li {
+      grid-template-columns: 4rem 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

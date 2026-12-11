@@ -8,6 +8,7 @@ import ProcessSteps from '../components/ProcessSteps.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
+import { clinicSchema } from '../lib/schema';
 
 const { clinician, address } = site;
 
@@ -30,37 +31,13 @@ const questions = [
   },
 ];
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'MedicalClinic',
-  name: site.name,
-  url: `${site.url}/`,
-  telephone: site.phone.href.replace('tel:', ''),
-  faxNumber: site.fax.display,
-  email: site.email,
-  medicalSpecialty: 'Neuropsychology',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: `${address.street}, ${address.suite}`,
-    addressLocality: address.city,
-    addressRegion: address.region,
-    postalCode: address.postal,
-    addressCountry: 'US',
-  },
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    opens: '09:00',
-    closes: '17:00',
-  },
-};
 ---
 
 <BaseLayout
   title="Home"
   description="AZ BrainCare is a Phoenix neuropsychology practice led by a board-certified clinical neuropsychologist: evaluations, treatment, forensic and FAA evaluations."
   path="/"
-  jsonLd={jsonLd}
+  jsonLd={clinicSchema}
 >
   <section class="hero">
     <div class="container">

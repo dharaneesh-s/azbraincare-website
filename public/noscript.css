@@ -1,0 +1,9 @@
+/* Loaded only inside <noscript>: without scripting the menu cannot be
+   opened, so it is shown in full and the toggle is removed. */
+[data-menu] {
+  display: block !important;
+}
+
+[data-menu-toggle] {
+  display: none !important;
+}

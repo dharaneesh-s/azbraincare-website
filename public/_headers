@@ -1,0 +1,20 @@
+# Response headers for the static host (Cloudflare Pages / Netlify format).
+#
+# The site loads nothing from another origin and has no inline script or
+# style, so the policy allows this origin only. JSON-LD blocks are data, not
+# script, and are not affected. If a third-party resource is ever added, it
+# must be added here too; tests/csp.spec.mjs loads the site under these
+# headers and fails on any violation.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# Fingerprinted build assets never change under the same name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

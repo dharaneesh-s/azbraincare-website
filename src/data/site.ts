@@ -31,8 +31,25 @@ export const site = {
     credentials: 'Board certified in clinical neuropsychology, American Board of Professional Psychology',
     npi: '1851689376',
     license: 'Arizona license #4203',
+    licensedSince: '2011',
+    jobTitle: 'Clinical Neuropsychologist',
+    // Public directory entry for the board certification.
+    abppUrl: 'https://abpp.org/directory/entry/244001',
+    memberships: [
+      'International Neuropsychological Society',
+      'American Academy of Clinical Neuropsychology',
+      'American Psychological Association',
+    ],
     portrait,
   },
+  // Static files in public/. og-image.png is drawn by scripts/og-image.mjs.
+  ogImage: {
+    path: '/og-image.png',
+    width: 1200,
+    height: 630,
+    alt: 'AZ BrainCare: board-certified clinical neuropsychology in Phoenix',
+  },
+  logoPath: '/apple-touch-icon.png',
 } as const;
 
 // hrefs here are site routes; render them with withBase() from src/lib/url.

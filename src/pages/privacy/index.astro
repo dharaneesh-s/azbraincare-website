@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+
+// Shown on the page. Change it whenever the policy text changes.
+const updated = 'December 2026';
+
+const summary = [
+  { term: 'Cookies', detail: 'None' },
+  { term: 'Analytics and tracking', detail: 'None' },
+  { term: 'Advertising', detail: 'None' },
+  { term: 'Forms', detail: 'None' },
+];
+---
+
+<BaseLayout
+  title="Website Privacy Policy and Notice of Privacy Practices"
+  description="How the AZ BrainCare website handles your privacy: no cookies, no analytics and no forms. Also how to obtain the practice’s Notice of Privacy Practices."
+  path="/privacy/"
+>
+  <PageHero
+    eyebrow="Privacy"
+    title="Website privacy policy"
+    lede="This website does not track you. It sets no cookies, runs no analytics and has no forms. This page explains what that means, and how to get the practice’s Notice of Privacy Practices."
+  />
+
+  <Section id="website-policy" width="narrow">
+    <nav class="contents" aria-label="On this page">
+      <p class="label">On this page</p>
+      <ul class="list-plain">
+        <li><a href="#website-policy">Website privacy policy</a></li>
+        <li><a href="#notice-of-privacy-practices">Notice of Privacy Practices</a></li>
+      </ul>
+    </nav>
+
+    <dl class="summary">
+      {
+        summary.map((item) => (
+          <div>
+            <dt class="label">{item.term}</dt>
+            <dd>{item.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="policy">
+      <h2>What this website collects</h2>
+      <p>
+        This website does not set cookies. It uses no analytics, no advertising and no tracking tools, and it has no
+        forms: there is nowhere on the site to type in information about yourself. The fonts, images and the
+        directions video are served from this website and not from another company.
+      </p>
+
+      <h2>Server logs</h2>
+      <p>
+        Like nearly every website, this one is delivered by a hosting provider, and the provider keeps standard server
+        logs. A log entry typically records the internet address a request came from, the date and time, the page
+        requested and the type of browser. {site.name} does not use these logs to identify visitors.
+      </p>
+
+      <h2>Phone, fax and email</h2>
+      <p>
+        If you call, fax or email the office, what you tell us is used to respond to you. Email is not a secure way to
+        send health information. Please don’t include medical, legal, or FAA case details by email. Tell us who you are
+        and how to reach you, and the office will arrange a secure way to share records.
+      </p>
+
+      <h2>Links to other websites</h2>
+      <p>
+        Some pages link to other websites, including Google Maps, the ABPP directory, PubMed and the FAA. Those
+        websites are run by other organizations and have their own privacy policies. When you follow one of these
+        links you leave this website.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>If this policy changes, the new version will be posted on this page with the date it was updated.</p>
+      <p class="note">Last updated {updated}.</p>
+
+      <h2>Questions</h2>
+      <p>
+        Call the office at <a href={site.phone.href} class="nowrap">{site.phone.display}</a>, or see the{' '}
+        <a href={withBase('/contact/')}>contact page</a>.
+      </p>
+    </div>
+  </Section>
+
+  <Section id="notice-of-privacy-practices" tone="stone" width="narrow">
+    <p class="label">For patients</p>
+    <h2 class="notice-heading">Notice of Privacy Practices</h2>
+    <div class="notice flow">
+      <p class="lede">
+        The Notice of Privacy Practices is a separate document from the website policy above. It explains how{' '}
+        {site.name} may use and share your health information as a patient, and the rights you have over that
+        information under federal law (HIPAA).
+      </p>
+      <p>
+        A copy of the notice is available from the office on request. Call{' '}
+        <a href={site.phone.href} class="nowrap">{site.phone.display}</a> or ask at your visit. The full notice will be
+        posted on this page.
+      </p>
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .contents ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-2);
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-6);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .summary > div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .summary dd {
+    margin-top: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .policy h2 {
+    margin-top: var(--space-7);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .policy p {
+    margin-top: var(--space-3);
+  }
+
+  .notice-heading {
+    margin-top: var(--space-3);
+  }
+
+  .notice {
+    margin-top: var(--space-5);
+  }
+
+  @media (min-width: 40rem) {
+    .summary {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>
