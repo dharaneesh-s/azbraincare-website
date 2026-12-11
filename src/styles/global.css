@@ -302,3 +302,52 @@ a:hover {
     animation: none !important;
   }
 }
+
+/* ---------- Editorial patterns shared by inner pages ---------- */
+
+/* Heading column beside a content column; stacks below 64rem. */
+.split {
+  display: grid;
+  gap: var(--space-6) var(--col-gap);
+}
+
+.split-head > * + * {
+  margin-top: var(--space-5);
+}
+
+.split-head p {
+  max-width: 30em;
+}
+
+@media (min-width: 64rem) {
+  .split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .split > .split-head {
+    grid-column: 1 / span 5;
+  }
+
+  .split > .split-body {
+    grid-column: 7 / -1;
+  }
+}
+
+/* Ruled rows: a strong rule opens the group, light rules divide items. */
+.ruled > * {
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.ruled > :first-child {
+  border-top-color: var(--rule-strong);
+}
+
+.ruled > :last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.tone-ink .ruled > *,
+.tone-ink .ruled > :last-child {
+  border-color: var(--rule-on-ink);
+}

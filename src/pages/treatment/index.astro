@@ -1,0 +1,380 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+
+const { clinician } = site;
+
+const services = [
+  {
+    id: 'psychotherapy',
+    label: 'Psychotherapy',
+    blurb: 'For patients and families adjusting to a neurological condition.',
+  },
+  {
+    id: 'neurorehabilitation',
+    label: 'Neurorehabilitation',
+    blurb: 'Individualized cognitive rehabilitation aimed at everyday function.',
+  },
+  {
+    id: 'memory-clinic',
+    label: 'Memory Rehabilitation Clinic',
+    blurb: 'Finding the causes of memory problems and building strategies around them.',
+  },
+];
+
+const therapyAims = [
+  'Build insight into your current capabilities',
+  'Strengthen coping',
+  'Adapt to life changes',
+  'Find emotional support through a neurological condition and recovery',
+  'Address social skills needs',
+  'Improve relationships and the support around you',
+];
+
+const memoryCauses = [
+  'Anxiety',
+  'Mood problems',
+  'Medical conditions',
+  'Vitamin deficiency',
+  'Medication side effects',
+  'Neurological or neurosurgical disorders',
+];
+---
+
+<BaseLayout
+  title="Treatment: Psychotherapy, Neurorehabilitation and Memory Clinic"
+  description="Psychotherapy, individualized cognitive rehabilitation and a memory rehabilitation clinic for people with neurological conditions and their families, in Phoenix."
+  path="/treatment/"
+>
+  <PageHero
+    eyebrow="Treatment"
+    title="Treatment and rehabilitation"
+    lede={`Treatment at ${site.name} helps people use their strengths and learn practical strategies for cognitive difficulties, with the goal of more independence in daily life.`}
+  />
+
+  <nav class="services" aria-label="On this page">
+    <div class="container">
+      <ul class="service-list list-plain">
+        {
+          services.map((service) => (
+            <li>
+              <a href={`#${service.id}`}>{service.label}</a>
+              <p>{service.blurb}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </nav>
+
+  <Section id="psychotherapy">
+    <div class="split">
+      <div class="split-head">
+        <h2>Psychotherapy</h2>
+        <p>
+          Psychotherapy helps people make the most of their strengths and compensate for difficulties related to a
+          neuropsychological condition.
+        </p>
+        <p>
+          {clinician.shortName} works with patients and with their families. Each treatment plan is built around the
+          needs of the person and the people close to them.
+        </p>
+      </div>
+      <div class="split-body">
+        <h3 class="label list-label">Therapy can help you</h3>
+        <ul class="ruled list-plain aims">
+          {therapyAims.map((aim) => <li>{aim}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="neurorehabilitation" tone="ink">
+    <div class="rehab">
+      <div class="rehab-text">
+        <h2>Neurorehabilitation</h2>
+        <div class="flow">
+          <p>
+            Individualized cognitive rehabilitation is part of treatment here. It is for people recovering from a brain
+            injury, or adapting to a medical condition that affects how they function.
+          </p>
+          <p>
+            Cognitive rehabilitation is a systematic program of therapeutic cognitive activities aimed at everyday
+            function. It starts from an assessment and understanding of each person’s brain-behavior deficits. Along
+            the way, it helps you see your own strengths and challenges more clearly, so that you can be more
+            successful and independent in daily life.
+          </p>
+          <p>The goal is to help you move forward to where you want to be in your life.</p>
+        </div>
+      </div>
+      <figure class="definition">
+        <figcaption class="label">How the field defines its aims</figcaption>
+        <blockquote>
+          <p>
+            “Services are directed to achieve functional changes by (1) reinforcing, strengthening, or reestablishing
+            previously learned patterns of behavior, or (2) establishing new patterns of cognitive activity or
+            compensatory mechanisms for impaired neurological systems.”
+          </p>
+        </blockquote>
+        <p class="note source"><cite>Harley et al., 1992</cite>, p. 63</p>
+      </figure>
+    </div>
+  </Section>
+
+  <Section id="memory-clinic">
+    <div class="split memory-intro">
+      <div class="split-head">
+        <h2>Memory Rehabilitation Clinic</h2>
+        <p>
+          The clinic sees adolescents, adults and seniors who are having difficulty with memory, across a wide range of
+          neurological and medical conditions.
+        </p>
+      </div>
+      <div class="split-body">
+        <p class="reversible">Memory problems have many possible causes, and some of them are reversible.</p>
+        <h3 class="label list-label">Possible causes include</h3>
+        <ul class="causes list-plain">
+          {memoryCauses.map((cause) => <li>{cause}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="clinic-heading">What the clinic does</h3>
+    <dl class="ruled clinic">
+      <div>
+        <dt>Finds the causes</dt>
+        <dd>
+          Identifies the primary and secondary causes of memory problems through a comprehensive{' '}
+          <a href={withBase('/evaluations/')}>neuropsychological evaluation</a>.
+        </dd>
+      </div>
+      <div>
+        <dt>Explains what is happening</dt>
+        <dd>Helps you understand the nature of your memory problems.</dd>
+      </div>
+      <div>
+        <dt>Fits strategies to your life</dt>
+        <dd>Develops cognitive compensatory strategies that suit your lifestyle and circumstances.</dd>
+      </div>
+      <div>
+        <dt>Practices in real situations</dt>
+        <dd>
+          Trains you to use the strategies in the clinic and in everyday settings, to build independence and confidence
+          at home, school, work and elsewhere.
+        </dd>
+      </div>
+      <div>
+        <dt>Educates caregivers</dt>
+        <dd>
+          Helps caregivers understand their loved one’s memory problems, and trains them to support the use of
+          compensatory strategies in daily life.
+        </dd>
+      </div>
+    </dl>
+  </Section>
+
+  <CtaBand
+    heading="Ask about treatment"
+    body="Call the office to talk through whether psychotherapy, cognitive rehabilitation or the memory clinic is the right fit. If you email, tell us who you are and how to reach you."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- On-this-page row ---------- */
+  .services {
+    padding-bottom: var(--section-y);
+  }
+
+  .service-list {
+    display: grid;
+  }
+
+  .service-list li {
+    position: relative;
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .service-list a {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+    color: var(--ink);
+    text-decoration-color: var(--rule);
+  }
+
+  .service-list a:hover {
+    color: var(--teal);
+  }
+
+  /* The whole cell is the target. */
+  .service-list a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .service-list p {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    max-width: 26em;
+  }
+
+  /* ---------- Psychotherapy ---------- */
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .aims li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  /* ---------- Neurorehabilitation ---------- */
+  .rehab {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .rehab-text .flow {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    color: var(--on-ink-muted);
+  }
+
+  .rehab-text .flow p:last-child {
+    color: var(--on-ink);
+  }
+
+  .definition {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--sand);
+  }
+
+  .definition blockquote {
+    margin: var(--space-4) 0 0;
+  }
+
+  .definition blockquote p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.3;
+    letter-spacing: -0.008em;
+  }
+
+  .source {
+    margin-top: var(--space-4);
+  }
+
+  .source cite {
+    font-style: normal;
+  }
+
+  /* ---------- Memory clinic ---------- */
+  .reversible {
+    max-width: 22em;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .memory-intro .list-label {
+    margin-top: var(--space-6);
+  }
+
+  .causes {
+    display: grid;
+    column-gap: var(--col-gap);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .causes li {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .clinic-heading {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-5);
+  }
+
+  .clinic > div {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+  }
+
+  .clinic dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .clinic dd {
+    color: var(--text-muted);
+    max-width: 40em;
+  }
+
+  @media (min-width: 30rem) {
+    .causes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .service-list {
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .service-list li {
+      padding: var(--space-5) var(--space-6) var(--space-6);
+      border-bottom: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .service-list li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .clinic > div {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: baseline;
+      padding-block: var(--space-5);
+    }
+
+    .clinic dt {
+      grid-column: 1 / span 5;
+    }
+
+    .clinic dd {
+      grid-column: 7 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .rehab {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .rehab-text {
+      grid-column: 1 / span 6;
+    }
+
+    .definition {
+      grid-column: 8 / -1;
+      margin-top: var(--space-2);
+    }
+  }
+</style>

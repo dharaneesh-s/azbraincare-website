@@ -1,0 +1,604 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { site } from '../../data/site';
+import { withBase } from '../../lib/url';
+
+const { clinician } = site;
+
+const reasons = [
+  'To help make or confirm a diagnosis.',
+  'To record how someone is functioning before treatment with medication or surgery.',
+  'To measure change after treatment. Testing can be repeated to see whether functioning has changed.',
+];
+
+// Headings are the clinic's own names for its four common referral questions.
+const questions = [
+  {
+    heading: 'Traumatic Brain Injury',
+    question: 'What are the lasting effects of the injury, and what treatment might help?',
+  },
+  {
+    heading: 'Memory and Aging',
+    question: 'Is this normal age-related change, a disease, or something else?',
+  },
+  {
+    heading: 'Learning and Development',
+    question:
+      'Is a developmental condition affecting learning? If so, how can the weaknesses be worked around, and what learning environment gives the best chance of success?',
+  },
+  {
+    heading: 'Changes in Personality and Behavior',
+    question: 'Are these symptoms of a psychiatric condition, or do they point to a brain-related syndrome?',
+  },
+];
+
+const ages: { group: string; detail?: string }[] = [
+  { group: 'Adolescents', detail: 'Age 14 and older' },
+  { group: 'Adults' },
+  { group: 'Seniors' },
+];
+
+const conditions = [
+  {
+    group: 'Acquired brain injury',
+    detail: 'Traumatic brain injury, stroke, loss of oxygen to the brain (hypoxia) and infection.',
+  },
+  {
+    group: 'Neurological and neurosurgical conditions',
+    detail: 'Epilepsy, hydrocephalus and brain tumor.',
+  },
+  {
+    group: 'Neurodegenerative conditions',
+    detail: 'Dementia and related conditions that change memory and thinking over time.',
+  },
+  {
+    group: 'Neurodevelopmental conditions',
+    detail: 'Attention-deficit/hyperactivity disorder (ADHD) and learning disability.',
+  },
+  {
+    group: 'Neuropsychiatric conditions',
+    detail: 'Changes in mood, personality or behavior that may be related to how the brain is working.',
+  },
+];
+
+const preparation = [
+  {
+    title: 'Rest well the night before',
+    detail: 'Testing asks for concentration over several hours. A normal night of sleep helps.',
+  },
+  {
+    title: 'Take your usual medications',
+    detail: 'Keep to your normal routine unless your doctor has told you otherwise.',
+  },
+  {
+    title: 'Bring glasses and hearing aids',
+    detail: 'If you use them, you will need them for the tests.',
+  },
+  {
+    title: 'Bring a list of your medications',
+    detail: 'Include the names and doses of everything you currently take.',
+  },
+  {
+    title: 'Bring prior records',
+    detail: 'Reports from any earlier testing, and relevant medical or school records, if you have them.',
+  },
+  {
+    title: 'A family member may be asked to join',
+    detail:
+      'With your permission, we may ask a family member or someone who knows you well to share what they have noticed.',
+  },
+];
+
+const reportContents = [
+  'Neuropsychological strengths and weaknesses',
+  'Patterns in the findings that have diagnostic significance',
+  'Recommendations for further evaluation, treatment, or both',
+];
+---
+
+<BaseLayout
+  title="Neuropsychological Evaluation"
+  description="What a neuropsychological evaluation is, who it helps, how long it takes, how to prepare, and what the report and feedback session cover. AZ BrainCare, Phoenix."
+  path="/evaluations/"
+>
+  <PageHero
+    eyebrow="Evaluations"
+    title="Neuropsychological evaluation"
+    lede="An evaluation measures how memory, attention, language, reasoning and mood are working, and explains what the results mean for diagnosis, treatment and daily life."
+    actions
+  />
+
+  <Section id="what">
+    <div class="split">
+      <div class="split-head">
+        <h2>What an evaluation is</h2>
+        <dl class="glance">
+          <div>
+            <dt class="label">Who it is for</dt>
+            <dd>Adolescents aged 14 and older, adults and seniors</dd>
+          </div>
+          <div>
+            <dt class="label">Typical length</dt>
+            <dd>Four to six hours</dd>
+          </div>
+          <div>
+            <dt class="label">What you receive</dt>
+            <dd>A written report and a feedback session</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="split-body">
+        <div class="flow measure">
+          <p>
+            Clinical neuropsychology is the specialty within clinical psychology concerned with the relationship
+            between the brain and behavior. An evaluation applies that knowledge to one person. It uses standardized
+            tests to measure thinking skills and mood, then interprets the results in light of medical history, daily
+            functioning and the question that prompted the referral.
+          </p>
+          <p>
+            Depending on that question, testing may cover attention, memory, language, academic skills, reasoning and
+            problem solving, visuospatial ability and sensory-motor skills. It may also include tests and
+            questionnaires about mood, emotional style, behavior and personality.
+          </p>
+        </div>
+
+        <h3 class="sub">Why a physician may recommend one</h3>
+        <ul class="ruled list-plain reasons">
+          {reasons.map((reason) => <li>{reason}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="questions" tone="stone">
+    <div class="section-head">
+      <h2>Four common referral questions</h2>
+      <p>People are referred for many reasons. These four come up most often.</p>
+    </div>
+    <ul class="question-grid list-plain">
+      {
+        questions.map((item) => (
+          <li>
+            <h3>{item.heading}</h3>
+            <p>{item.question}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="who">
+    <div class="split">
+      <div class="split-head">
+        <h2>Who we see</h2>
+        <p>
+          {clinician.shortName} evaluates adolescents, adults and seniors with neurological, neurosurgical,
+          neurodegenerative, neurodevelopmental and neuropsychiatric conditions.
+        </p>
+        <ul class="ages list-plain">
+          {
+            ages.map((age) => (
+              <li>
+                <span class="age-group">{age.group}</span>
+                {age.detail && <span class="note">{age.detail}</span>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="split-body">
+        <h3 class="label conditions-label">Conditions evaluated</h3>
+        <dl class="ruled conditions">
+          {
+            conditions.map((condition) => (
+              <div>
+                <dt>{condition.group}</dt>
+                <dd>{condition.detail}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="note after-list">
+          This list is not complete. If you are unsure whether an evaluation is appropriate, call the office or ask
+          your physician.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="process" tone="ink">
+    <div class="process-head">
+      <h2>What happens during an evaluation</h2>
+      <p>
+        A typical evaluation takes four to six hours. Depending on the question, it can be as little as an hour for a
+        brief screening, or longer and spread over more than one appointment for a comprehensive evaluation.
+      </p>
+    </div>
+    <ProcessSteps />
+  </Section>
+
+  <Section id="preparing">
+    <div class="split">
+      <div class="split-head">
+        <h2>Preparing for your visit</h2>
+        <p>
+          There is nothing to study for. The tests are meant to show how you function on an ordinary day, so the best
+          preparation is to arrive rested and with what you normally rely on.
+        </p>
+        <dl class="day-of">
+          <div>
+            <dt class="label">Arriving</dt>
+            <dd>{site.arrival}</dd>
+          </div>
+          <div>
+            <dt class="label">Parking</dt>
+            <dd>{site.parking}</dd>
+          </div>
+        </dl>
+        <p><a href={withBase('/patients/')}>More for patients and families</a></p>
+      </div>
+      <div class="split-body">
+        <ul class="ruled list-plain prep">
+          {
+            preparation.map((item) => (
+              <li>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="report" tone="stone">
+    <div class="report">
+      <div class="report-main">
+        <h2>Report and feedback</h2>
+        <div class="flow measure">
+          <p>
+            After testing, {clinician.shortName} compares your results with appropriate normative data and interprets
+            them in the context of your history, how you presented on the day and the referral question. The
+            conclusions are set out in a written report.
+          </p>
+          <p>
+            You then meet for a feedback session to go through the findings and recommendations, with your family if
+            you wish. With your permission, the report is shared with the doctor or other professional who referred
+            you, and with other health care providers involved in your care.
+          </p>
+        </div>
+      </div>
+      <div class="report-aside">
+        <h3 class="label">The written report describes</h3>
+        <ul class="ruled list-plain report-list">
+          {reportContents.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="school">
+    <div class="school-head">
+      <h2>School evaluation vs. neuropsychological evaluation</h2>
+      <p class="statement">
+        <span>A school evaluation asks whether a student has a problem with academic skills.</span>
+        <span>A neuropsychological evaluation asks why.</span>
+      </p>
+    </div>
+    <div class="compare">
+      <div>
+        <h3>School evaluation</h3>
+        <p>
+          School psychologists and neuropsychologists often use some of the same tests. A school evaluation focuses on
+          deciding whether a student has a problem with academic skills such as reading, spelling or math.
+        </p>
+      </div>
+      <div>
+        <h3>Neuropsychological evaluation</h3>
+        <p>
+          A neuropsychologist looks at academic skills too, and also at the thinking skills needed to do well in and
+          out of school, such as memory, attention and problem solving. The aim is to understand why a student is
+          having difficulty at school or at home.
+        </p>
+        <p>
+          Knowing a student’s specific strengths and weaknesses helps to focus school plans and medical treatment, and
+          to anticipate where difficulties may arise later. Because neuropsychologists are trained in clinical
+          psychology, they can also diagnose emotional problems such as depression and anxiety.
+        </p>
+      </div>
+    </div>
+    <p class="note school-note">{site.name} evaluates students aged 14 and older.</p>
+  </Section>
+
+  <CtaBand
+    mode="referral"
+    heading="Arrange an evaluation"
+    body="Patients and families can call or email the office. Physicians and other referring professionals can fax a referral."
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- What ---------- */
+  .glance {
+    margin-top: var(--space-6);
+    max-width: 24rem;
+  }
+
+  .glance > div {
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .glance > div:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .glance dt {
+    margin-bottom: 0.15rem;
+  }
+
+  .sub {
+    margin-top: var(--space-7);
+    margin-bottom: var(--space-4);
+  }
+
+  .reasons {
+    max-width: var(--measure);
+  }
+
+  /* ---------- Questions ---------- */
+  .section-head > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .section-head p {
+    color: var(--text-muted);
+    font-size: var(--step-1);
+  }
+
+  .question-grid {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-7);
+  }
+
+  .question-grid li {
+    padding-block: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .question-grid p {
+    margin-top: var(--space-3);
+    max-width: 30em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Who ---------- */
+  .ages {
+    display: grid;
+    margin-top: var(--space-6);
+  }
+
+  .ages li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  .age-group {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .conditions-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .conditions dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .conditions dd {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+  }
+
+  .after-list {
+    margin-top: var(--space-4);
+    max-width: 34em;
+  }
+
+  /* ---------- Process ---------- */
+  .process-head {
+    margin-bottom: var(--space-7);
+  }
+
+  .process-head p {
+    margin-top: var(--space-4);
+    color: var(--on-ink-muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    max-width: 34em;
+  }
+
+  /* ---------- Preparing ---------- */
+  .day-of {
+    display: grid;
+    gap: var(--space-4);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--rule);
+    margin-top: var(--space-6);
+  }
+
+  .day-of dt {
+    margin-bottom: var(--space-1);
+  }
+
+  .prep h3 {
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .prep p {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    max-width: 36em;
+  }
+
+  /* ---------- Report ---------- */
+  .report {
+    display: grid;
+    gap: var(--space-7) var(--col-gap);
+  }
+
+  .report-main .flow {
+    margin-top: var(--space-5);
+  }
+
+  .report-aside .label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .report-list li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* ---------- School ---------- */
+  .school-head h2 {
+    max-width: 22ch;
+  }
+
+  .statement {
+    margin-top: var(--space-6);
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--clay);
+    max-width: 30em;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.3;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .statement span {
+    display: block;
+  }
+
+  .compare {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-7);
+  }
+
+  .compare > div {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .compare p {
+    margin-top: var(--space-3);
+    max-width: 36em;
+    color: var(--text-muted);
+  }
+
+  .school-note {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (min-width: 40rem) {
+    .question-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .compare {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .report {
+      grid-template-columns: 7fr 5fr;
+      align-items: end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .split-head {
+      position: sticky;
+      top: 7.5rem;
+      align-self: start;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: end;
+    }
+
+    .section-head h2 {
+      grid-column: 1 / span 6;
+    }
+
+    .section-head p {
+      grid-column: 7 / -1;
+      margin-top: 0;
+    }
+
+    .process-head {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: end;
+    }
+
+    .process-head h2 {
+      grid-column: 1 / span 5;
+    }
+
+    .process-head p {
+      grid-column: 7 / -1;
+      margin-top: 0;
+    }
+
+    .school-head {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: start;
+    }
+
+    .school-head h2 {
+      grid-column: 1 / span 5;
+    }
+
+    .statement {
+      grid-column: 7 / -1;
+      margin-top: 0;
+    }
+  }
+</style>

@@ -12,8 +12,6 @@ const ORIGIN = 'https://azbraincare.com';
 // Routes linked from the nav and audience doors that later tasks build.
 // Each task removes the routes it ships; the final task asserts this is empty.
 export const PENDING_ROUTES = [
-  '/evaluations/',
-  '/treatment/',
   '/patients/',
   '/physicians/',
   '/forensic/',
@@ -139,5 +137,29 @@ test('all <img> have alt attribute and width/height', () => {
       assert.match(tag, /\salt(?=[\s=>])/i, `${route} has an <img> without alt: ${tag}`);
       assert.ok(attr(tag, 'width') && attr(tag, 'height'), `${route} has an <img> without width/height: ${tag}`);
     }
+  }
+});
+
+const page = (route) => pages.find((p) => p.route === route);
+
+test('evaluations page covers four referral questions', () => {
+  const evaluations = page('/evaluations/');
+  assert.ok(evaluations, 'dist/evaluations/index.html is missing');
+  for (const heading of [
+    'Traumatic Brain Injury',
+    'Memory and Aging',
+    'Learning and Development',
+    'Changes in Personality and Behavior',
+  ]) {
+    assert.ok(evaluations.html.includes(heading), `/evaluations/ does not mention "${heading}"`);
+  }
+});
+
+test('treatment page has anchors #psychotherapy #neurorehabilitation #memory-clinic', () => {
+  const treatment = page('/treatment/');
+  assert.ok(treatment, 'dist/treatment/index.html is missing');
+  for (const id of ['psychotherapy', 'neurorehabilitation', 'memory-clinic']) {
+    assert.ok(treatment.html.includes(`id="${id}"`), `/treatment/ has no element with id="${id}"`);
+    assert.ok(treatment.html.includes(`#${id}"`), `/treatment/ has no link to #${id}`);
   }
 });
