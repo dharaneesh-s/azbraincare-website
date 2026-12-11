@@ -21,6 +21,12 @@ export function loadPages(dist) {
     });
 }
 
+/** `loadPages` plus the 404 page, which is a file at the root, not a route directory. */
+export function loadPagesAnd404(dist) {
+  const file = join(dist, '404.html');
+  return [...loadPages(dist), ...(existsSync(file) ? [{ route: '/404.html', html: readFileSync(file, 'utf8') }] : [])];
+}
+
 export const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) ?? [];
 
 export const attr = (tag, name) =>

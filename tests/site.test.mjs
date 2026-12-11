@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attr, loadPages, tags, walk } from './helpers.mjs';
+import { attr, loadPages, loadPagesAnd404, tags, walk } from './helpers.mjs';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const ORIGIN = 'https://azbraincare.com';
@@ -86,7 +86,7 @@ test('every mailto link sits with the privacy note on the page', () => {
 });
 
 test('no forbidden strings', () => {
-  const files = walk(DIST).filter((file) => /\.(html|xml|txt|json|js|css)$/.test(file));
+  const files = walk(DIST).filter((file) => /\.(html|xml|txt|json|js|css|svg|webmanifest)$/.test(file));
   for (const file of files) {
     const text = readFileSync(file, 'utf8').toLowerCase();
     for (const phrase of FORBIDDEN) {
@@ -142,13 +142,16 @@ test('evaluations page covers four referral questions', () => {
   const evaluations = page('/evaluations/');
   assert.ok(evaluations, 'dist/evaluations/index.html is missing');
   for (const heading of [
-    'Traumatic Brain Injury',
-    'Memory and Aging',
-    'Learning and Development',
-    'Changes in Personality and Behavior',
+    'Traumatic brain injury',
+    'Memory and aging',
+    'Learning and development',
+    'Changes in personality and behavior',
   ]) {
     assert.ok(evaluations.html.includes(heading), `/evaluations/ does not mention "${heading}"`);
+    // One wording, from src/data/questions.ts, on both pages.
+    assert.ok(page('/').html.includes(heading), `the homepage does not use the same heading "${heading}"`);
   }
+  assert.ok(text(evaluations.html).includes('Usually four to six hours'), '/evaluations/ glance should say "Usually four to six hours"');
 });
 
 test('treatment page has anchors #psychotherapy #neurorehabilitation #memory-clinic', () => {
@@ -165,8 +168,12 @@ const text = (html) =>
   html
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&#38;/g, '&')
+    .replace(/&nbsp;|&#160;|\u00a0/g, ' ')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;|&#34;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;|&#38;/g, '&')
     .replace(/\s+/g, ' ');
 
 test('patients page states arrival 15–20 minutes and photo ID', () => {
@@ -204,9 +211,10 @@ test('physicians page shows fax (602) 847-2586 and referral contents list', () =
     'insurance information',
   ]);
   assert.ok(
-    body.includes('Contact our office for current scheduling and report timelines.'),
+    body.includes('When you call, we will tell you the next available appointment and when to expect the report.'),
     '/physicians/ does not carry the neutral turnaround wording',
   );
+  assert.doesNotMatch(body, /within \d+ (business )?(days|weeks)/i, '/physicians/ states a turnaround');
   assert.match(physicians.html, /data-mode="referral"/, '/physicians/ should end with the referral CtaBand');
 });
 
@@ -520,7 +528,7 @@ test('home JSON-LD parses and @type includes MedicalClinic', () => {
   assert.equal(clinic.name, 'AZ BrainCare');
   assert.equal(clinic.url, `${ORIGIN}/`);
   assert.equal(clinic.telephone, '+16028924403');
-  assert.equal(clinic.faxNumber, '(602) 847-2586');
+  assert.equal(clinic.faxNumber, '+16028472586');
   assert.equal(clinic.email, 'admin@azbraincare.com');
   assert.equal(clinic.address.streetAddress, '2400 N Central Ave, Suite 204');
   assert.equal(clinic.address.postalCode, '85004');
@@ -528,7 +536,7 @@ test('home JSON-LD parses and @type includes MedicalClinic', () => {
   assert.deepEqual(hours.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
   assert.equal(hours.opens, '09:00');
   assert.equal(hours.closes, '17:00');
-  assert.match(String(clinic.medicalSpecialty), /Neurologic/);
+  assert.ok(!('medicalSpecialty' in clinic), 'a neuropsychology practice is not schema.org Neurologic');
   for (const key of ['image', 'logo']) {
     const url = clinic[key];
     assert.ok(url?.startsWith(`${ORIGIN}/`), `MedicalClinic ${key} should be an absolute URL`);
@@ -610,4 +618,196 @@ test('robots.txt allows crawling and names the sitemap', () => {
   assert.doesNotMatch(robots, /^Disallow: \/\s*$/m, 'robots.txt blocks the whole site');
   assert.match(robots, /^Sitemap: https:\/\/azbraincare\.com\/sitemap-index\.xml$/m);
   assert.ok(existsSync(distFile('sitemap-index.xml')));
+});
+
+// ---------- Final fix wave: preview safety, navigation, wording, verification ----------
+
+const everyPage = loadPagesAnd404(DIST);
+
+test('.nojekyll is in the build output', () => {
+  assert.ok(existsSync(distFile('.nojekyll')), 'dist/.nojekyll is missing');
+});
+
+test('the production build is indexable and has canonicals; only the 404 is noindex', () => {
+  for (const { route, html } of pages) {
+    const robots = tags(html, 'meta').find((t) => attr(t, 'name') === 'robots');
+    assert.equal(robots, undefined, `${route} is noindex in the production build`);
+  }
+  const notFound = read('404.html');
+  assert.ok(!tags(notFound, 'link').some((t) => attr(t, 'rel') === 'canonical'), 'the 404 page should have no canonical');
+});
+
+test('every page offers all four audience pages in the header, with the current one marked', () => {
+  const audienceRoutes = ['/patients/', '/physicians/', '/forensic/', '/faa/'];
+  for (const { route, html } of everyPage) {
+    const row = html.match(/<div class="utility[\s\S]*?<\/div>/)?.[0];
+    assert.ok(row, `${route} has no audience row above the header`);
+    assert.deepEqual(tags(row, 'a').map((t) => attr(t, 'href')), audienceRoutes, `${route} audience row links are wrong`);
+    const current = tags(row, 'a').filter((t) => attr(t, 'aria-current') === 'page').map((t) => attr(t, 'href'));
+    assert.deepEqual(current, audienceRoutes.includes(route) ? [route] : [], `${route} audience row marks the wrong page as current`);
+    // The same four links are in the menu panel for small screens.
+    const menu = html.match(/<nav id="site-menu"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    for (const href of audienceRoutes) {
+      assert.ok(tags(menu, 'a').some((t) => attr(t, 'href') === href), `${route} menu has no link to ${href}`);
+    }
+  }
+});
+
+test('the header call link names the number at every width', () => {
+  for (const { route, html } of everyPage) {
+    const call = html.match(/<a class="call"[\s\S]*?<\/a>/)?.[0] ?? '';
+    assert.ok(text(call).includes('Call') && text(call).includes('(602) 892-4403'), `${route} header call link has no number`);
+  }
+});
+
+test('the footer has no email link, so no email link is without the full privacy note', () => {
+  for (const { route, html } of everyPage) {
+    const footer = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? '';
+    assert.ok(!footer.includes('mailto:'), `${route} footer has an email link`);
+    assert.ok(footer.includes('911') && footer.includes('988'), `${route} footer has no emergency line`);
+    assert.equal(tags(footer, 'h2').length, 0, `${route} footer column titles should not be headings`);
+  }
+});
+
+test('forensic wording: psycholegal scope, and raw data only with authorization or court order', () => {
+  const body = text(page('/forensic/').html);
+  assert.ok(
+    body.includes('addresses questions about a person’s cognitive or psychological functioning that arise in a legal matter'),
+    '/forensic/ scope sentence is not the agreed wording',
+  );
+  assert.doesNotMatch(body, /answers a legal question/i, '/forensic/ says the expert answers a legal question');
+  assert.ok(
+    body.includes('raw test data can be sent directly to that psychologist, with appropriate authorization or a court order'),
+    '/forensic/ raw-data sentence is not conditioned on authorization or a court order',
+  );
+  assert.ok(
+    body.includes('released only to qualified professionals, with appropriate authorization'),
+    '/forensic/ release policy does not mention authorization',
+  );
+  assert.ok(body.includes('Fees and availability are confirmed when you call.'), '/forensic/ fee wording changed');
+  assert.equal((body.match(/Curriculum vitae/g) ?? []).length, 1, '/forensic/ should mention the CV once');
+});
+
+test('credentials are verifiable wherever the evaluator is introduced', () => {
+  const links = {
+    abpp: 'https://abpp.org/directory/entry/244001',
+    board: 'https://psychboard.az.gov',
+    npi: 'https://npiregistry.cms.hhs.gov/provider-view/1851689376',
+  };
+  const expected = {
+    '/about/': ['abpp', 'board', 'npi'],
+    '/forensic/': ['abpp', 'board'],
+    '/physicians/': ['abpp', 'board', 'npi'],
+    '/faa/': ['abpp', 'board', 'npi'],
+    '/patients/': ['abpp', 'board'],
+    '/': ['abpp', 'board'],
+  };
+  for (const [route, wanted] of Object.entries(expected)) {
+    const anchors = tags(page(route).html, 'a');
+    for (const key of wanted) {
+      const link = anchors.find((t) => attr(t, 'href') === links[key]);
+      assert.ok(link, `${route} has no ${key} verification link`);
+      assert.equal(attr(link, 'rel'), 'noopener noreferrer', `${route} ${key} link needs rel`);
+    }
+  }
+  for (const route of ['/forensic/', '/physicians/', '/faa/', '/patients/', '/']) {
+    const body = text(page(route).html);
+    assert.doesNotMatch(body, /NIMHANS|Bengaluru|Bangalore/i, `${route} publishes the unverified doctorate`);
+    assert.ok(tags(page(route).html, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), `${route} does not show the clinician`);
+  }
+  assert.ok(page('/forensic/').html.includes('/about/#publications"'), '/forensic/ does not point to the publications');
+});
+
+test('faa page introduces the evaluator and keeps the letter-requirement line without an acceptability claim', () => {
+  const body = text(page('/faa/').html);
+  assert.ok(body.includes('Who conducts the evaluation'), '/faa/ has no evaluator section');
+  assert.ok(body.includes('Read that part of the letter to us when you call'), '/faa/ lost the letter-requirement line');
+  assert.ok(body.includes('confirm before scheduling'), '/faa/ should say the office confirms before scheduling');
+  assert.doesNotMatch(body, /to hand\b/, '/faa/ still says "to hand"');
+  assert.doesNotMatch(body, /(is|are) (accepted|acceptable|recognized|approved) by the FAA/i, '/faa/ claims FAA acceptance');
+  assert.ok(body.includes('Independent evaluator, not your treating provider'), '/faa/ facts row wording');
+  assert.ok(body.includes('With your AME or HIMS AME, with your authorization'), '/faa/ coordination should mention authorization');
+});
+
+test('home hero: portrait, benefit line, and a second button that points patients to their page', () => {
+  const home = page('/').html;
+  const hero = home.match(/<section class="hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(tags(hero, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), 'the hero has no portrait');
+  assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === '/patients/'), 'the hero has no link to /patients/');
+  assert.doesNotMatch(text(hero), /Make a referral/, 'the hero still says "Make a referral"');
+  assert.equal((text(home).match(/American Board of Professional Psychology/g) ?? []).length, 1, 'the homepage should name ABPP in full once');
+});
+
+test('an original, self-hosted map is on the home and contact pages; the video is optional', () => {
+  for (const route of ['/', '/contact/']) {
+    const html = page(route).html;
+    const svg = html.match(/<svg[^>]*role="img"[\s\S]*?<\/svg>/)?.[0];
+    assert.ok(svg, `${route} has no map`);
+    assert.match(svg, /<title[^>]*>[^<]+<\/title>/, `${route} map has no title`);
+    assert.match(svg, /<desc[^>]*>[\s\S]+?<\/desc>/, `${route} map has no description`);
+    assert.ok(text(svg).includes('2400 N Central Ave'), `${route} map does not mark the address`);
+    assert.doesNotMatch(svg, /<image|href=|url\(/, `${route} map loads something`);
+    assert.match(text(html), /not to scale/i, `${route} map should say it is not to scale`);
+  }
+  const contact = page('/contact/').html;
+  assert.match(contact, /<details[^>]*>\s*<summary[^>]*>[^<]*video[^<]*<\/summary>[\s\S]*?<video/, 'the directions video should sit inside a closed <details>');
+  assert.doesNotMatch(contact.match(/<details class="approach-fold[^>]*>/)?.[0] ?? ' open', /\sopen/, 'the video disclosure should start closed');
+  assert.doesNotMatch(text(contact), /The office is in Suite 204\./, '/contact/ still has the filler Suite row');
+});
+
+test('patients page speaks to the person arranging care, and uses the shared emergency notice', () => {
+  const html = page('/patients/').html;
+  const body = text(html);
+  assert.ok(body.includes('If you are arranging this for a family member'), '/patients/ has no section for family arranging care');
+  assert.ok(html.includes('id="family"'), '/patients/ lost the #family anchor');
+  assert.equal((html.match(/id="emergency-heading"/g) ?? []).length, 1, '/patients/ should render the emergency notice once');
+  assert.doesNotMatch(body, /call the office on \(|Afterwards|Five things/, '/patients/ still has copy the review flagged');
+});
+
+test('long pages have an on-this-page row whose links all resolve', () => {
+  for (const route of ['/evaluations/', '/faa/', '/forensic/', '/patients/', '/privacy/']) {
+    const html = page(route).html;
+    const nav = html.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(nav, `${route} has no "On this page" row`);
+    for (const tag of tags(nav, 'a')) {
+      const id = attr(tag, 'href').slice(1);
+      assert.ok(html.includes(`id="${id}"`), `${route} links to #${id}, which is not on the page`);
+    }
+  }
+});
+
+test('titles fit a search result (65 characters or fewer)', () => {
+  for (const { route, html } of pages) {
+    assert.ok(title(html).length <= 65, `${route} title is ${title(html).length} characters: ${title(html)}`);
+  }
+});
+
+test('JSON-LD cannot close its own script element', () => {
+  for (const { route, html } of pages) {
+    for (const block of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      assert.ok(!block[1].includes('<'), `${route} JSON-LD contains a raw "<"`);
+    }
+  }
+});
+
+test('fonts are preloaded and the fallback faces are metric-matched', () => {
+  for (const { route, html } of everyPage) {
+    const preloads = tags(html, 'link').filter((t) => attr(t, 'rel') === 'preload' && attr(t, 'as') === 'font');
+    assert.equal(preloads.length, 2, `${route} should preload the two latin font files`);
+    for (const tag of preloads) {
+      assert.ok(existsSync(distFile(attr(tag, 'href'))), `${route} preloads a font that is not in dist/`);
+      assert.match(tag, /\scrossorigin/, `${route} font preload needs crossorigin`);
+    }
+  }
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.match(css, /Newsreader Fallback/, 'no metric-matched serif fallback');
+  assert.match(css, /Source Sans Fallback/, 'no metric-matched sans fallback');
+  assert.match(css, /size-adjust/, 'fallback faces should set size-adjust');
+});
+
+test('checklist covers the wording added in the final fix wave', () => {
+  const doc = readFileSync(fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url)), 'utf8');
+  for (const topic of ['court order', 'photograph', 'arranging this for a family member', 'map', 'logo', 'psychboard.az.gov', 'npiregistry']) {
+    assert.ok(doc.includes(topic), `content-confirmation.md does not cover "${topic}"`);
+  }
 });

@@ -3,7 +3,7 @@
 // still works and that the browser reports no Content-Security-Policy
 // violation. A policy that is too tight fails here, not after deploy.
 import { test, expect } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const HEADERS_FILE = fileURLToPath(new URL('../dist/_headers', import.meta.url));
@@ -27,7 +27,19 @@ function globalHeaders() {
 }
 
 const hostHeaders = globalHeaders();
-const ROUTES = ['/', '/about/', '/contact/', '/privacy/', '/patients/', '/faa/', '/404.html'];
+// Every page in the built sitemap, plus the 404 page, which is not in it.
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const sitemapRoutes = existsSync(DIST)
+  ? readdirSync(DIST)
+      .filter((name) => /^sitemap-\d+\.xml$/.test(name))
+      .flatMap((name) => [...readFileSync(`${DIST}${name}`, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)])
+      .map((match) => new URL(match[1]).pathname)
+  : [];
+const ROUTES = [...sitemapRoutes, '/404.html'];
+
+test('the CSP check covers every page in the sitemap', () => {
+  expect(sitemapRoutes.length).toBeGreaterThanOrEqual(10);
+});
 
 async function withHostHeaders(page) {
   const violations = [];
@@ -98,6 +110,9 @@ test('directions video loads and plays under the production headers', async ({ p
   const violations = await withHostHeaders(page);
   await page.goto('/contact/');
   const video = page.locator('video');
+  // The video is an optional extra inside a closed disclosure.
+  await expect(video).toBeHidden();
+  await page.locator('details.approach-fold > summary').click();
   await video.scrollIntoViewIfNeeded();
   expect(await video.evaluate((el) => el.paused)).toBe(true);
   await video.evaluate((el) => el.play());
