@@ -2,7 +2,10 @@
 // here; no phone, email or address literals belong anywhere else.
 import portrait from '../assets/dr-kavitha.jpeg';
 
-const mapsQuery = encodeURIComponent('2400 N Central Ave, Suite 204, Phoenix, AZ 85004');
+// Leading with the practice name makes Google Maps open the AZ BrainCare
+// business listing (name, hours, phone) instead of a bare address pin.
+// Checked December 2026: both links resolve to the listing at this address.
+const mapsQuery = encodeURIComponent('AZ BrainCare, 2400 N Central Ave STE 204, Phoenix, AZ 85004');
 
 export const site = {
   name: 'AZ BrainCare',
