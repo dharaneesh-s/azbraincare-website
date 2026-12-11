@@ -27,11 +27,11 @@ const services = [
 ];
 
 const therapyAims = [
-  'Build insight into your current capabilities',
+  'Understand what you can do now',
   'Strengthen coping',
   'Adapt to life changes',
   'Find emotional support through a neurological condition and recovery',
-  'Address social skills needs',
+  'Work on social skills',
   'Improve relationships and the support around you',
 ];
 
@@ -46,7 +46,7 @@ const memoryCauses = [
 ---
 
 <BaseLayout
-  title="Treatment: Psychotherapy, Neurorehabilitation and Memory Clinic"
+  title="Treatment: Psychotherapy and Neurorehabilitation"
   description="Psychotherapy, individualized cognitive rehabilitation and a memory rehabilitation clinic for people with neurological conditions and their families, in Phoenix."
   path="/treatment/"
 >
@@ -54,6 +54,7 @@ const memoryCauses = [
     eyebrow="Treatment"
     title="Treatment and rehabilitation"
     lede={`Treatment at ${site.name} helps people use their strengths and learn practical strategies for cognitive difficulties, with the goal of more independence in daily life.`}
+    actions
   />
 
   <nav class="services" aria-label="On this page">
@@ -104,24 +105,26 @@ const memoryCauses = [
           </p>
           <p>
             Cognitive rehabilitation is a systematic program of therapeutic cognitive activities aimed at everyday
-            function. It starts from an assessment and understanding of each person’s brain-behavior deficits. Along
-            the way, it helps you see your own strengths and challenges more clearly, so that you can be more
-            successful and independent in daily life.
+            function. It starts from an assessment and an understanding of how the injury or condition affects each
+            person’s thinking and behavior. Along the way, it helps you see your own strengths and challenges more
+            clearly, so that you can be more successful and independent in daily life.
           </p>
-          <p>The goal is to help you move forward to where you want to be in your life.</p>
         </div>
       </div>
-      <figure class="definition">
-        <figcaption class="label">How the field defines its aims</figcaption>
-        <blockquote>
-          <p>
-            “Services are directed to achieve functional changes by (1) reinforcing, strengthening, or reestablishing
-            previously learned patterns of behavior, or (2) establishing new patterns of cognitive activity or
-            compensatory mechanisms for impaired neurological systems.”
-          </p>
-        </blockquote>
-        <p class="note source"><cite>Harley et al., 1992</cite>, p. 63</p>
-      </figure>
+      <div class="aim">
+        <p class="goal">The goal is to help you move forward to where you want to be in your&nbsp;life.</p>
+        <figure class="definition">
+          <figcaption class="label">How the field defines its aims</figcaption>
+          <blockquote>
+            <p>
+              “Services are directed to achieve functional changes by (1) reinforcing, strengthening, or
+              reestablishing previously learned patterns of behavior, or (2) establishing new patterns of cognitive
+              activity or compensatory mechanisms for impaired neurological systems.”
+            </p>
+          </blockquote>
+          <p class="note source"><cite>Harley et al., 1992</cite>, p. 63</p>
+        </figure>
+      </div>
     </div>
   </Section>
 
@@ -185,8 +188,9 @@ const memoryCauses = [
 
 <style>
   /* ---------- On-this-page row ---------- */
+  /* The first section below supplies the space under the row. */
   .services {
-    padding-bottom: var(--section-y);
+    padding-top: var(--space-5);
   }
 
   .service-list {
@@ -249,25 +253,29 @@ const memoryCauses = [
     color: var(--on-ink-muted);
   }
 
-  .rehab-text .flow p:last-child {
-    color: var(--on-ink);
+  /* The practice's own sentence carries the weight; the textbook definition
+     sits under it at reading size, with its source. */
+  .goal {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--sand);
+    font-family: var(--font-serif);
+    font-size: var(--step-3);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   .definition {
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--sand);
+    margin-top: var(--space-6);
+    color: var(--on-ink-muted);
   }
 
   .definition blockquote {
-    margin: var(--space-4) 0 0;
+    margin: var(--space-2) 0 0;
   }
 
   .definition blockquote p {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--step-2);
-    line-height: 1.3;
-    letter-spacing: -0.008em;
+    max-width: 38em;
   }
 
   .source {
@@ -372,8 +380,8 @@ const memoryCauses = [
       grid-column: 1 / span 6;
     }
 
-    .definition {
-      grid-column: 8 / -1;
+    .aim {
+      grid-column: 7 / -1;
       margin-top: var(--space-2);
     }
   }

@@ -49,13 +49,24 @@ const { eyebrow, title, lede, actions = false } = Astro.props;
 
   h1 {
     max-width: 18ch;
-    font-size: clamp(2.5rem, 1.75rem + 3.1vw, 4.5rem);
+    /* The floor keeps "Neuropsychological" on one line at 320px. */
+    font-size: clamp(2.125rem, 1.4rem + 3.6vw, 4.5rem);
   }
 
   .body {
     display: grid;
     gap: var(--space-6);
     margin-top: var(--space-6);
+  }
+
+  /* On narrow screens the two buttons always stack. Left to wrap, they sat
+     side by side in one font and stacked in the other, and the page jumped
+     when the web font arrived. */
+  @media (max-width: 30rem) {
+    .actions .button-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   .actions :global(.privacy-note) {

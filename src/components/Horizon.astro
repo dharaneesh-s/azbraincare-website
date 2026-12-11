@@ -1,0 +1,41 @@
+---
+// A single drawn line: the mountain horizon north of the office, the pointed
+// peak to the left and the long camel-backed ridge to the right. Decoration
+// only, original line work, no photograph or map data behind it.
+---
+
+<svg class="horizon" viewBox="0 0 1440 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <path
+    class="far"
+    d="M0 80 L120 78 L210 72 L268 64 L310 68 L372 54 L420 60 L470 46 L506 30 L528 18 L552 34 L590 44 L640 40 L700 56 L770 62 L850 66 L900 58 L934 44 L962 40 L990 50 L1012 52 L1050 34 L1092 20 L1130 14 L1170 18 L1230 36 L1290 54 L1350 66 L1440 72"
+  ></path>
+  <path class="near" d="M0 90 L160 88 L330 84 L520 86 L700 80 L880 84 L1080 78 L1260 84 L1440 82"></path>
+</svg>
+
+<style>
+  .horizon {
+    display: block;
+    width: 100%;
+    height: clamp(3.5rem, 2.6rem + 3.6vw, 6rem);
+    border-bottom: 1px solid var(--rule-on-ink);
+  }
+
+  path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .far {
+    stroke: var(--sand);
+    stroke-width: 1.25;
+    opacity: 0.75;
+  }
+
+  .near {
+    stroke: var(--on-ink-muted);
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+</style>

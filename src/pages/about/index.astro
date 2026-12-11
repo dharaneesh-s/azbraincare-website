@@ -21,7 +21,7 @@ const interests = [
 ---
 
 <BaseLayout
-  title={`${clinician.displayName}: Clinical Neuropsychologist`}
+  title={`Dr. ${clinician.name}, ABPP-CN`}
   description="Credentials, training and published research of Kavitha Perumparaichallai, PhD, ABPP-CN, the board-certified clinical neuropsychologist who leads AZ BrainCare."
   path="/about/"
   jsonLd={personSchema}
@@ -40,24 +40,31 @@ const interests = [
           Psychology and has been licensed as a psychologist in Arizona since {clinician.licensedSince}. She leads{' '}
           {site.name}.
         </p>
-        <p class="verify">
-          <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
-          <span class="note">Opens her entry in the ABPP directory.</span>
-        </p>
+        <div class="verify">
+          <p class="note">Each credential can be checked against a public record:</p>
+          <p class="verify-links">
+            <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
+            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">Verify the Arizona license</a>
+            <a href={clinician.npiUrl} rel="noopener noreferrer">View the NPI record</a>
+          </p>
+        </div>
       </div>
       <figure class="portrait">
         <Picture
           src={clinician.portrait}
           formats={['avif', 'webp']}
-          widths={[360, 480, 720, 960]}
-          sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 20rem, 100vw"
-          width={960}
-          height={1200}
+          widths={[360, 480, 640, 800]}
+          sizes="(min-width: 76rem) 24rem, (min-width: 40rem) 32vw, (min-width: 26rem) 24rem, 92vw"
+          width={800}
+          height={800}
           fit="cover"
-          position="top"
           loading="eager"
-          alt="Dr. Kavitha Perumparaichallai"
+          fetchpriority="high"
+          alt={`Dr. ${clinician.name}`}
         />
+        <figcaption class="note">
+          {clinician.name}, {clinician.postnominals}
+        </figcaption>
       </figure>
     </div>
   </section>
@@ -79,7 +86,7 @@ const interests = [
           neuropsychologist at Barrow’s Center for Transitional Neuro-Rehabilitation.
         </p>
         <p>
-          At {site.name} she sees adolescents aged 14 and older, adults and seniors. The practice offers{' '}
+          At {site.name} she sees adolescents aged {site.minAge} and older, adults and seniors. The practice offers{' '}
           <a href={withBase('/evaluations/')}>neuropsychological evaluation</a>,{' '}
           <a href={withBase('/treatment/')}>treatment</a>,{' '}
           <a href={withBase('/forensic/')}>independent forensic evaluation</a> and{' '}
@@ -108,7 +115,9 @@ const interests = [
                 Board certification is a voluntary credential beyond a state license. ABPP awards it after a review of
                 credentials, a written examination, a review of practice samples and an oral examination.
               </p>
-              <p><a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a></p>
+              <p class="verify-links">
+                <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+              </p>
             </dd>
           </div>
           <div>
@@ -116,6 +125,11 @@ const interests = [
             <dd>
               <p>Licensed psychologist, {clinician.license}</p>
               <p class="note">Licensed in Arizona since {clinician.licensedSince}.</p>
+              <p class="verify-links">
+                <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
+                  Verify with the {clinician.licenseBoard}
+                </a>
+              </p>
             </dd>
           </div>
           <div>
@@ -123,6 +137,9 @@ const interests = [
             <dd>
               <p class="figures">{clinician.npi}</p>
               <p class="note">Registered as a clinical neuropsychologist.</p>
+              <p class="verify-links">
+                <a href={clinician.npiUrl} rel="noopener noreferrer">View the NPI registry record</a>
+              </p>
             </dd>
           </div>
           <div>
@@ -252,15 +269,11 @@ const interests = [
   }
 
   .verify {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
     margin-top: var(--space-5);
   }
 
-  .verify a {
-    font-weight: 600;
+  .portrait figcaption {
+    margin-top: var(--space-2);
   }
 
   .portrait {

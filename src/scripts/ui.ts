@@ -67,6 +67,24 @@ function initReveal(): void {
   pending.forEach((item) => observer.observe(item));
 }
 
+// Long reference lists marked data-fold-mobile are open in the HTML, so they
+// read in full without scripting and on large screens. On a phone they start
+// closed to shorten the page, unless the address points at or into one.
+function initFolds(): void {
+  if (!window.matchMedia('(max-width: 47.99rem)').matches) return;
+  let target: Element | null = null;
+  try {
+    target = window.location.hash ? document.querySelector(window.location.hash) : null;
+  } catch {
+    target = null;
+  }
+  document.querySelectorAll<HTMLDetailsElement>('details[data-fold-mobile]').forEach((fold) => {
+    if (target && (fold.contains(target) || target.contains(fold))) return;
+    fold.open = false;
+  });
+}
+
 initMenu();
 initHeader();
+initFolds();
 initReveal();

@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import logo from '../assets/logo-icon.png';
+import logo from '../assets/logo-mark.png';
 import { site, nav, audiences } from '../data/site';
 import { withBase } from '../lib/url';
 
@@ -12,10 +12,30 @@ const { path } = Astro.props;
 const isCurrent = (href: string) => path === href || (href !== '/' && path.startsWith(href));
 ---
 
+{/* Desktop only: the four audience pages, given the same standing. It sits
+    above the bar and scrolls away; on small screens the same four links are
+    in the menu, so this row is hidden there. */}
+<div class="utility tone-ink">
+  <nav class="container utility-nav" aria-labelledby="utility-label">
+    <p id="utility-label">Information for</p>
+    <ul class="list-plain">
+      {
+        audiences.map((item) => (
+          <li>
+            <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>
+
 <header class="site-header" data-header>
   <div class="container bar">
     <a class="brand" href={withBase('/')} aria-label={`${site.name} home`}>
-      <Image src={logo} alt="" width={44} height={44} densities={[1, 2, 3]} loading="eager" />
+      <Image src={logo} alt="" width={52} height={42} densities={[1, 2, 3]} loading="eager" />
       <span class="brand-name">{site.name}</span>
     </a>
 
@@ -25,7 +45,7 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     </a>
 
     <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-menu">
-      <span>Menu</span>
+      <span class="menu-label">Menu</span>
       <span class="menu-icon" aria-hidden="true"></span>
     </button>
 
@@ -47,7 +67,9 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
           {
             audiences.map((item) => (
               <li>
-                <a href={withBase(item.href)}>{item.label}</a>
+                <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
               </li>
             ))
           }
@@ -58,6 +80,56 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 </header>
 
 <style>
+  /* ---------- Audience row (desktop) ---------- */
+  .utility {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .utility {
+      display: block;
+    }
+
+    .utility-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-5);
+      min-height: 2.5rem;
+      font-size: var(--step--1);
+      line-height: 1.2;
+    }
+
+    .utility-nav p {
+      color: var(--sand);
+      font-weight: 600;
+    }
+
+    .utility-nav ul {
+      display: flex;
+      gap: var(--space-5);
+    }
+
+    .utility-nav a {
+      display: block;
+      padding-block: 0.65rem;
+      color: var(--on-ink);
+      text-decoration: none;
+    }
+
+    .utility-nav a:hover {
+      color: var(--aqua);
+      text-decoration: underline;
+    }
+
+    .utility-nav a[aria-current='page'] {
+      text-decoration: underline;
+      text-decoration-color: var(--sand);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.35em;
+    }
+  }
+
   .site-header {
     position: sticky;
     top: 0;
@@ -84,13 +156,15 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     align-items: center;
     gap: 0.6rem;
     justify-self: start;
+    min-width: 0;
     color: var(--ink);
     text-decoration: none;
   }
 
   .brand img {
+    flex: none;
     width: 2.75rem;
-    height: 2.75rem;
+    height: auto;
   }
 
   .brand-name {
@@ -130,8 +204,14 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     color: var(--white);
   }
 
+  /* Small screens show "Call"; the number stays in the link's name. */
   .call-number {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .menu-toggle {
@@ -222,10 +302,26 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     padding-block: 0.5rem;
   }
 
-  @media (max-width: 23.5rem) {
+  .menu-audiences a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .menu-primary a[aria-current='page'] {
+    color: var(--teal);
+  }
+
+  @media (max-width: 25rem) {
+    .bar {
+      column-gap: var(--space-2);
+    }
+
+    .brand {
+      gap: 0.45rem;
+    }
+
     .brand img {
       width: 2.25rem;
-      height: 2.25rem;
     }
 
     .brand-name {
@@ -235,6 +331,34 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     .call,
     .menu-toggle {
       padding-inline: 0.7rem;
+    }
+  }
+
+  @media (max-width: 23.5rem) {
+    .brand img {
+      width: 2rem;
+    }
+
+    .brand-name {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* Narrowest screens: the menu button keeps its icon and its name, and
+     gives the word's width back to the wordmark. */
+  @media (max-width: 21rem) {
+    .menu-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .call,
+    .menu-toggle {
+      padding-inline: 0.6rem;
     }
   }
 
@@ -254,7 +378,19 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     }
 
     .call-number {
-      display: inline;
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .brand img {
+      width: 3.25rem;
+    }
+
+    .brand-name {
+      font-size: 1.5625rem;
     }
 
     .menu,

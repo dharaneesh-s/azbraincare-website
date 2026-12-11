@@ -3,9 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import Evaluator from '../../components/Evaluator.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { withBase } from '../../lib/url';
+import { countWord } from '../../lib/words';
 
 const { clinician } = site;
 
@@ -61,12 +63,12 @@ const receive = [
   <PageHero
     eyebrow="For referring physicians"
     title="Referring a patient"
-    lede={`${site.name} provides neuropsychological evaluation for adolescents aged 14 and older, adults and seniors. Referrals come to the office by fax.`}
+    lede={`${site.name} provides neuropsychological evaluation for adolescents aged ${site.minAge} and older, adults and seniors. Referrals come to the office by fax.`}
   />
 
   <div class="facts-band">
     <div class="container">
-      <dl class="facts">
+      <dl class="fact-row facts">
         <div>
           <dt class="label">Fax referrals to</dt>
           <dd class="figure">{site.fax.display}</dd>
@@ -77,7 +79,7 @@ const receive = [
         </div>
         <div>
           <dt class="label">Patients seen</dt>
-          <dd>Age 14 and older</dd>
+          <dd>Age {site.minAge} and older</dd>
         </div>
         <div>
           <dt class="label">Office hours</dt>
@@ -95,7 +97,7 @@ const receive = [
           Refer when the clinical question is how a condition is affecting a patient’s thinking, mood or behavior, and
           what follows for diagnosis or treatment.
         </p>
-        <p><a href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
+        <p><a class="link-line" href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
       </div>
       <div class="split-body">
         <h3 class="label list-label">Reasons to refer</h3>
@@ -109,21 +111,25 @@ const receive = [
             ))
           }
         </dl>
-
-        <h3 class="label list-label conditions-label">Conditions evaluated</h3>
-        <dl class="ruled rows">
-          {
-            conditions.map((condition) => (
-              <div>
-                <dt>{condition.group}</dt>
-                <dd>{condition.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="note after-list">This list is not complete. Call the office if you are unsure about a referral.</p>
       </div>
     </div>
+  </Section>
+
+  <Section id="conditions" tone="stone">
+    <div class="conditions-head">
+      <h2>Conditions evaluated</h2>
+      <p class="note">This list is not complete. Call the office if you are unsure about a referral.</p>
+    </div>
+    <dl class="conditions">
+      {
+        conditions.map((condition) => (
+          <div>
+            <dt>{condition.group}</dt>
+            <dd>{condition.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
   </Section>
 
   <Section id="how" tone="ink">
@@ -164,7 +170,7 @@ const receive = [
     </ul>
     <p class="timelines">
       <span class="label">Scheduling and timelines</span>
-      <span>Contact our office for current scheduling and report timelines.</span>
+      <span>When you call, we will tell you the next available appointment and when to expect the report.</span>
     </p>
   </Section>
 
@@ -172,26 +178,13 @@ const receive = [
     <div class="split">
       <div class="split-head">
         <h2>Who conducts the evaluation</h2>
+        <p>
+          {clinician.shortName} conducts the evaluation and writes the report. Her board certification, license and
+          NPI can each be checked against the public record.
+        </p>
       </div>
       <div class="split-body">
-        <p class="clinician-name">
-          {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>
-        </p>
-        <dl class="ruled credentials">
-          <div>
-            <dt class="label">Board certification</dt>
-            <dd>{clinician.credentials}</dd>
-          </div>
-          <div>
-            <dt class="label">License</dt>
-            <dd>{clinician.license}</dd>
-          </div>
-          <div>
-            <dt class="label">NPI</dt>
-            <dd>{clinician.npi}</dd>
-          </div>
-        </dl>
-        <p class="more"><a href={withBase('/about/')}>About {clinician.shortName}</a></p>
+        <Evaluator npi />
       </div>
     </div>
   </Section>
@@ -199,7 +192,7 @@ const receive = [
   <CtaBand
     mode="referral"
     heading="Send a referral"
-    body="Fax the referral with the six items listed above. To discuss a patient or a referral, call the office."
+    body={`Fax the referral with the ${countWord(referralContents.length)} items listed above. To discuss a patient or a referral, call the office.`}
   />
 </BaseLayout>
 
@@ -211,25 +204,10 @@ const receive = [
   }
 
   .facts {
-    display: grid;
-  }
-
-  .facts > div {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .facts dt {
-    margin-bottom: var(--space-1);
-  }
-
-  .facts dd {
-    font-size: var(--step-1);
-    line-height: 1.3;
+    border-top: 0;
   }
 
   .facts .figure {
-    font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.2;
     font-variant-numeric: lining-nums;
@@ -252,8 +230,33 @@ const receive = [
     letter-spacing: 0;
   }
 
-  .conditions-label {
-    margin-top: var(--space-7);
+  /* ---------- Conditions ---------- */
+  .conditions-head > * + * {
+    margin-top: var(--space-3);
+  }
+
+  .conditions {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .conditions > div {
+    padding-block: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .conditions dt {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+
+  .conditions dd {
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    max-width: 36em;
   }
 
   .rows dt {
@@ -266,10 +269,6 @@ const receive = [
     margin-top: var(--space-1);
     color: var(--text-muted);
     max-width: 38em;
-  }
-
-  .after-list {
-    margin-top: var(--space-4);
   }
 
   /* ---------- How ---------- */
@@ -341,23 +340,6 @@ const receive = [
     border-block: 1px solid var(--rule);
   }
 
-  /* ---------- Clinician ---------- */
-  .clinician-name {
-    margin-bottom: var(--space-5);
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.2;
-  }
-
-  .credentials > div {
-    display: grid;
-    gap: var(--space-1) var(--col-gap);
-  }
-
-  .more {
-    margin-top: var(--space-5);
-  }
-
   @media (min-width: 30rem) {
     .contents {
       grid-template-columns: 1fr 1fr;
@@ -365,14 +347,8 @@ const receive = [
   }
 
   @media (min-width: 40rem) {
-    .facts {
+    .conditions {
       grid-template-columns: 1fr 1fr;
-      column-gap: var(--col-gap);
-    }
-
-    .credentials > div {
-      grid-template-columns: 11rem 1fr;
-      align-items: baseline;
     }
 
     .timelines {
@@ -388,15 +364,20 @@ const receive = [
   }
 
   @media (min-width: 64rem) {
-    .facts {
-      grid-template-columns: repeat(4, auto);
-      justify-content: space-between;
-      border-bottom: 1px solid var(--rule);
+    .conditions-head {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: end;
     }
 
-    .facts > div {
-      padding-block: var(--space-5);
-      border-bottom: 0;
+    .conditions-head h2 {
+      grid-column: 1 / span 6;
+    }
+
+    .conditions-head p {
+      grid-column: 7 / -1;
+      margin-top: 0;
     }
 
     .how {

@@ -4,8 +4,11 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import PageNav from '../../components/PageNav.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
+import { referralQuestions } from '../../data/questions';
+import { countWord } from '../../lib/words';
 import { withBase } from '../../lib/url';
 
 const { clinician } = site;
@@ -16,29 +19,8 @@ const reasons = [
   'To measure change after treatment. Testing can be repeated to see whether functioning has changed.',
 ];
 
-// Headings are the clinic's own names for its four common referral questions.
-const questions = [
-  {
-    heading: 'Traumatic Brain Injury',
-    question: 'What are the lasting effects of the injury, and what treatment might help?',
-  },
-  {
-    heading: 'Memory and Aging',
-    question: 'Is this normal age-related change, a disease, or something else?',
-  },
-  {
-    heading: 'Learning and Development',
-    question:
-      'Is a developmental condition affecting learning? If so, how can the weaknesses be worked around, and what learning environment gives the best chance of success?',
-  },
-  {
-    heading: 'Changes in Personality and Behavior',
-    question: 'Are these symptoms of a psychiatric condition, or do they point to a brain-related syndrome?',
-  },
-];
-
 const ages: { group: string; detail?: string }[] = [
-  { group: 'Adolescents', detail: 'Age 14 and older' },
+  { group: 'Adolescents', detail: `Age ${site.minAge} and older` },
   { group: 'Adults' },
   { group: 'Seniors' },
 ];
@@ -71,6 +53,16 @@ const preparation = [
   },
 ];
 
+const sections = [
+  { label: 'What it is', href: '#what' },
+  { label: 'Common questions', href: '#questions' },
+  { label: 'Who we see', href: '#who' },
+  { label: 'What happens', href: '#process' },
+  { label: 'Preparing', href: '#preparing' },
+  { label: 'Report and feedback', href: '#report' },
+  { label: 'School evaluations', href: '#school' },
+];
+
 const reportContents = [
   'Neuropsychological strengths and weaknesses',
   'Patterns in the findings that have diagnostic significance',
@@ -90,6 +82,8 @@ const reportContents = [
     actions
   />
 
+  <PageNav items={sections} />
+
   <Section id="what">
     <div class="split">
       <div class="split-head">
@@ -97,11 +91,11 @@ const reportContents = [
         <dl class="glance">
           <div>
             <dt class="label">Who it is for</dt>
-            <dd>Adolescents aged 14 and older, adults and seniors</dd>
+            <dd>Adolescents aged {site.minAge} and older, adults and seniors</dd>
           </div>
           <div>
             <dt class="label">Typical length</dt>
-            <dd>Four to six hours</dd>
+            <dd>Usually four to six hours</dd>
           </div>
           <div>
             <dt class="label">What you receive</dt>
@@ -134,15 +128,18 @@ const reportContents = [
 
   <Section id="questions" tone="stone">
     <div class="section-head">
-      <h2>Four common referral questions</h2>
-      <p>People are referred for many reasons. These four come up most often.</p>
+      <h2>{countWord(referralQuestions.length, true)} common referral questions</h2>
+      <p>People are referred for many reasons. These {countWord(referralQuestions.length)} come up most often.</p>
     </div>
     <ul class="question-grid list-plain">
       {
-        questions.map((item) => (
+        referralQuestions.map((item) => (
           <li>
-            <h3>{item.heading}</h3>
-            <p>{item.question}</p>
+            <h3>{item.topic}</h3>
+            <p>
+              {item.question}
+              {item.followUp && ` ${item.followUp}`}
+            </p>
           </li>
         ))
       }
@@ -169,21 +166,25 @@ const reportContents = [
         </ul>
       </div>
       <div class="split-body">
-        <h3 class="label conditions-label">Conditions evaluated</h3>
-        <dl class="ruled conditions">
-          {
-            conditions.map((condition) => (
-              <div>
-                <dt>{condition.group}</dt>
-                <dd>{condition.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="note after-list">
-          This list is not complete. If you are unsure whether an evaluation is appropriate, call the office or ask
-          your physician.
-        </p>
+        {/* Open by default. On a phone ui.ts closes it, so a long page gets
+            shorter without hiding anything from a reader with no scripting. */}
+        <details class="fold" data-fold-mobile open>
+          <summary><h3 class="label">Conditions evaluated</h3></summary>
+          <dl class="ruled conditions">
+            {
+              conditions.map((condition) => (
+                <div>
+                  <dt>{condition.group}</dt>
+                  <dd>{condition.detail}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="note after-list">
+            This list is not complete. If you are unsure whether an evaluation is appropriate, call the office or ask
+            your physician.
+          </p>
+        </details>
       </div>
     </div>
   </Section>
@@ -192,7 +193,7 @@ const reportContents = [
     <div class="process-head">
       <h2>What happens during an evaluation</h2>
       <p>
-        A typical evaluation takes four to six hours. Depending on the question, it can be as little as an hour for a
+        An evaluation usually takes four to six hours. Depending on the question, it can be as little as an hour for a
         brief screening, or longer and spread over more than one appointment for a comprehensive evaluation.
       </p>
     </div>
@@ -241,8 +242,8 @@ const reportContents = [
         <div class="flow measure">
           <p>
             After testing, {clinician.shortName} compares your results with appropriate normative data and interprets
-            them in the context of your history, how you presented on the day and the referral question. The
-            conclusions are set out in a written report.
+            them in the context of your history, how you were doing on the day of testing and the referral question.
+            The conclusions are written up in a report.
           </p>
           <p>
             You then meet for a feedback session to go through the findings and recommendations, with your family if
@@ -268,6 +269,8 @@ const reportContents = [
         <span>A neuropsychological evaluation asks why.</span>
       </p>
     </div>
+    <details class="fold fold--wide" data-fold-mobile open>
+      <summary><span class="label">The two compared</span></summary>
     <div class="compare">
       <div>
         <h3>School evaluation</h3>
@@ -290,7 +293,8 @@ const reportContents = [
         </p>
       </div>
     </div>
-    <p class="note school-note">{site.name} evaluates students aged 14 and older.</p>
+    </details>
+    <p class="note school-note">{site.name} evaluates students aged {site.minAge} and older.</p>
   </Section>
 
   <CtaBand
@@ -381,10 +385,53 @@ const reportContents = [
     line-height: 1.2;
   }
 
-  .conditions-label {
-    margin-bottom: var(--space-3);
+  /* ---------- Folds ----------
+     A disclosure that is open unless a phone has closed it (ui.ts). */
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-3);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .fold > summary .label {
     font-family: var(--font-sans);
+    font-size: var(--step--1);
     letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  .fold > summary::after {
+    content: '';
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    background:
+      linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
+      linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
+  }
+
+  .fold[open] > summary::after {
+    background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
+  }
+
+  .fold:not([open]) > summary {
+    border-block: 1px solid var(--rule);
+  }
+
+  .fold--wide {
+    margin-top: var(--space-6);
+  }
+
+  .fold--wide .compare {
+    margin-top: 0;
   }
 
   .conditions dt {
@@ -525,12 +572,6 @@ const reportContents = [
   }
 
   @media (min-width: 64rem) {
-    .split-head {
-      position: sticky;
-      top: 7.5rem;
-      align-self: start;
-    }
-
     .section-head {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));

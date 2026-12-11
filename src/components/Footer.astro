@@ -1,19 +1,25 @@
 ---
-import PrivacyNote from './PrivacyNote.astro';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-mark-on-ink.png';
+import Horizon from './Horizon.astro';
 import { site, nav, audiences } from '../data/site';
 import { withBase } from '../lib/url';
 
-const { address } = site;
+const { address, clinician } = site;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer tone-ink">
+  <Horizon />
   <div class="container">
     <div class="columns">
       <div class="about">
-        <p class="name">{site.name}</p>
+        <p class="name">
+          <Image src={logo} alt="" width={56} height={45} densities={[1, 2, 3]} loading="lazy" />
+          {site.name}
+        </p>
         <p class="note">
-          The neuropsychology practice of {site.clinician.displayName}.
+          The neuropsychology practice of {clinician.displayName}.
         </p>
         <address class="note">
           {address.street}, {address.suite}<br />
@@ -23,27 +29,29 @@ const year = new Date().getFullYear();
       </div>
 
       <nav aria-labelledby="footer-services">
-        <h2 class="label" id="footer-services">Practice</h2>
+        <p class="label" id="footer-services">Practice</p>
         <ul class="list-plain">
           {nav.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-audiences">
-        <h2 class="label" id="footer-audiences">Information for</h2>
+        <p class="label" id="footer-audiences">Information for</p>
         <ul class="list-plain">
           {audiences.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
         </ul>
       </nav>
 
       <div>
-        <h2 class="label" id="footer-contact">Contact</h2>
+        <p class="label" id="footer-contact">Contact</p>
+        {/* No email link here: every email link on the site sits beside the
+            full privacy note (design spec §7), and the footer is not the
+            place to repeat it. The contact page has both. */}
         <ul class="list-plain" aria-labelledby="footer-contact">
           <li><a href={site.phone.href}>Call {site.phone.display}</a></li>
-          <li>Fax {site.fax.display}</li>
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li class="plain">Fax {site.fax.display}</li>
+          <li><a href={withBase('/contact/')}>Email, hours and directions</a></li>
         </ul>
-        <PrivacyNote />
       </div>
     </div>
 
@@ -52,7 +60,9 @@ const year = new Date().getFullYear();
     </p>
 
     <div class="legal note">
-      <p>© {year} {site.name}</p>
+      <p>
+        © {year} {site.name}. {clinician.license}. Board certified in clinical neuropsychology (ABPP).
+      </p>
       <ul class="list-plain">
         <li><a href={withBase('/privacy/')}>Website privacy policy</a></li>
         <li><a href={withBase('/privacy/#notice-of-privacy-practices')}>Notice of Privacy Practices</a></li>
@@ -63,19 +73,28 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer {
-    padding-block: var(--space-8) var(--space-6);
+    padding-block: 0 var(--space-6);
   }
 
   .columns {
     display: grid;
     gap: var(--space-7) var(--col-gap);
+    padding-top: var(--space-7);
   }
 
   .name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.1;
     letter-spacing: -0.01em;
+  }
+
+  .name :global(img) {
+    width: 3.5rem;
+    height: auto;
   }
 
   .about .note {
@@ -87,14 +106,18 @@ const year = new Date().getFullYear();
     font-style: normal;
   }
 
-  h2.label {
-    font-family: var(--font-sans);
-    letter-spacing: 0;
-    margin-bottom: var(--space-3);
+  .label {
+    margin-bottom: var(--space-2);
   }
 
-  li {
-    padding-block: 0.3rem;
+  /* Each link is a finger-sized target: the padding is on the link itself. */
+  li a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+
+  li.plain {
+    padding-block: 0.5rem;
   }
 
   .site-footer a {
@@ -107,13 +130,8 @@ const year = new Date().getFullYear();
     text-decoration-color: currentColor;
   }
 
-  .site-footer :global(.privacy-note) {
-    margin-top: var(--space-3);
-    max-width: 20rem;
-  }
-
   .emergency {
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
     padding-top: var(--space-5);
     border-top: 1px solid var(--rule-on-ink);
   }
@@ -122,8 +140,9 @@ const year = new Date().getFullYear();
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: baseline;
     gap: var(--space-2) var(--space-6);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .legal ul {

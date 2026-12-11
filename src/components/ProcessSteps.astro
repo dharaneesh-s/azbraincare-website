@@ -31,7 +31,7 @@ const evaluationSteps: Step[] = [
 const { steps = evaluationSteps } = Astro.props;
 ---
 
-<ol class="steps list-plain" data-reveal>
+<ol class="steps list-plain" data-reveal="steps">
   {
     steps.map((step, index) => (
       <li class="step">

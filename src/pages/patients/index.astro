@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
+import EmergencyNotice from '../../components/EmergencyNotice.astro';
+import Evaluator from '../../components/Evaluator.astro';
+import PageNav from '../../components/PageNav.astro';
 import { site } from '../../data/site';
 import { withBase } from '../../lib/url';
 
@@ -20,9 +23,9 @@ const visit = [
     body: 'You work through standardized tests one at a time: spoken questions, paper and pencil, computer tasks, and hands-on materials such as blocks and puzzles. They look at skills such as memory, attention, language and problem solving. Some parts will feel easy and others hard. That is expected, and there is nothing to study for.',
   },
   {
-    when: 'Afterwards',
+    when: 'Afterward',
     title: 'A report and a feedback session',
-    body: 'Your results are interpreted and set out in a written report. You then meet for a feedback session to go through the findings and recommendations, with your family if you wish.',
+    body: 'Your results are interpreted and written up in a report. You then meet for a feedback session to go through the findings and recommendations, with your family if you wish.',
   },
 ];
 
@@ -38,6 +41,42 @@ const bring: { item: string; detail?: string }[] = [
 ];
 
 const insurance = 'We work with many insurance plans; please call to verify your coverage.';
+const insuranceCard = 'Have your insurance card with you when you call, and the office will check your coverage with you.';
+
+// For the person making the arrangements. New wording: each line is listed in
+// docs/content-confirmation.md for the owner to confirm.
+const arranging = [
+  {
+    title: 'You can make the call',
+    body: 'You are welcome to call with questions, or to arrange a visit for a family member. Before the office can discuss their health information with you, it will need their permission.',
+  },
+  {
+    title: 'Whether a referral is needed',
+    body: 'This can depend on the insurance plan. Ask when you call, and have the insurance card with you.',
+  },
+  {
+    title: 'Plan for most of the day',
+    body: 'An evaluation usually takes four to six hours. Ask when you schedule whether you should stay, and how breaks and lunch are handled.',
+  },
+  {
+    id: 'family',
+    title: 'Your part in the visit',
+    body: 'With the patient’s permission, you may be asked to share what you have noticed. You can also join the feedback session, if they wish, when the findings and recommendations are explained.',
+  },
+  {
+    title: 'If they are worried or reluctant',
+    body: 'That is common. It can help to say that there is nothing to pass or fail, and nothing to study for. The visit is a way to get clear answers and a plan.',
+  },
+];
+
+const sections = [
+  { label: 'What happens', href: '#first-visit' },
+  { label: 'What to bring', href: '#what-to-bring' },
+  { label: 'Arranging for a family member', href: '#arranging' },
+  { label: 'Arriving and parking', href: '#arriving' },
+  { label: 'Insurance', href: '#insurance' },
+  { label: 'Common questions', href: '#questions' },
+];
 ---
 
 <BaseLayout
@@ -51,6 +90,8 @@ const insurance = 'We work with many insurance plans; please call to verify your
     lede="It is normal to feel unsure before an evaluation. This page explains what the day involves, what to bring and how to find the office."
     actions
   />
+
+  <PageNav items={sections} />
 
   <Section id="first-visit">
     <div class="split">
@@ -80,13 +121,23 @@ const insurance = 'We work with many insurance plans; please call to verify your
     </div>
   </Section>
 
-  <Section id="what-to-bring" tone="stone">
+  <Section id="clinician" tone="stone">
+    <div class="split">
+      <div class="split-head">
+        <h2>Who you will meet</h2>
+        <p>{clinician.shortName} is the clinical neuropsychologist who leads {site.name}.</p>
+      </div>
+      <div class="split-body">
+        <Evaluator />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="what-to-bring">
     <div class="split">
       <div class="split-head">
         <h2>What to bring</h2>
-        <p>
-          Five things. If you cannot find earlier records, come anyway. Bring what you have.
-        </p>
+        <p>If you cannot find earlier records, come anyway. Bring what you have.</p>
       </div>
       <div class="split-body">
         <ul class="bring list-plain">
@@ -103,7 +154,28 @@ const insurance = 'We work with many insurance plans; please call to verify your
     </div>
   </Section>
 
-  <Section id="arriving">
+  <Section id="arranging">
+    <div class="split">
+      <div class="split-head">
+        <h2>If you are arranging this for a family member</h2>
+        <p>For a daughter, son, spouse or friend who is making the arrangements for someone else.</p>
+      </div>
+      <div class="split-body">
+        <dl class="ruled arranging">
+          {
+            arranging.map((item) => (
+              <div id={item.id}>
+                <dt>{item.title}</dt>
+                <dd>{item.body}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="arriving" tone="stone">
     <div class="split">
       <div class="split-head">
         <h2>Arriving and parking</h2>
@@ -129,7 +201,7 @@ const insurance = 'We work with many insurance plans; please call to verify your
                 {address.street}, {address.suite}<br />
                 {address.city}, {address.region}&nbsp;{address.postal}
               </address>
-              <a class="map" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+              <a class="map link-line" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
             </dd>
           </div>
           <div>
@@ -142,18 +214,15 @@ const insurance = 'We work with many insurance plans; please call to verify your
   </Section>
 
   <Section id="insurance">
-    <div class="pair">
-      <div>
+    <div class="split">
+      <div class="split-head">
         <h2>Insurance</h2>
-        <p>{insurance}</p>
-        <p><a href={site.phone.href}>Call <span class="nowrap">{site.phone.display}</span></a></p>
       </div>
-      <div id="family">
-        <h2>Bringing a family member</h2>
+      <div class="split-body insurance">
+        <p class="statement">{insurance}</p>
+        <p>{insuranceCard}</p>
         <p>
-          With your permission, a family member or someone who knows you well may be asked to share what they have
-          noticed. Family can also join the feedback session, if you wish, when the findings and recommendations are
-          explained.
+          <a class="link-line" href={site.phone.href}>Call <span class="nowrap">{site.phone.display}</span></a>
         </p>
       </div>
     </div>
@@ -164,7 +233,7 @@ const insurance = 'We work with many insurance plans; please call to verify your
       <div class="split-head">
         <h2>Common questions</h2>
         <p>
-          If yours is not here, call the office on{' '}
+          If yours is not here, call the office at{' '}
           <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
         </p>
       </div>
@@ -221,6 +290,7 @@ const insurance = 'We work with many insurance plans; please call to verify your
           <summary>Will my insurance cover the evaluation?</summary>
           <div class="answer">
             <p>{insurance}</p>
+            <p>{insuranceCard}</p>
           </div>
         </details>
         <details>
@@ -238,14 +308,7 @@ const insurance = 'We work with many insurance plans; please call to verify your
   </Section>
 
   <Section id="emergency" width="narrow">
-    <aside class="emergency" aria-labelledby="emergency-heading">
-      <h2 id="emergency-heading">In an emergency</h2>
-      <p>
-        If this is a medical emergency, call <a href="tel:911">911</a>. If you or someone close to you is in crisis
-        or thinking about suicide, call or text <a href="tel:988">988</a>, the 988 Suicide &amp; Crisis Lifeline, at
-        any hour.
-      </p>
-    </aside>
+    <EmergencyNotice />
   </Section>
 
   <CtaBand
@@ -331,34 +394,40 @@ const insurance = 'We work with many insurance plans; please call to verify your
   }
 
   .map {
-    display: inline-block;
-    margin-top: var(--space-2);
     font-size: var(--step-0);
   }
 
-  /* ---------- Insurance and family ---------- */
-  .pair {
-    display: grid;
-    gap: var(--space-7) var(--col-gap);
+  /* ---------- Arranging for someone else ---------- */
+  .arranging > div {
+    padding-block: var(--space-4) var(--space-5);
+    scroll-margin-top: 6rem;
   }
 
-  .pair h2 {
-    font-size: var(--step-2);
-    line-height: 1.2;
-  }
-
-  .pair p:first-of-type {
+  .arranging dt {
+    font-family: var(--font-serif);
     font-size: var(--step-1);
-    line-height: 1.45;
+    line-height: 1.25;
   }
 
-  .pair p {
+  .arranging dd {
+    margin-top: var(--space-1);
+    max-width: 38em;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Insurance ---------- */
+  .insurance .statement {
+    max-width: 24em;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .insurance p + p {
     margin-top: var(--space-3);
     max-width: 34em;
-  }
-
-  .pair h2 + p {
-    margin-top: var(--space-4);
   }
 
   /* ---------- Questions ---------- */
@@ -420,26 +489,6 @@ const insurance = 'We work with many insurance plans; please call to verify your
     margin-top: var(--space-3);
   }
 
-  /* ---------- Emergency ---------- */
-  .emergency {
-    padding-left: var(--space-5);
-    border-left: 2px solid var(--clay);
-  }
-
-  .emergency h2 {
-    font-size: var(--step-2);
-  }
-
-  .emergency p {
-    margin-top: var(--space-3);
-    font-size: var(--step-1);
-    line-height: 1.5;
-  }
-
-  .emergency a {
-    font-weight: 600;
-  }
-
   @media (min-width: 40rem) {
     .visit li {
       grid-template-columns: 7rem 1fr;
@@ -451,8 +500,5 @@ const insurance = 'We work with many insurance plans; please call to verify your
       align-items: baseline;
     }
 
-    .pair {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 </style>

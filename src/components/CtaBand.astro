@@ -45,7 +45,6 @@ const emailLabel = {
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </p>
       <PrivacyNote />
-      <p class="note">{site.hours}</p>
     </div>
   </div>
 </section>
@@ -79,13 +78,11 @@ const emailLabel = {
     border-top-color: var(--rule-strong);
   }
 
-  .ways > .note {
-    padding-bottom: 0;
-  }
-
+  /* The privacy note belongs to the email line above it: no rule between. */
   .ways :global(.privacy-note) {
-    padding-bottom: var(--space-4);
-    margin-top: calc(-1 * var(--space-2));
+    padding-block: 0;
+    border-top: 0;
+    max-width: 30rem;
   }
 
   .label {

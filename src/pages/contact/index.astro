@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import PrivacyNote from '../../components/PrivacyNote.astro';
 import EmergencyNotice from '../../components/EmergencyNotice.astro';
+import LocationMap from '../../components/LocationMap.astro';
 import { site } from '../../data/site';
 import { clinicSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
@@ -40,14 +41,14 @@ const routes = [
 
 <BaseLayout
   title="Contact, Hours and Directions"
-  description="Phone, fax, email, office hours, parking and directions for AZ BrainCare at 2400 N Central Ave, Suite 204, in Phoenix, with a short video of the approach."
+  description="Phone, fax, email, office hours, parking and directions for AZ BrainCare at 2400 N Central Ave, Suite 204, in Phoenix, with a map of where to find it."
   path="/contact/"
   jsonLd={clinicSchema}
 >
   <PageHero
     eyebrow="Contact"
     title="Contact and directions"
-    lede={`Call the office to make an appointment or to ask a question. ${site.name} is at ${address.street} in ${address.city}, and the office is open ${site.hours.replace('Monday – Friday', 'Monday to Friday')}.`}
+    lede={`Call the office to make an appointment or to ask a question. ${site.name} is at ${address.street} in ${address.city}, and the office is open ${site.hoursProse}.`}
   />
 
   <Section id="reach">
@@ -75,25 +76,21 @@ const routes = [
       </div>
     </dl>
 
-    <div class="split routes">
-      <div class="split-head">
-        <h2>Who to contact, and how</h2>
-      </div>
-      <div class="split-body">
-        <dl class="ruled route-list">
-          {
-            routes.map((route) => (
-              <div>
-                <dt>{route.who}</dt>
-                <dd>{route.how}</dd>
-                <dd>
-                  <a href={withBase(route.href)}>{route.link}</a>
-                </dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+    <div class="routes">
+      <h2>Who to contact, and how</h2>
+      <dl class="route-list">
+        {
+          routes.map((route) => (
+            <div>
+              <dt>{route.who}</dt>
+              <dd>{route.how}</dd>
+              <dd class="route-link">
+                <a href={withBase(route.href)}>{route.link}</a>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </Section>
 
@@ -120,15 +117,14 @@ const routes = [
             <dt class="label">Before your visit</dt>
             <dd>{site.arrival}</dd>
           </div>
-          <div>
-            <dt class="label">Suite</dt>
-            <dd>The office is in {address.suite}.</dd>
-          </div>
         </dl>
-      </div>
 
-      <figure class="approach">
-        <video
+        {/* The owner's clip from the earlier site, kept as an optional extra
+            until photographs taken at the building replace it (checklist). */}
+        <details class="approach-fold">
+          <summary>Watch a 15-second video of the approach</summary>
+          <figure class="approach">
+            <video
           controls
           muted
           playsinline
@@ -139,13 +135,19 @@ const routes = [
           aria-label={`Video: the approach to ${address.street}`}
           aria-describedby="approach-caption"
         >
-          <source src={withBase('/images/directions-video.mp4')} type="video/mp4" />
-        </video>
-        <figcaption id="approach-caption" class="note">
-          A 15-second look at the approach: N Central Ave from above, then from the street, then the building and its
-          entrance at 2400. Recorded in Google Maps. The video has no sound and plays only when you start it.
-        </figcaption>
-      </figure>
+              <source src={withBase('/images/directions-video.mp4')} type="video/mp4" />
+            </video>
+            <figcaption id="approach-caption" class="note">
+              N Central Ave from above, then from the street, then the building and its entrance at 2400. The imagery
+              is a recording of Google Maps. The video has no sound and plays only when you start it.
+            </figcaption>
+          </figure>
+        </details>
+      </div>
+
+      <div class="visit-map">
+        <LocationMap id="contact" />
+      </div>
     </div>
   </Section>
 
@@ -215,20 +217,42 @@ const routes = [
     margin-top: var(--section-y);
   }
 
-  .route-list > div {
+  /* Four routes in one ruled row, like the audience doors on the home page. */
+  .route-list {
     display: grid;
-    gap: var(--space-1) var(--col-gap);
+    margin-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .route-list > div {
+    display: flex;
+    flex-direction: column;
     padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
   }
 
   .route-list dt {
     font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
+    font-size: var(--step-2);
+    line-height: 1.2;
   }
 
   .route-list dd {
-    max-width: 34em;
+    margin-top: var(--space-3);
+    max-width: 30em;
+    color: var(--text-muted);
+  }
+
+  .route-list .route-link {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    color: inherit;
+  }
+
+  .route-link a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-weight: 600;
   }
 
   /* ---------- Finding the office ---------- */
@@ -267,9 +291,49 @@ const routes = [
     max-width: 30em;
   }
 
+  /* ---------- Optional video ---------- */
+  .approach-fold {
+    margin-top: var(--space-5);
+    border-block: 1px solid var(--rule);
+  }
+
+  .approach-fold summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .approach-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .approach-fold summary::after {
+    content: '';
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    translate: 0 0.05rem;
+    background:
+      linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
+      linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
+  }
+
+  .approach-fold[open] > summary::after {
+    background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
+  }
+
+  .approach-fold summary:hover {
+    color: var(--teal-deep);
+  }
+
   /* The recording is 296 pixels wide; it is shown at that size, not enlarged. */
   .approach {
     max-width: 296px;
+    padding-bottom: var(--space-5);
   }
 
   .approach video {
@@ -298,12 +362,9 @@ const routes = [
       align-items: baseline;
     }
 
-    .route-list > div {
+    .route-list {
       grid-template-columns: 1fr 1fr;
-    }
-
-    .route-list dt {
-      grid-row: span 2;
+      column-gap: var(--col-gap);
     }
   }
 
@@ -314,18 +375,38 @@ const routes = [
     }
 
     .visit-text {
-      grid-column: 1 / span 7;
+      grid-column: 1 / span 6;
     }
 
-    .approach {
-      grid-column: 9 / -1;
-      justify-self: end;
+    .visit-map {
+      grid-column: 8 / -1;
     }
   }
 
   @media (min-width: 64rem) {
     .reach {
       grid-template-columns: 3fr 3fr 4fr 3fr;
+    }
+
+    .route-list {
+      grid-template-columns: repeat(4, 1fr);
+      column-gap: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .route-list > div {
+      padding: var(--space-5) var(--space-5) var(--space-6);
+      border-bottom: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .route-list > div:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .route-list > div:last-child {
+      padding-right: 0;
     }
   }
 </style>
