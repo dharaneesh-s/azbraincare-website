@@ -44,7 +44,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 6rem;
+  /* A jump link stops clear of the sticky bar, whatever its height. */
+  scroll-padding-top: calc(var(--header-h) + 1.25rem);
 }
 
 /* "Larger text": every size on the site is in rem, so one change to the root
@@ -52,16 +53,7 @@ html {
    (a small blocking script in <head>), so a returning visitor's page does not
    jump. Breakpoints are unaffected: a phone keeps its phone layout. */
 html.text-large {
-  --text-scale: 1.2;
   font-size: 120%;
-}
-
-/* On a phone the "On this page" row stays under the header, so a jump link
-   has to stop clear of both. */
-@media (max-width: 47.99rem) {
-  html:has([data-page-nav]) {
-    scroll-padding-top: 8.75rem;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -100,7 +92,7 @@ h4 {
    keep the longest words ("Neuropsychological") whole at 320px. */
 h1 {
   font-size: min(var(--step-4), 11.25vw);
-  line-height: 1.02;
+  line-height: 1.05;
   letter-spacing: -0.022em;
   hyphens: manual;
 }
@@ -144,11 +136,10 @@ video {
   height: auto;
 }
 
-/* Every link is a finger-sized target, 44px tall or more. On a link inside
-   a sentence the padding enlarges the area that answers a tap without moving
-   the lines of text: vertical padding on an inline box takes no space. */
+/* A link inside a sentence keeps the line box of its sentence. A link that
+   stands by itself (.link-line, the lists of links, buttons) is given a 44px
+   target where it is defined. */
 a {
-  padding-block: 0.6875rem;
   color: var(--teal);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -292,6 +283,9 @@ a:hover {
   gap: var(--space-3);
 }
 
+/* Focus on the ink surfaces (the audience row, the dark bands, the footer)
+   is drawn in aqua; everywhere else it is the 2px teal ring above. */
+
 /* ---------- Tones ---------- */
 
 .tone-stone {
@@ -355,62 +349,6 @@ a:hover {
   color: var(--paper);
 }
 
-/* ---------- Reveal ----------
-   Content is only ever hidden when scripting is running (the .js class is
-   set by ui.ts) and the visitor has not asked for reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
-    opacity: 0;
-    transform: translateY(0.75rem);
-    transition:
-      opacity var(--duration) var(--ease),
-      transform var(--duration) var(--ease);
-  }
-
-  .js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* A numbered sequence arrives one step after another: the one composed
-   moment of motion on a page. Each step is still opacity/translate, 480ms. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal='steps'] {
-    opacity: 1;
-    transform: none;
-  }
-
-  .js [data-reveal='steps'] > * {
-    opacity: 0;
-    transform: translateY(0.75rem);
-    transition:
-      opacity var(--duration) var(--ease),
-      transform var(--duration) var(--ease);
-  }
-
-  .js [data-reveal='steps'] > :nth-child(2) {
-    transition-delay: 90ms;
-  }
-
-  .js [data-reveal='steps'] > :nth-child(3) {
-    transition-delay: 180ms;
-  }
-
-  .js [data-reveal='steps'] > :nth-child(4) {
-    transition-delay: 270ms;
-  }
-
-  .js [data-reveal='steps'] > :nth-child(n + 5) {
-    transition-delay: 360ms;
-  }
-
-  .js [data-reveal='steps'].is-visible > * {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* Reduced motion: no transitions anywhere, including hover and menu states. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -459,6 +397,144 @@ a:hover {
     position: sticky;
     top: 7.5rem;
     align-self: start;
+  }
+}
+
+/* ---------- Reference sections ----------
+   For a long list. The heading and a line of introduction run across the
+   top; the list sits below at full width, in two balanced columns from
+   64rem. (.split, above, is for a short heading beside prose: a long list
+   beside it leaves half the screen empty.) */
+.reference-head {
+  display: grid;
+  gap: var(--space-4) var(--col-gap);
+}
+
+.reference-head > p {
+  max-width: 38em;
+  color: var(--text-soft);
+}
+
+.reference-body {
+  margin-top: var(--space-6);
+}
+
+/* Two columns of ruled items. Each item draws its own top rule, so the rows
+   line up across the gap; the first row carries the strong rule. */
+.reference-list {
+  display: grid;
+  column-gap: 2.5rem;
+}
+
+.reference-list > * {
+  padding-block: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.reference-list > :first-child {
+  border-top-color: var(--rule-strong);
+}
+
+.reference-list dt,
+.reference-list .term {
+  font-family: var(--font-serif);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.reference-list dt.label {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  line-height: 1.3;
+}
+
+.reference-list dd {
+  margin-top: var(--space-1);
+  max-width: 34em;
+  color: var(--text-soft);
+}
+
+.reference-list dt.label + dd {
+  color: var(--text);
+}
+
+.tone-ink .reference-list > * {
+  border-top-color: var(--rule-on-ink);
+}
+
+.tone-ink .reference-list > :first-child {
+  border-top-color: var(--sand);
+}
+
+@media (min-width: 64rem) {
+  .reference-head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .reference-head > h2 {
+    grid-column: 1 / span 5;
+  }
+
+  .reference-head > p {
+    grid-column: 7 / -1;
+  }
+
+  .reference-head > :only-child {
+    grid-column: 1 / span 8;
+  }
+
+  .reference-list,
+  .reference-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .reference-list > :nth-child(2) {
+    border-top-color: var(--rule-strong);
+  }
+
+  .tone-ink .reference-list > :nth-child(2) {
+    border-top-color: var(--sand);
+  }
+}
+
+/* Two lists side by side, each with its own small heading. */
+.reference-pair {
+  display: grid;
+  gap: var(--space-6) 2.5rem;
+  align-items: start;
+}
+
+/* ---------- Cards ----------
+   A framed block that holds one job: the evaluator beside a hero, the fax
+   number, the facts of a page. Stone ground, a hairline, and a strong rule
+   across the top, like the audience cards on the home page. */
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--stone);
+}
+
+.tone-stone .card {
+  background: var(--paper);
+}
+
+/* A summary of the page in a few lines. Teal marks a summary; clay is kept
+   for small labels and drawn marks, and red for the emergency notice. */
+.card--summary {
+  border-top-color: var(--teal);
+}
+
+.card--summary .label {
+  color: var(--teal);
+}
+
+@media (min-width: 48rem) {
+  .card {
+    padding: var(--space-6);
   }
 }
 
@@ -515,12 +591,20 @@ a:hover {
   }
 }
 
-/* A link that stands by itself gets a finger-sized target. */
+/* A link that stands by itself gets a finger-sized target: 44px tall or
+   more. The padding is on the link, so a long one can still wrap. */
 .link-line {
   display: inline-block;
   min-width: 2.75rem;
-  padding-block: 0.625rem;
+  padding-block: 0.75rem;
   font-weight: 600;
+}
+
+.link-line > .icon:first-child,
+.verify-links a > .icon:first-child {
+  display: inline-block;
+  margin-right: 0.45em;
+  vertical-align: -0.22em;
 }
 
 /* ...and an arrow when it leads to another page of the site. */
@@ -535,56 +619,121 @@ a:hover {
   transform: translateX(0.2em);
 }
 
-/* A short link inside a sentence ("911", a phone number) that needs the
-   full 44px sideways as well. It stays inline, so the line keeps its height;
-   the padding is taken back by the margin, so the sentence does not move. */
-.tap {
-  padding-inline: 0.6em;
-  margin-inline: -0.6em;
+/* Large figures that are links (a phone number, an email address): ink, with
+   a teal underline that reads as a link without colouring the figure. */
+.figure-link {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: var(--ink);
+  text-decoration-color: var(--teal);
 }
 
-/* ---------- Folds ----------
-   A disclosure that is open in the HTML, so it reads in full without
-   scripting and on large screens. On a phone ui.ts closes it to shorten the
-   page (data-fold-mobile). */
-.fold > summary {
+.figure-link:hover {
+  color: var(--teal);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Icons ----------
+   One drawn set (Icon.astro). An icon always sits beside words that say the
+   same thing; it is never the only label. */
+.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--small {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.button .icon {
+  margin-right: 0.5em;
+  margin-left: -0.15em;
+}
+
+/* The arrow after a link that leaves the site. */
+.icon--external {
+  display: inline-block;
+  margin-left: 0.3em;
+  vertical-align: -0.08em;
+}
+
+/* A line of text led by an icon: the icon sits on the first line. */
+.with-icon {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  align-items: start;
+}
+
+.with-icon > .icon {
+  margin-top: 0.2em;
+}
+
+/* ---------- Disclosures ----------
+   A question or an optional extra that opens in place. The summary is a
+   full-width row, 48px or more, that says what it opens, with a plus that
+   becomes a minus. */
+.disclosure {
+  border-bottom: 1px solid var(--rule);
+}
+
+.disclosure > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding-block: var(--space-3);
   list-style: none;
   cursor: pointer;
 }
 
-.fold > summary::-webkit-details-marker {
+.disclosure > summary::-webkit-details-marker {
   display: none;
 }
 
-.fold > summary .label {
-  font-family: var(--font-sans);
-  font-size: var(--step--1);
-  letter-spacing: 0;
-  line-height: 1.3;
-}
-
-.fold > summary::after {
+.disclosure > summary::after {
   content: '';
   flex: none;
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 1rem;
+  height: 1rem;
   background:
-    linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
-    linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
+    linear-gradient(var(--teal), var(--teal)) center / 100% 2px no-repeat,
+    linear-gradient(var(--teal), var(--teal)) center / 2px 100% no-repeat;
 }
 
-.fold[open] > summary::after {
-  background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
+.disclosure[open] > summary::after {
+  background: linear-gradient(var(--teal), var(--teal)) center / 100% 2px no-repeat;
 }
 
-.fold:not([open]) > summary {
-  border-block: 1px solid var(--rule);
+.disclosure > summary:hover {
+  color: var(--teal-deep);
+}
+
+.disclosure > summary:focus-visible {
+  outline-offset: 0;
+}
+
+/* The answer fades in as it opens. Browsers that cannot do this open it at
+   once; so does anyone who has asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure::details-content {
+    opacity: 0;
+    transition:
+      opacity 200ms var(--ease),
+      content-visibility 200ms allow-discrete;
+  }
+
+  .disclosure[open]::details-content {
+    opacity: 1;
+  }
 }
 
 /* Verification links: small, grouped, each opening a public register. */
@@ -597,7 +746,7 @@ a:hover {
 
 .verify-links a {
   display: inline-block;
-  padding-block: 0.625rem;
+  padding-block: 0.75rem;
   font-weight: 600;
 }
 
@@ -634,7 +783,8 @@ a:hover {
   .button,
   .site-header .call,
   .site-header .menu-toggle,
-  .text-toggle {
+  .text-toggle,
+  .pill {
     border: 2px solid ButtonText;
   }
 
@@ -676,6 +826,16 @@ a:hover {
     border-block: 1px solid CanvasText;
   }
 
+  /* Framed blocks keep their frame, and icons their lines. */
+  .card,
+  .emergency {
+    border: 1px solid CanvasText;
+  }
+
+  .icon {
+    stroke: currentColor;
+  }
+
   /* Drawings keep their lines. */
   .horizon path {
     stroke: CanvasText;
@@ -707,12 +867,6 @@ a:hover {
   *::after {
     transition: none !important;
     animation: none !important;
-  }
-
-  .js [data-reveal],
-  .js [data-reveal] > * {
-    opacity: 1 !important;
-    transform: none !important;
   }
 
   .skip-link,
@@ -753,6 +907,7 @@ a:hover {
   details::details-content {
     content-visibility: visible !important;
     display: block !important;
+    opacity: 1 !important;
   }
 
   a {

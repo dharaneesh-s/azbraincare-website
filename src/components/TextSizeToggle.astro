@@ -3,14 +3,22 @@
 // .text-large class on <html> and remembers the choice in localStorage, and
 // public/text-size.js applies a remembered choice before the first paint.
 // Without scripting the control can do nothing, so noscript.css removes it.
-// It appears twice in the header (the audience row on wide screens, the menu
-// on small ones); ui.ts keeps every copy in step.
+// It appears twice in the header: in full in the audience row on wide
+// screens, and as a compact "AA" button in the bar beside Menu on small
+// ones, so it is never inside the menu. ui.ts keeps both copies in step.
+interface Props {
+  /** The small-screen form: the two letters alone, named "Larger text" for
+      assistive technology. Pressed, it is filled. */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
 ---
 
-<button type="button" class="text-toggle" data-text-size aria-pressed="false">
+<button type="button" class:list={['text-toggle', { compact }]} data-text-size aria-pressed="false">
   <span class="glyph" aria-hidden="true">A<span>A</span></span>
-  <span class="words">Larger text</span>
-  <span class="state" aria-hidden="true"></span>
+  <span class:list={['words', { 'visually-hidden': compact }]}>Larger text</span>
+  {!compact && <span class="state" aria-hidden="true" />}
 </button>
 
 <style>
@@ -18,7 +26,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
-    min-height: 2.75em;
+    min-height: 2.75rem;
     padding: 0.3em 0.75em;
     border: 1px solid currentColor;
     border-radius: var(--radius);
@@ -29,6 +37,9 @@
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      background-color 160ms var(--ease),
+      color 160ms var(--ease);
   }
 
   /* A small A beside a large A: the usual sign for text size. */
@@ -41,6 +52,18 @@
 
   .glyph span {
     font-size: 1.45em;
+  }
+
+  .compact {
+    justify-content: center;
+    min-width: 2.75rem;
+    padding-inline: 0.5em;
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .compact .glyph {
+    font-size: 1.0625em;
   }
 
   /* The state is spelled out, so it does not rest on colour alone. */

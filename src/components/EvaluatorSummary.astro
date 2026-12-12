@@ -3,12 +3,13 @@
 // certification, license and the link that verifies the certification.
 // The same verified facts as Evaluator.astro, which gives them in full.
 import { Picture } from 'astro:assets';
+import External from './External.astro';
 import { site } from '../data/site';
 
 const { clinician } = site;
 ---
 
-<div class="summary">
+<div class="summary card">
   <figure class="face">
     <Picture
       src={clinician.portrait}
@@ -31,19 +32,19 @@ const { clinician } = site;
       <li>Licensed psychologist, {clinician.license}</li>
     </ul>
     <p class="verify-links">
-      <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
+      <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify board certification" /></a>
     </p>
   </div>
 </div>
 
 <style>
+  /* A framed card (global.css, .card): stone ground, hairline, ink rule on
+     top. The portrait is small and the words lead. */
   .summary {
     display: grid;
-    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 6rem) minmax(0, 1fr);
     gap: var(--space-4);
     align-items: start;
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule-strong);
   }
 
   .face :global(img) {
@@ -69,22 +70,26 @@ const { clinician } = site;
     margin-top: var(--space-1);
   }
 
+  .verify-links {
+    margin-top: var(--space-1);
+  }
+
   @media (min-width: 30rem) {
     .summary {
-      grid-template-columns: 8rem minmax(0, 1fr);
+      grid-template-columns: 7rem minmax(0, 1fr);
       gap: var(--space-5);
     }
   }
 
-  /* In the hero's right-hand column the block is narrow: the portrait
-     stands above the words until there is room beside it. */
+  /* In the hero's right-hand column the card is narrow until the window is
+     wide: the portrait stands above the words until there is room beside. */
   @media (min-width: 64rem) and (max-width: 84.99rem) {
     .summary {
       grid-template-columns: minmax(0, 1fr);
     }
 
     .face {
-      width: 8rem;
+      width: 7rem;
     }
   }
 </style>

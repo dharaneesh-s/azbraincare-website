@@ -78,25 +78,29 @@ test('desktop header offers all four audience pages; small screens keep them in 
   }
 });
 
-test('process steps are hidden until scrolled to, then shown (scripting on)', async ({ page }) => {
+// Design round 1 removed the scroll reveal and the phone-only folds: a page
+// of medical information should not make its reader wait, or tap, for it.
+test('process steps are on the page from the start, with their descriptions', async ({ page }) => {
   await page.goto('/');
-  const step = page.locator('[data-reveal="steps"] > li').first();
-  await expect.poll(() => step.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
-  await step.scrollIntoViewIfNeeded();
-  await expect.poll(() => step.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  const step = page.locator('.steps > li').first();
+  expect(await step.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(step.locator('h3')).toBeVisible();
+  await expect(step.locator('p').first()).toBeVisible();
+  await expect(page.locator('[data-reveal]')).toHaveCount(0);
 });
 
-test('long reference lists start closed on a phone and open on a desktop', async ({ page }, testInfo) => {
+test('reference lists are open on every screen; only the patients\u2019 questions are disclosures', async ({ page }) => {
   await page.goto('/evaluations/');
-  const folds = page.locator('details[data-fold-mobile]');
-  await expect(folds).toHaveCount(2);
-  for (const open of await folds.evaluateAll((els) => els.map((el) => el.open))) {
-    expect(open).toBe(!isMobile(testInfo));
-  }
-  // A link straight to a folded section opens it.
-  await page.goto('/evaluations/#school');
-  await page.reload();
-  await expect(page.locator('#school details')).toHaveAttribute('open', '');
+  await expect(page.locator('details')).toHaveCount(0);
+  await expect(page.locator('#school')).toBeVisible();
+  await expect(page.locator('#who dl.conditions dt').first()).toBeVisible();
+  await page.goto('/patients/');
+  const questions = page.locator('#questions details');
+  expect(await questions.count()).toBeGreaterThan(3);
+  const first = questions.first();
+  await expect(first).not.toHaveAttribute('open', '');
+  await first.locator('summary').click();
+  await expect(first).toHaveAttribute('open', '');
 });
 
 test('mobile menu opens, toggles aria-expanded, closes on Escape', async ({ page }, testInfo) => {
@@ -136,9 +140,10 @@ test.describe('without JavaScript', () => {
 
   test('content visible with JS disabled', async ({ page }) => {
     await page.goto('/');
-    const first = page.locator('[data-reveal]').first();
-    await expect(first).toHaveCount(1);
+    const first = page.locator('.steps > li').first();
+    await expect(first).toBeVisible();
     expect(await first.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+    await expect(first.locator('p').first()).toBeVisible();
   });
 
   test('navigation links are reachable with JS disabled', async ({ page }) => {

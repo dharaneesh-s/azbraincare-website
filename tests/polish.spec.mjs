@@ -18,14 +18,9 @@ const routes = sitemap.length ? [...sitemap, '/404.html'] : [];
 const isMobile = (testInfo) => testInfo.project.name === 'mobile';
 const STORAGE_KEY = 'azbc-text-size';
 
-/** The "Larger text" button that is on screen: in the menu on a phone, in the audience row on a desktop. */
+/** The "Larger text" button that is on screen: "AA" in the bar on a phone, the full button in the audience row on a desktop. Neither needs the menu opened. */
 async function visibleToggle(page, testInfo) {
-  if (isMobile(testInfo)) {
-    const menuToggle = page.locator('[data-menu-toggle]');
-    if ((await menuToggle.getAttribute('aria-expanded')) !== 'true') await menuToggle.click();
-    return page.locator('[data-menu] [data-text-size]');
-  }
-  return page.locator('.utility [data-text-size]');
+  return page.locator(isMobile(testInfo) ? '.site-header .actions [data-text-size]' : '.utility [data-text-size]');
 }
 
 /** Open every disclosure and scroll the page through once, so everything a visitor can reach is laid out. */
@@ -186,30 +181,56 @@ for (const route of routes) {
       expect(small).toEqual([]);
     });
 
-    test(`links and buttons are at least 44 by 44px on a phone (${mode}): ${route}`, async ({ page }, testInfo) => {
+    // WCAG 2.2 SC 2.5.8 (Target Size, Minimum) exempts a link that sits in a
+    // sentence or block of text: its size is set by the line it is part of,
+    // and padding it out would push the lines apart for every reader. So
+    // this checks every control that stands by itself (buttons, navigation,
+    // cards, chips, links on their own line, summaries) and leaves a link
+    // inside running text alone. A link counts as "in text" only if it is
+    // laid out inline and its paragraph has other words outside any link.
+    test(`standalone links and buttons are at least 44 by 44px on a phone (${mode}): ${route}`, async ({ page }, testInfo) => {
       test.skip(!isMobile(testInfo), 'mobile viewport only');
       if (large) await page.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
       await page.goto(route);
       await page.locator('[data-menu-toggle]').click(); // the menu's own links count too
       await revealAll(page);
-      const small = await page.evaluate(() => {
-        const found = [];
+      const report = await page.evaluate(() => {
+        const small = [];
+        let inline = 0;
+        let standalone = 0;
+        const inText = (el) => {
+          if (el.tagName !== 'A' || getComputedStyle(el).display !== 'inline') return false;
+          const block = el.closest('p, li, dd, dt, figcaption, td, h1, h2, h3, h4');
+          if (!block) return false;
+          const copy = block.cloneNode(true);
+          copy.querySelectorAll('a, button, .visually-hidden, svg').forEach((node) => node.remove());
+          return copy.textContent.replace(/[\s.,;:()·–—]/g, '').length > 0;
+        };
         for (const el of document.querySelectorAll('a[href], button, summary, [role="button"]')) {
           if (!el.checkVisibility() || el.closest('.skip-link')) continue;
           const rect = el.getBoundingClientRect();
           if (rect.width <= 1 || rect.height <= 1) continue;
+          if (inText(el)) {
+            inline += 1;
+            continue;
+          }
+          standalone += 1;
           if (rect.width < 43.5 || rect.height < 43.5) {
-            found.push(`${Math.round(rect.width)}x${Math.round(rect.height)} ${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`);
+            small.push(`${Math.round(rect.width)}x${Math.round(rect.height)} ${el.tagName.toLowerCase()} "${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40)}"`);
           }
         }
-        return found;
+        // Inline links carry no extra padding any more: the line they are in keeps its height.
+        const padded = [...document.querySelectorAll('main p a')].filter((el) => inText(el) && parseFloat(getComputedStyle(el).paddingTop) > 0).length;
+        return { small, inline, standalone, padded };
       });
-      expect(small).toEqual([]);
+      expect(report.small).toEqual([]);
+      expect(report.padded, 'links inside a sentence should not be padded').toBe(0);
+      expect(report.standalone).toBeGreaterThan(15);
     });
 
     test(`nothing overflows or is cut off, 320px and up (${mode}): ${route}`, async ({ page }, testInfo) => {
       if (large) await page.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
-      const widths = isMobile(testInfo) ? [320, 390] : [768, 860, 1024, 1366, 1440];
+      const widths = isMobile(testInfo) ? [320, 390] : [768, 860, 1024, 1280, 1366, 1440];
       for (const width of widths) {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(route);
@@ -229,13 +250,13 @@ for (const route of routes) {
             }
           }
           // The header bar is one row: everything in it shares a centre line.
-          const centres = [...document.querySelectorAll('.site-header .brand, .site-header .call, .site-header .menu-toggle, .site-header .menu-primary a')]
+          const centres = [...document.querySelectorAll('.site-header .brand, .site-header .call, .site-header .actions [data-text-size], .site-header .menu-toggle, .site-header .menu-primary a')]
             .filter((el) => el.checkVisibility() && !el.closest('.menu[data-open]'))
             .map((el) => el.getBoundingClientRect())
             .filter((rect) => rect.height > 1)
             .map((rect) => Math.round(rect.top + rect.height / 2));
           const desktopNav = getComputedStyle(document.querySelector('.site-header .menu-toggle')).display === 'none';
-          const row = desktopNav ? centres : centres.slice(0, 3);
+          const row = centres;
           if (Math.max(...row) - Math.min(...row) > 3) problems.push(`the header wraps (centres ${row.join(', ')})`);
           return problems;
         });
@@ -271,18 +292,37 @@ test('each audience card is one link, and the whole card answers a click', async
   }
 });
 
-test('on a phone all four audience cards are within the first two screens', async ({ page }, testInfo) => {
+test('on a phone the four audience cards are one column, each with its line of description, within the first two screens', async ({ page }, testInfo) => {
   test.skip(!isMobile(testInfo), 'mobile viewport only');
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const cards = page.locator('.doors > li');
   await expect(cards).toHaveCount(4);
-  const last = await cards.last().boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(2 * 844);
-  // Two by two: the second card sits beside the first.
-  const [first, second] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
-  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
-  expect(second.x).toBeGreaterThan(first.x + first.width - 1);
+  const boxes = await cards.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(boxes[3].y + boxes[3].height).toBeLessThanOrEqual(2 * 844);
+  for (const [index, box] of boxes.entries()) {
+    // One column: every card starts at the same left edge, below the one before.
+    expect(Math.abs(box.x - boxes[0].x)).toBeLessThan(1);
+    if (index) expect(box.y).toBeGreaterThanOrEqual(boxes[index - 1].y + boxes[index - 1].height - 1);
+    expect(box.height).toBeGreaterThanOrEqual(56);
+    // The title, the description and the arrow are all on screen.
+    const card = cards.nth(index);
+    await expect(card.locator('h3')).toBeVisible();
+    await expect(card.locator('p').first()).toBeVisible();
+    expect((await card.locator('p').first().innerText()).trim().length).toBeGreaterThan(20);
+  }
+});
+
+test('the home page shows the audience heading and the top of the cards in the first desktop screen', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const first = await page.locator('.doors > li').first().boundingBox();
+  expect(first.y).toBeLessThan(900 - 24);
+  const h1 = await page.locator('h1').evaluate((el) => ({ size: parseFloat(getComputedStyle(el).fontSize), lead: parseFloat(getComputedStyle(el).lineHeight) }));
+  expect(h1.size).toBeLessThanOrEqual(68.5);
+  expect(h1.lead / h1.size).toBeLessThan(1.1);
 });
 
 test('audience cards can be reached and opened with the keyboard, with a visible focus ring', async ({ page }) => {
@@ -310,32 +350,75 @@ test('the header, with its call button, stays on screen while the page scrolls',
 
 // ---------- On this page ----------
 
-test('on a phone "On this page" is one row under the header that marks the current section', async ({ page }, testInfo) => {
+test('on a phone "On this page" is a wrapped set of chips in the page, not a second sticky bar', async ({ page }, testInfo) => {
   test.skip(!isMobile(testInfo), 'mobile viewport only');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/patients/');
   const nav = page.locator('[data-page-nav]');
   const list = nav.locator('ul');
-  // One row, wider than the screen, scrolled sideways.
-  expect(await list.evaluate((el) => getComputedStyle(el).flexWrap)).toBe('nowrap');
-  expect(await list.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await nav.evaluate((el) => getComputedStyle(el).position)).not.toMatch(/sticky|fixed/);
+  expect(await list.evaluate((el) => getComputedStyle(el).flexWrap)).toBe('wrap');
+  expect(await list.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-
+  for (const box of await nav.locator('a').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()))) {
+    expect(box.height).toBeGreaterThanOrEqual(43.5);
+    expect(box.width).toBeGreaterThanOrEqual(43.5);
+  }
+  // Scrolled away, it goes with the page: only the header stays.
   await page.locator('#what-to-bring').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 150));
-  const current = nav.locator('a[aria-current]');
-  await expect(current).toHaveCount(1);
-  await expect(current).toHaveText('What to bring');
-  // The row is stuck directly under the header, and the header is above it.
+  await expect(nav).not.toBeInViewport();
   const header = await page.locator('.site-header').boundingBox();
-  const row = await nav.boundingBox();
-  expect(Math.abs(row.y - (header.y + header.height))).toBeLessThanOrEqual(2);
   expect(header.y).toBe(0);
 
-  // A jump link lands with its heading clear of both.
+  // A jump link lands with its heading clear of the header.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await nav.getByRole('link', { name: 'Insurance' }).click();
   const heading = page.locator('#insurance h2');
   await expect(heading).toBeInViewport({ ratio: 1 });
-  await expect.poll(async () => (await heading.boundingBox()).y).toBeGreaterThanOrEqual(row.y + row.height - 1);
+  await expect.poll(async () => (await heading.boundingBox()).y).toBeGreaterThanOrEqual(header.height - 1);
+});
+
+test('"On this page" marks the section being read: none above the first, none after the last', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'the row is only on screen while scrolling on wide screens');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const route of ['/patients/', '/faa/', '/forensic/']) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const nav = page.locator('[data-page-nav]');
+    const current = nav.locator('a[aria-current]');
+    const targets = await nav.locator('a').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+
+    // At the top of the page, above the first section, nothing is marked.
+    const firstTop = await page.locator(targets[0]).evaluate((el) => el.getBoundingClientRect().top);
+    if (firstTop > 900 / 3 + 20) await expect(current, `${route}: top of page`).toHaveCount(0);
+
+    // In each section, that section and only that one is marked.
+    for (const target of targets) {
+      await page.locator(target).evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 120));
+      await expect(current, `${route} ${target}`).toHaveCount(1);
+      await expect(current, `${route} ${target}`).toHaveAttribute('href', target);
+    }
+
+    // Back at the top it clears again, without waiting for anything.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (firstTop > 900 / 3 + 20) await expect(current, `${route}: back at the top`).toHaveCount(0);
+
+    // At the very end of the page the marker is on one link at most, and it
+    // is the section actually on screen, never a section left behind.
+    await page.evaluate(async () => {
+      window.scrollTo(0, document.body.scrollHeight);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    });
+    expect(await current.count(), `${route}: bottom`).toBeLessThanOrEqual(1);
+    if (await current.count()) {
+      const href = await current.getAttribute('href');
+      const section = await page.locator(href).evaluate((el) => {
+        const box = (el.closest('section') ?? el).getBoundingClientRect();
+        return box.bottom > 0 && box.top < innerHeight;
+      });
+      expect(section, `${route}: the marked section is on screen`).toBe(true);
+    }
+  }
 });
 
 test('without scripting "On this page" is still a plain row of working links', async ({ browser }) => {
@@ -360,7 +443,7 @@ test('forced colours: controls keep an edge, drawings keep their lines, nothing 
 
     // Every button-like control has a solid border: its fill is gone, its outline is not.
     const borderless = await page.evaluate(() =>
-      [...document.querySelectorAll('.button, .site-header .call, .menu-toggle, [data-text-size], .door')]
+      [...document.querySelectorAll('.button, .pill, .site-header .call, .menu-toggle, [data-text-size], .door')]
         .filter((el) => el.checkVisibility())
         .filter((el) => {
           const style = getComputedStyle(el);
@@ -372,7 +455,7 @@ test('forced colours: controls keep an edge, drawings keep their lines, nothing 
 
     // Links are underlined, so they do not rest on colour.
     const plainLinks = await page.evaluate(() =>
-      [...document.querySelectorAll('main p a:not(.button), main dd a:not(.button)')]
+      [...document.querySelectorAll('main p a:not(.button):not(.pill), main dd a:not(.button)')]
         .filter((el) => el.checkVisibility() && !getComputedStyle(el).textDecorationLine.includes('underline'))
         .map((el) => el.textContent.trim().slice(0, 30)),
     );
@@ -386,7 +469,7 @@ test('forced colours: controls keep an edge, drawings keep their lines, nothing 
 
   // The map: labels and lines are drawn in the same system colours, on the system background.
   await page.goto('/contact/');
-  const map = await page.locator('figure.map svg').evaluate((svg) => {
+  const map = await page.locator('figure.map svg.drawing').evaluate((svg) => {
     const colour = (el, property) => getComputedStyle(el)[property];
     return {
       background: colour(svg, 'backgroundColor'),
@@ -417,19 +500,22 @@ test('print: navigation and controls are left off the paper', async ({ page }) =
   for (const selector of ['.skip-link', '.utility', '.site-header .menu', '.site-header .menu-toggle', '.site-header .call', '.site-footer nav', '[data-text-size]']) {
     for (const element of await page.locator(selector).all()) await expect(element, selector).toBeHidden();
   }
-  // The content is all there, whatever the scroll-reveal state.
+  // The content is all there.
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('#publications-list')).toBeVisible();
   expect(await page.locator('.site-header').evaluate((el) => getComputedStyle(el).position)).toBe('static');
 });
 
-test('print: content does not wait for scroll-reveal, and closed answers are printed open', async ({ page }) => {
+test('print: every step is printed, closed answers are printed open, and the page links are left off', async ({ page }) => {
   await page.goto('/evaluations/');
   await page.emulateMedia({ media: 'print' });
-  for (const opacity of await page.locator('[data-reveal="steps"] > li').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))) {
+  for (const opacity of await page.locator('.steps > li').evaluateAll((els) => els.map((el) => getComputedStyle(el).opacity))) {
     expect(opacity).toBe('1');
   }
   await expect(page.locator('.page-nav')).toBeHidden();
+  await page.goto('/patients/');
+  await page.emulateMedia({ media: 'print' });
+  expect(await page.locator('details.disclosure').count()).toBeGreaterThan(3);
 });
 
 test('print: the patients page prints as one visit sheet with the address, phone, hours, parking, what to bring and the map', async ({ page }) => {
@@ -513,3 +599,207 @@ test('from 860px the header shows the four audience links and "Larger text" on o
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+// ---------- Design round 1 ----------
+
+test('the header shows one link, at most, as the current page', async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route);
+    const visible = async () =>
+      page.locator('.utility a[aria-current="page"], .site-header a[aria-current="page"]').evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => el.getAttribute('href')));
+    const marked = await visible();
+    expect(marked.length, `${route}: links marked current`).toBeLessThanOrEqual(1);
+    // With the menu open (where there is one) it is still one.
+    const toggle = page.locator('[data-menu-toggle]');
+    if (await toggle.isVisible()) {
+      await toggle.click();
+      expect((await visible()).length, `${route}: links marked current with the menu open`).toBeLessThanOrEqual(1);
+    }
+    // And no destination is on screen twice in the header.
+    const hrefs = await page.locator('.utility a, .site-header nav a').evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => el.getAttribute('href')));
+    expect(new Set(hrefs).size, `${route}: a destination is offered twice`).toBe(hrefs.length);
+  }
+});
+
+test('on a phone the menu opens with "Information for", as rows at least 48px tall', async ({ page }, testInfo) => {
+  test.skip(!isMobile(testInfo), 'mobile viewport only');
+  await page.goto('/');
+  await page.locator('[data-menu-toggle]').click();
+  const links = page.locator('[data-menu] a');
+  expect(await links.evaluateAll((els) => els.slice(0, 4).map((el) => el.textContent.trim()))).toEqual(['Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']);
+  for (const height of await page.locator('[data-menu] .menu-audiences a').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) {
+    expect(height).toBeGreaterThanOrEqual(48);
+  }
+  expect(await links.evaluateAll((els) => els.slice(4).map((el) => el.textContent.trim()))).toEqual(['Evaluations', 'Treatment', 'About', 'Contact']);
+});
+
+test('the header grows with "Larger text" and still fits, from 320px to 1440px', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    const measure = async (large) => {
+      const context = await browser.newContext({ viewport: { width, height: 800 } });
+      if (large) await context.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
+      const page = await context.newPage();
+      await page.goto('http://localhost:4321/patients/');
+      await page.evaluate(() => document.fonts.ready);
+      const result = await page.evaluate(() => {
+        const visible = (el) => el.checkVisibility() && el.getBoundingClientRect().width > 1;
+        const controls = [...document.querySelectorAll('.utility a, .utility button, .site-header .bar a, .site-header .bar button')].filter(visible);
+        const boxes = controls.map((el) => ({ name: el.textContent.trim().slice(0, 20), box: el.getBoundingClientRect() }));
+        const overlaps = [];
+        for (let i = 0; i < boxes.length; i += 1) {
+          for (let j = i + 1; j < boxes.length; j += 1) {
+            const [a, b] = [boxes[i].box, boxes[j].box];
+            if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlaps.push(`${boxes[i].name} / ${boxes[j].name}`);
+          }
+        }
+        const toggle = [...document.querySelectorAll('[data-text-size]')].find(visible);
+        const call = document.querySelector('.site-header .call');
+        return {
+          pageWidth: document.documentElement.scrollWidth,
+          overlaps,
+          offScreen: boxes.filter(({ box }) => box.right > innerWidth + 0.5 || box.left < -0.5).map(({ name }) => name),
+          small: boxes.filter(({ box }) => box.height < 43.5 || box.width < 43.5).map(({ name }) => name),
+          headerHeight: document.querySelector('.site-header').getBoundingClientRect().height,
+          callFont: parseFloat(getComputedStyle(call).fontSize),
+          toggle: toggle ? { name: toggle.textContent.trim(), inMenu: Boolean(toggle.closest('[data-menu]')) } : null,
+        };
+      });
+      await context.close();
+      return result;
+    };
+    const [standard, large] = [await measure(false), await measure(true)];
+    for (const [mode, result] of [['standard', standard], ['larger', large]]) {
+      expect(result.pageWidth, `${width}px ${mode}: page width`).toBeLessThanOrEqual(width);
+      expect(result.overlaps, `${width}px ${mode}: header controls overlap`).toEqual([]);
+      expect(result.offScreen, `${width}px ${mode}: header controls off screen`).toEqual([]);
+      expect(result.small, `${width}px ${mode}: header controls under 44px`).toEqual([]);
+      // "Larger text" is reachable without opening the menu, at every width.
+      expect(result.toggle, `${width}px ${mode}: no "Larger text" on screen`).not.toBeNull();
+      expect(result.toggle.inMenu).toBe(false);
+      expect(result.toggle.name).toContain('Larger text');
+    }
+    // The header is not held back: its text and its height grow with the rest of the page.
+    // (On the narrowest phones the three buttons keep their size, never under 16px, so the row still fits.)
+    if (width > 376) expect(large.callFont / standard.callFont, `${width}px: header text scale`).toBeGreaterThan(1.15);
+    expect(large.callFont).toBeGreaterThanOrEqual(16);
+    expect(large.headerHeight, `${width}px: header height`).toBeGreaterThan(standard.headerHeight);
+    // ...and stays one row: no more than a third taller.
+    expect(large.headerHeight, `${width}px: header should not wrap to a second row`).toBeLessThan(standard.headerHeight * 1.34);
+  }
+});
+
+test('nothing waits for a scroll to be shown', async ({ page }) => {
+  for (const route of ['/', '/evaluations/', '/physicians/', '/faa/']) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    // No scrolling has happened. Everything in the page is already opaque and in place.
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll('main *')]
+        .filter((el) => el.checkVisibility() && !el.closest('svg, details:not([open])'))
+        .filter((el) => parseFloat(getComputedStyle(el).opacity) < 1 || (getComputedStyle(el).transform !== 'none' && !el.matches(':hover, :active')))
+        .map((el) => `${el.tagName.toLowerCase()}.${el.className}`.slice(0, 40)),
+    );
+    expect(hidden, `${route}: elements held back`).toEqual([]);
+    // Every step shows its description, on a phone as on a desktop.
+    for (const step of await page.locator('.steps > li').all()) {
+      await expect(step.locator('h3')).toBeVisible();
+      await expect(step.locator('p').first()).toBeVisible();
+    }
+  }
+});
+
+test('the emergency notice reads as an alert: red edge, tinted ground, and two call buttons a finger can hit', async ({ page }) => {
+  await page.goto('/patients/');
+  const notice = page.locator('aside.emergency');
+  await expect(notice).toBeVisible();
+  const style = await notice.evaluate((el) => {
+    const computed = getComputedStyle(el);
+    return { border: computed.borderLeftColor, edge: parseFloat(computed.borderLeftWidth), ground: computed.backgroundColor };
+  });
+  expect(style.border).toBe('rgb(140, 47, 36)');
+  expect(style.edge).toBeGreaterThanOrEqual(3);
+  expect(style.ground).toBe('rgb(250, 243, 241)');
+  await expect(notice.locator('svg.icon--alert')).toBeVisible();
+  for (const [name, href] of [['Call 911', 'tel:911'], ['Call 988', 'tel:988']]) {
+    const pill = notice.getByRole('link', { name });
+    await expect(pill).toHaveAttribute('href', href);
+    const box = await pill.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.width).toBeGreaterThanOrEqual(44);
+  }
+  // The summary panels are teal, so they are not mistaken for the alert.
+  const panel = await page.locator('.glance .card').evaluate((el) => getComputedStyle(el).borderTopColor);
+  expect(panel).not.toBe(style.border);
+});
+
+test('icons are hidden from assistive technology and never stand in for words', async ({ page }) => {
+  for (const route of ['/', '/patients/', '/physicians/', '/contact/']) {
+    await page.goto(route);
+    const icons = await page.locator('svg.icon').evaluateAll((els) =>
+      els.map((el) => ({
+        hidden: el.getAttribute('aria-hidden') === 'true',
+        focusable: el.getAttribute('focusable'),
+        stroke: parseFloat(getComputedStyle(el).strokeWidth),
+        lonely: Boolean(el.closest('a, button')) && !el.closest('a, button').textContent.trim(),
+      })),
+    );
+    expect(icons.length, `${route}: icons`).toBeGreaterThan(3);
+    for (const icon of icons) {
+      expect(icon.hidden).toBe(true);
+      expect(icon.focusable).toBe('false');
+      expect(icon.stroke).toBeCloseTo(1.5, 1);
+      expect(icon.lonely).toBe(false);
+    }
+  }
+});
+
+test('the map: a key under it, labels large enough to read, and the address clear of the building', async ({ page }, testInfo) => {
+  const widths = isMobile(testInfo) ? [390] : [768, 899, 1024, 1440];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contact/');
+    await page.evaluate(() => document.fonts.ready);
+    const figure = page.locator('figure.map').first();
+    await expect(figure.getByRole('list', { name: 'Map key' })).toBeVisible();
+    expect(await figure.locator('.key li').allInnerTexts()).toEqual(['Office', 'Light rail stop', 'Walk from the stop']);
+    const sizes = await figure.locator('svg.drawing').evaluate((svg) => {
+      const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+      return [...svg.querySelectorAll('text')].map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+    });
+    expect(Math.min(...sizes), `${width}px: smallest map label`).toBeGreaterThanOrEqual(width >= 768 ? 16 : 14);
+    // The address label stops short of the building it names.
+    const gap = await figure.locator('svg.drawing').evaluate((svg) => {
+      const building = svg.querySelector('.building, .here')?.getBoundingClientRect();
+      const label = [...svg.querySelectorAll('text')].find((el) => el.textContent.includes('2400 N Central Ave')).getBoundingClientRect();
+      return building.left - label.right;
+    });
+    expect(gap, `${width}px: gap between the address and the building`).toBeGreaterThan(4);
+  }
+});
+
+test('tablet: the three services and the referral checklist are not squeezed into three columns', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  for (const [width, most] of [[768, 2], [1000, 2], [1024, 3]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/treatment/');
+    const columns = await page.locator('.service-list > li').evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().left))).size);
+    expect(columns, `${width}px: service columns`).toBeLessThanOrEqual(most);
+    if (width === 1024) expect(columns).toBe(3);
+  }
+});
+
+test('focus on the dark sections is drawn in aqua', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('.site-footer a').first();
+  await link.focus();
+  expect(await link.evaluate((el) => getComputedStyle(el).outlineColor)).toBe(await page.evaluate(() => {
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--aqua)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }));
+});
+

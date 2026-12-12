@@ -7,6 +7,9 @@ import ProcessSteps from '../components/ProcessSteps.astro';
 import LocationMap from '../components/LocationMap.astro';
 import Horizon from '../components/Horizon.astro';
 import CtaBand from '../components/CtaBand.astro';
+import Icon from '../components/Icon.astro';
+import External from '../components/External.astro';
+import GettingHere from '../components/GettingHere.astro';
 import { site } from '../data/site';
 import { referralQuestions } from '../data/questions';
 import { publications } from '../data/publications';
@@ -37,7 +40,7 @@ const years = publications.map((item) => item.year);
           and&nbsp;behavior.
         </p>
         <div class="button-row">
-          <a class="button" href={site.phone.href}>Call {site.phone.display}</a>
+          <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
           <a class="button button--quiet" href={withBase('/patients/')}>What to expect at a visit</a>
         </div>
       </div>
@@ -46,8 +49,8 @@ const years = publications.map((item) => item.year);
         <Picture
           src={clinician.portrait}
           formats={['avif', 'webp']}
-          widths={[160, 320, 480, 640, 800]}
-          sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 32vw, 10rem"
+          widths={[160, 320, 480, 640]}
+          sizes="(min-width: 64rem) 20rem, (min-width: 48rem) 30vw, 5rem"
           width={800}
           height={1000}
           fit="cover"
@@ -59,7 +62,9 @@ const years = publications.map((item) => item.year);
         <figcaption>
           <span class="caption-name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></span>
           <span class="caption-role">Board certified in clinical neuropsychology</span>
-          <a class="caption-verify" href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
+          <a class="caption-verify" href={clinician.abppUrl} rel="noopener noreferrer">
+            <External label="Verify board certification" />
+          </a>
         </figcaption>
       </figure>
     </div>
@@ -92,17 +97,14 @@ const years = publications.map((item) => item.year);
         <p><a class="link-line link-go" href={withBase('/about/')}>About Dr. Perumparaichallai</a></p>
       </div>
       <div class="split-body">
-        {/* Open by default; on a phone ui.ts closes it, since the hero above
-            already carries the link that verifies the certification. */}
-        <details class="fold" data-fold-mobile open>
-        <summary><h3 class="label">Credentials you can check</h3></summary>
+        <h3 class="label list-label">Credentials you can check</h3>
         <dl class="ruled credentials">
           <div>
             <dt>Board certified in clinical neuropsychology</dt>
             <dd>
               <p>American Board of Professional Psychology (ABPP).</p>
               <p class="verify-links">
-                <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+                <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify in the ABPP directory" /></a>
               </p>
             </dd>
           </div>
@@ -112,7 +114,7 @@ const years = publications.map((item) => item.year);
               <p>{clinician.license}.</p>
               <p class="verify-links">
                 <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
-                  Verify with the {clinician.licenseBoard}
+                  <External label={`Verify with the ${clinician.licenseBoard}`} />
                 </a>
                 <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
               </p>
@@ -132,7 +134,6 @@ const years = publications.map((item) => item.year);
             </dd>
           </div>
         </dl>
-        </details>
       </div>
     </div>
   </Section>
@@ -167,7 +168,7 @@ const years = publications.map((item) => item.year);
       <h2>An evaluation in four steps</h2>
       <p>Most evaluations take four to six hours. Here is what happens, in order.</p>
     </div>
-    <ProcessSteps compact />
+    <ProcessSteps />
     <p class="process-more">
       <a class="link-line link-go" href={withBase('/evaluations/#process')}>What happens at each step</a>
     </p>
@@ -182,17 +183,18 @@ const years = publications.map((item) => item.year);
           {`${address.city}, ${address.region} ${address.postal}`}
         </address>
         <p class="fact-links">
-          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
-          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">
+            <Icon name="pin" />Get directions
+          </a>
+          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">
+            <External label="Open in Google Maps" announce={false} />
+          </a>
         </p>
+        <GettingHere />
         <dl class="ruled visit-facts">
           <div>
             <dt class="label">Hours</dt>
             <dd>{site.hours}</dd>
-          </div>
-          <div>
-            <dt class="label">Parking</dt>
-            <dd>{site.parking}</dd>
           </div>
           <div>
             <dt class="label">Before your visit</dt>
@@ -214,24 +216,26 @@ const years = publications.map((item) => item.year);
 
 <style>
   /* ---------- Hero ----------
-     Small screens: headline, lede, buttons, then a row with her portrait,
-     name and the link that verifies the certification. From 48rem the
-     portrait stands in the right-hand column, the full height of the text. */
+     Small screens: headline, lede, buttons, then a byline: her portrait
+     small, her name, and the link that verifies the certification. The four
+     audience cards follow at once. From 48rem the portrait stands in the
+     right-hand column. The hero is kept short enough that, on a 1440 by 900
+     screen, the cards begin inside the first screen. */
   .hero {
-    padding-block: clamp(2rem, 1.2rem + 4.4vw, 5.5rem) clamp(2.25rem, 1.4rem + 4vw, 5.5rem);
+    padding-block: clamp(1.75rem, 1.1rem + 2.8vw, 3.5rem) clamp(1.75rem, 1.3rem + 2vw, 3rem);
   }
 
   .hero-grid {
     display: grid;
-    gap: var(--space-6) var(--col-gap);
+    gap: var(--space-5) var(--col-gap);
   }
 
   .hero h1 {
-    font-size: min(var(--step-4), 4.75rem, 11.25vw);
+    font-size: min(var(--step-4), 11.25vw);
   }
 
   .hero .lede {
-    margin-top: clamp(1.25rem, 1rem + 1.8vw, 2.5rem);
+    margin-top: clamp(1rem, 0.8rem + 1vw, 1.75rem);
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.3;
@@ -240,7 +244,7 @@ const years = publications.map((item) => item.year);
   }
 
   .hero-practice {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     max-width: 34em;
     color: var(--text-soft);
   }
@@ -249,19 +253,19 @@ const years = publications.map((item) => item.year);
     margin-top: var(--space-5);
   }
 
-  /* The portrait with its caption beside it; when the caption has no room
+  /* The byline: portrait beside the caption; when the caption has no room
      (a narrow phone with "Larger text" on) it drops underneath. */
   .hero-portrait {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: var(--space-2) var(--space-4);
     align-items: center;
-    padding-top: var(--space-5);
+    padding-top: var(--space-4);
     border-top: 1px solid var(--rule-strong);
   }
 
   .hero-portrait :global(picture) {
-    flex: 0 0 min(38vw, 10rem);
+    flex: 0 0 5rem;
   }
 
   .hero-portrait :global(img) {
@@ -270,11 +274,10 @@ const years = publications.map((item) => item.year);
   }
 
   .hero-portrait figcaption {
-    flex: 1 1 10.5rem;
+    flex: 1 1 11rem;
     display: grid;
-    gap: 0.15rem;
     font-size: var(--step--1);
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
   .caption-name {
@@ -284,11 +287,13 @@ const years = publications.map((item) => item.year);
   }
 
   .caption-role {
+    margin-top: 0.15rem;
     color: var(--text-muted);
   }
 
   .caption-verify {
     justify-self: start;
+    padding-block: 0.75rem;
     font-weight: 600;
   }
 
@@ -354,12 +359,8 @@ const years = publications.map((item) => item.year);
     padding-bottom: var(--section-y);
   }
 
-  .questions-band :global(.horizon) {
-    border-bottom: 0;
-  }
-
   .band-head {
-    padding-top: clamp(1.5rem, 1rem + 2.4vw, 3.5rem);
+    padding-top: clamp(1.25rem, 1rem + 1.6vw, 2.5rem);
   }
 
   .band-head p {
@@ -378,7 +379,7 @@ const years = publications.map((item) => item.year);
   }
 
   .question-list li {
-    padding-block: var(--space-5);
+    padding-block: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--rule-on-ink);
   }
 
@@ -387,7 +388,7 @@ const years = publications.map((item) => item.year);
     max-width: 22em;
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.375rem);
+    font-size: clamp(1.5rem, 1.3rem + 0.85vw, 2.0625rem);
     line-height: 1.2;
     letter-spacing: -0.012em;
     text-wrap: balance;
@@ -395,7 +396,7 @@ const years = publications.map((item) => item.year);
 
   /* ---------- Process ---------- */
   .process-head {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
 
   .process-head p {
@@ -408,7 +409,9 @@ const years = publications.map((item) => item.year);
     margin-top: var(--space-4);
   }
 
-  /* ---------- Location ---------- */
+  /* ---------- Location ----------
+     The map has the full column until there is room for it, at a size that
+     keeps its labels large, beside the text. */
   .location {
     display: grid;
     gap: var(--space-6) var(--col-gap);
@@ -427,7 +430,7 @@ const years = publications.map((item) => item.year);
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-5);
-    margin-top: var(--space-4);
+    margin-block: var(--space-4) var(--space-5);
   }
 
   .visit-facts {
@@ -443,26 +446,18 @@ const years = publications.map((item) => item.year);
     max-width: 30em;
   }
 
-  /* Label beside value only where the column is wide enough for it: the
-     single column from 40rem, and the split layout from 75rem. */
-  @media (min-width: 40rem) and (max-width: 47.99rem), (min-width: 75rem) {
+  @media (min-width: 40rem) {
     .visit-facts > div {
       grid-template-columns: 9rem 1fr;
       align-items: baseline;
     }
-  }
 
-  @media (min-width: 40rem) {
     .credentials dt {
       font-size: var(--step-2);
     }
 
     .question-list {
       grid-template-columns: 1fr 1fr;
-    }
-
-    .question-list li {
-      padding-block: var(--space-5) var(--space-6);
     }
   }
 
@@ -488,21 +483,6 @@ const years = publications.map((item) => item.year);
       padding-top: var(--space-3);
       border-top: 1px solid var(--rule-strong);
     }
-
-    .location {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: center;
-    }
-
-    .location-map {
-      grid-column: 1 / span 6;
-      grid-row: 1;
-    }
-
-    .location-text {
-      grid-column: 8 / -1;
-      grid-row: 1;
-    }
   }
 
   @media (min-width: 64rem) {
@@ -510,12 +490,25 @@ const years = publications.map((item) => item.year);
       grid-column: 1 / span 8;
     }
 
+    .hero-portrait {
+      justify-self: end;
+      width: 100%;
+      max-width: 20rem;
+    }
+
+    .location {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: center;
+    }
+
     .location-map {
       grid-column: 1 / span 5;
+      grid-row: 1;
     }
 
     .location-text {
       grid-column: 7 / -1;
+      grid-row: 1;
     }
 
     .band-head,

@@ -1,0 +1,33 @@
+---
+// Parking and the light rail, each led by its sign. The two facts are the
+// ones in src/data/site.ts; the map beside this list draws the same stop.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+
+<ul class="getting-here list-plain">
+  <li class="with-icon">
+    <Icon name="parking" />
+    <span><strong>Parking.</strong> {site.parking}</span>
+  </li>
+  <li class="with-icon">
+    <Icon name="transit" />
+    <span><strong>Light rail.</strong> {site.lightRail}</span>
+  </li>
+</ul>
+
+<style>
+  .getting-here {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 34em;
+  }
+
+  .getting-here :global(.icon) {
+    color: var(--teal);
+  }
+
+  strong {
+    font-weight: 600;
+  }
+</style>

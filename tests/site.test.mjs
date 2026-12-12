@@ -765,8 +765,10 @@ test('an original, self-hosted map is on the home and contact pages; the video i
     assert.match(text(html), /not to scale/i, `${route} map should say it is not to scale`);
   }
   const contact = page('/contact/').html;
-  assert.match(contact, /<details[^>]*>\s*<summary[^>]*>[^<]*video[^<]*<\/summary>[\s\S]*?<video/, 'the directions video should sit inside a closed <details>');
-  assert.doesNotMatch(contact.match(/<details class="approach-fold[^>]*>/)?.[0] ?? ' open', /\sopen/, 'the video disclosure should start closed');
+  const fold = contact.match(/<details class="[^"]*approach-fold[\s\S]*?<\/details>/)?.[0] ?? '';
+  assert.match(text(fold.match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? ''), /video/, 'the directions video should sit inside a <details> whose summary names it');
+  assert.match(fold, /<video/, 'the directions video should sit inside the disclosure');
+  assert.doesNotMatch(contact.match(/<details class="[^"]*approach-fold[^>]*>/)?.[0] ?? ' open', /\sopen/, 'the video disclosure should start closed');
   assert.doesNotMatch(text(contact), /The office is in Suite 204\./, '/contact/ still has the filler Suite row');
 });
 
@@ -857,7 +859,13 @@ test('every page loads the text-size script from <head>, and offers "Larger text
     assert.equal(early.length, 1, `${route} should load /text-size.js once, in <head>`);
     assert.doesNotMatch(early[0], /\s(defer|async|type="module")/, `${route}: the text-size script must run before first paint`);
     const buttons = tags(html, 'button').filter((t) => /\sdata-text-size/.test(t));
-    assert.equal(buttons.length, 2, `${route} should offer "Larger text" in the audience row and in the menu`);
+    assert.equal(buttons.length, 2, `${route} should offer "Larger text" in the audience row, and as "AA" in the bar for small screens`);
+    // The small one shows "AA" only; its name is still "Larger text".
+    const compact = html.match(/<button[^>]*class="[^"]*\bcompact\b[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+    assert.match(compact, /\sdata-text-size/, `${route}: the bar has no compact "Larger text" button`);
+    assert.match(compact, /<span class="[^"]*visually-hidden[^"]*"[^>]*>Larger text<\/span>/, `${route}: the "AA" button is not named "Larger text"`);
+    const bar = html.match(/<div class="actions"[\s\S]*?<nav id="site-menu"/)?.[0] ?? '';
+    assert.ok(bar.includes('data-text-size'), `${route}: "Larger text" should be in the bar, outside the menu`);
     for (const button of buttons) {
       assert.equal(attr(button, 'type'), 'button');
       assert.equal(attr(button, 'aria-pressed'), 'false', `${route}: "Larger text" should start unpressed`);
@@ -881,36 +889,44 @@ test('the smallest type token is 16px, and the stylesheet handles forced colours
   assert.match(css, /html\.text-large\{[^}]*font-size:\s*120%/, 'no .text-large rule on the root');
 });
 
-test('patients and evaluations open with an "In short" box of three plain lines', () => {
+// Design round 1: the "In short" box and the row of facts under it said the
+// same things twice. They are one "At a glance" panel now.
+test('patients and evaluations open with one "At a glance" panel, and no second row of facts', () => {
+  const expected = {
+    '/patients/': [
+      ['How long', 'Usually four to six hours'],
+      ['Who', 'Age 14 and older'],
+      ['Arrive', '15–20 minutes early'],
+      ['Insurance', 'Call to check your coverage'],
+    ],
+    '/evaluations/': null,
+  };
   for (const route of ['/patients/', '/evaluations/']) {
     const html = page(route).html;
-    const box = html.match(/<section class="in-short[\s\S]*?<\/section>/)?.[0];
-    assert.ok(box, `${route} has no "In short" box`);
-    assert.ok(html.indexOf('class="in-short') < html.indexOf('aria-label="On this page"'), `${route}: "In short" should come before the page links`);
-    assert.deepEqual(
-      [...box.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1].trim()),
-      ['What happens', 'How long', 'What to bring'],
-      `${route} "In short" lines`,
-    );
+    const panels = html.match(/<section class="glance[\s\S]*?<\/section>/g) ?? [];
+    assert.equal(panels.length, 1, `${route} should have one "At a glance" panel`);
+    const box = panels[0];
+    assert.match(box, /<h2[^>]*>At a glance<\/h2>/, `${route}: the panel should be headed "At a glance"`);
+    assert.ok(html.indexOf('class="glance') < html.indexOf('aria-label="On this page"'), `${route}: "At a glance" should come before the page links`);
+    assert.doesNotMatch(html, /class="in-short|In short/, `${route} still has the "In short" box`);
+    assert.doesNotMatch(html.replace(/<section class="print-sheet[\s\S]*?<\/section>/g, ''), /<dl class="fact-row/, `${route} repeats the facts in a second row`);
+    const facts = [...box.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1].trim(), m[2].trim()]);
+    assert.equal(facts.length, 4, `${route} "At a glance" should give four facts`);
+    if (expected[route]) assert.deepEqual(facts, expected[route]);
     const body = text(box);
-    assert.ok(body.includes('Usually four to six hours'), `${route} "In short" should give the length`);
-    assert.match(body, /Photo ID, your insurance card, a list of your medications/, `${route} "In short" should say what to bring`);
+    assert.ok(body.includes('four to six hours'), `${route} "At a glance" should give the length`);
+    assert.match(body, /15–20 minutes early/, `${route} "At a glance" should say when to arrive`);
+    assert.match(body, /list of your medications/, `${route} "At a glance" should say what to bring`);
     // No insurance plan, fee or turnaround is stated anywhere near the top.
     assert.doesNotMatch(body, /Medicare|Medicaid|AHCCCS|\$\s?\d|within \d+ (business )?(days|weeks)/i);
   }
-});
-
-test('patients page has the four key facts, with no plan, fee or referral rule', () => {
-  const html = page('/patients/').html;
-  const strip = html.match(/<dl class="fact-row[\s\S]*?<\/dl>/)?.[0] ?? '';
-  const facts = [...strip.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1].trim(), m[2].trim()]);
-  assert.deepEqual(facts, [
-    ['Length', 'Usually four to six hours'],
-    ['Who', 'Age 14 and older'],
-    ['Arrive', '15–20 minutes early, with photo ID and insurance card'],
-    ['Insurance', 'Call to check your coverage'],
-  ]);
-  assert.doesNotMatch(text(html), /Medicare|Medicaid|AHCCCS|referral is required|no referral/i, '/patients/ states an unconfirmed insurance or referral fact');
+  // Each page has a primary action at the top: a button in the panel, or in the hero above it.
+  const evaluations = page('/evaluations/').html.match(/<section class="glance[\s\S]*?<\/section>/)[0];
+  assert.ok(tags(evaluations, 'a').some((t) => /\bbutton\b/.test(attr(t, 'class') ?? '') && attr(t, 'href') === 'tel:+16028924403'), '/evaluations/ "At a glance" has no call button');
+  const hero = page('/patients/').html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'tel:+16028924403'), 'the /patients/ hero has no call button');
+  assert.match(hero.match(/<button[^>]*data-print[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '', /Print your visit sheet/, 'the /patients/ hero should offer "Print your visit sheet"');
+  assert.doesNotMatch(text(page('/patients/').html), /Medicare|Medicaid|AHCCCS|referral is required|no referral/i, '/patients/ states an unconfirmed insurance or referral fact');
 });
 
 test('forensic page has four confirmed facts and the evaluator in its hero, and adds no owner facts', () => {
@@ -930,14 +946,22 @@ test('forensic page has four confirmed facts and the evaluator in its hero, and 
   assert.doesNotMatch(text(html), /plaintiff|defen[cs]e counsel|criminal|testamentary|fee schedule|retainer/i, '/forensic/ states something only the owner can confirm');
 });
 
-test('faa page puts the acceptance question first, directly under the facts', () => {
+// Design round 1: the answer to the first question a pilot has is in the
+// hero itself, with the one action that settles it.
+test('faa page answers the acceptance question first, in its hero, with a call button', () => {
   const html = page('/faa/').html;
   const nav = html.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.equal(attr(tags(nav, 'a')[0], 'href'), '#accept', 'the acceptance question should be first in "On this page"');
-  const callout = html.match(/<aside class="accept[\s\S]*?<\/aside>/)?.[0];
-  assert.ok(callout, '/faa/ has no acceptance callout');
+  const hero = html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  const callout = hero.match(/<aside class="accept[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(callout, 'the /faa/ hero has no acceptance callout');
+  assert.match(callout, /\sid="accept"/);
   assert.match(callout, /<h2[^>]*>Will the FAA accept an evaluation from this office\?<\/h2>/, 'the acceptance question should be an h2');
-  assert.ok(html.indexOf('class="accept') > html.indexOf('class="fact-row'), 'the callout should follow the facts row');
+  const button = callout.match(/<a[^>]*class="[^"]*\bbutton\b[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  assert.match(button, /href="tel:\+16028924403"/, 'the callout button should call the office');
+  assert.equal(text(button).trim(), 'Call with your FAA letter');
+  assert.ok(text(callout).includes('(602) 892-4403'), 'the callout should show the number');
+  assert.ok(html.indexOf('class="accept') < html.indexOf('class="fact-row'), 'the callout should come before the facts row');
   assert.ok(html.indexOf('class="accept') < html.indexOf('id="evaluator"'), 'the callout should come before the evaluator section');
   assert.equal((text(html).match(/Will the FAA accept an evaluation from this office\?/g) ?? []).length, 1, 'the question should appear once');
 });
@@ -984,7 +1008,169 @@ test('home: the clinician section is not headed with her name a third time, and 
 
 test('checklist covers the wording changed in the polish round', () => {
   const doc = readFileSync(fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url)), 'utf8');
-  for (const topic of ['In short', 'Larger text', 'Print your visit details', 'fax cover sheet', 'search for license 4203', 'About the clinician']) {
+  for (const topic of ['At a glance', 'Larger text', 'Print your visit sheet', 'fax cover sheet', 'search for license 4203', 'About the clinician']) {
     assert.ok(doc.includes(topic), `content-confirmation.md does not cover "${topic}"`);
   }
 });
+
+// ---------- Design round 1 ----------
+
+const headerOf = (html) => (html.match(/<div class="utility[\s\S]*?<\/header>/)?.[0] ?? '');
+const hrefs = (fragment) => tags(fragment, 'a').map((t) => attr(t, 'href'));
+
+test('header: no destination is offered twice, and the menu leads with "Information for"', () => {
+  const audiences = ['/patients/', '/physicians/', '/forensic/', '/faa/'];
+  const practice = ['/evaluations/', '/treatment/', '/about/', '/contact/'];
+  for (const { route, html } of everyPage) {
+    const header = headerOf(html);
+    assert.ok(header, `${route} has no header`);
+    const row = header.match(/<nav class="utility-nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const menu = header.match(/<nav id="site-menu"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const menuAudiences = menu.match(/<div class="menu-audiences[\s\S]*?<\/div>/)?.[0] ?? '';
+    const menuPractice = menu.match(/<div class="menu-practice[\s\S]*?<\/div>/)?.[0] ?? '';
+    assert.deepEqual(hrefs(row), audiences, `${route} audience row`);
+    assert.deepEqual(hrefs(menuPractice), practice, `${route} main nav should be Evaluations, Treatment, About, Contact`);
+    assert.deepEqual(text(menuPractice).replace(/^\s*Practice/, '').trim().split(/\s+/), ['Evaluations', 'Treatment', 'About', 'Contact']);
+    // What a wide screen shows: the audience row and the main nav. Nothing twice.
+    const wide = [...hrefs(row), ...hrefs(menuPractice)];
+    assert.equal(new Set(wide).size, wide.length, `${route} header offers a destination twice`);
+    // What a small screen shows: the menu. Audiences first, then the practice links. Nothing twice.
+    assert.deepEqual(hrefs(menu), [...audiences, ...practice], `${route} menu should list "Information for" first`);
+    assert.ok(menu.indexOf('menu-audiences') < menu.indexOf('menu-practice'));
+    assert.deepEqual(hrefs(menuAudiences), audiences);
+  }
+});
+
+test('header: exactly one link is marked as the current page, or none', () => {
+  const inHeader = ['/patients/', '/physicians/', '/forensic/', '/faa/', '/evaluations/', '/treatment/', '/about/', '/contact/'];
+  for (const { route, html } of everyPage) {
+    const header = headerOf(html);
+    const row = header.match(/<nav class="utility-nav[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const menu = header.match(/<nav id="site-menu"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const menuPractice = menu.match(/<div class="menu-practice[\s\S]*?<\/div>/)?.[0] ?? '';
+    const current = (fragment) => tags(fragment, 'a').filter((t) => attr(t, 'aria-current') === 'page').map((t) => attr(t, 'href'));
+    const want = inHeader.includes(route) ? [route] : [];
+    // Wide screens: the row and the main nav together. Small screens: the menu.
+    assert.deepEqual([...current(row), ...current(menuPractice)], want, `${route}: wide header marks the wrong link`);
+    assert.deepEqual(current(menu), want, `${route}: menu marks the wrong link`);
+  }
+});
+
+test('the footer still lists every practice page, and names the Notice link plainly', () => {
+  for (const { route, html } of everyPage) {
+    const footer = html.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+    for (const href of ['/evaluations/', '/treatment/', '/forensic/', '/faa/', '/about/', '/contact/', '/patients/', '/physicians/']) {
+      assert.ok(hrefs(footer).includes(href), `${route} footer has no link to ${href}`);
+    }
+    assert.ok(tags(footer, 'a').length && text(footer).includes('Notice of Privacy Practices: how to request a copy'), `${route} footer Notice link is not relabelled`);
+  }
+});
+
+test('the emergency notice is a red alert card with 911 and 988 as call buttons', () => {
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.match(css, /--alert:\s*#8c2f24/i, 'no alert red token');
+  assert.match(css, /--alert-tint:\s*#faf3f1/i, 'no alert tint token');
+  assert.match(css, /\.emergency\[[^\]]*\]\{[^}]*border[^}]*var\(--alert\)/, 'the notice has no red border');
+  assert.match(css, /\.emergency\[[^\]]*\]\{[^}]*background:\s*var\(--alert-tint\)/, 'the notice has no tint');
+  for (const route of ['/patients/', '/contact/']) {
+    const notice = page(route).html.match(/<aside class="emergency[\s\S]*?<\/aside>/)?.[0];
+    assert.ok(notice, `${route} has no emergency notice`);
+    assert.match(notice, /<svg class="icon icon--alert"[^>]*aria-hidden="true"/, `${route}: the notice has no alert icon`);
+    const pills = tags(notice, 'a').filter((t) => /\bpill\b/.test(attr(t, 'class') ?? ''));
+    assert.deepEqual(pills.map((t) => attr(t, 'href')), ['tel:911', 'tel:988'], `${route}: 911 and 988 should be call buttons`);
+    assert.match(text(notice), /Call 911/);
+    assert.match(text(notice), /Call 988/);
+  }
+});
+
+test('icons are decoration: hidden from assistive technology, and always beside words', () => {
+  let count = 0;
+  for (const { route, html } of everyPage) {
+    for (const svg of html.match(/<svg class="icon[^>]*>/g) ?? []) {
+      count += 1;
+      assert.match(svg, /aria-hidden="true"/, `${route}: an icon is not aria-hidden`);
+      assert.match(svg, /focusable="false"/, `${route}: an icon is focusable`);
+      assert.doesNotMatch(svg, /role=|aria-label/, `${route}: an icon should not carry a role or a name`);
+    }
+    // No link or button is an icon alone.
+    for (const control of html.match(/<(a|button)\b[^>]*>[\s\S]*?<\/\1>/g) ?? []) {
+      if (!control.includes('class="icon')) continue;
+      assert.ok(text(control).trim().length > 0, `${route}: a control has an icon and no words`);
+    }
+  }
+  assert.ok(count > 20, 'the icon set is not in use');
+});
+
+test('nothing is hidden for a scroll reveal, and nothing is folded away on phones', () => {
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  const js = walk(DIST).filter((file) => file.endsWith('.js')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.doesNotMatch(css, /data-reveal|data-fold/, 'the stylesheet still has reveal or fold rules');
+  assert.doesNotMatch(js, /data-reveal|dataset\.reveal|data-fold|IntersectionObserver/, 'the scripts still reveal or fold content');
+  for (const { route, html } of everyPage) {
+    assert.doesNotMatch(html, /data-reveal/, `${route} still marks content for reveal`);
+    assert.doesNotMatch(html, /data-fold-mobile/, `${route} still folds content on phones`);
+  }
+  // The three sections the old site folded on phones are plain content now.
+  assert.doesNotMatch(page('/').html.match(/<section id="clinician"[\s\S]*?<\/section>/)?.[0] ?? '<details', /<details/, 'home credentials are folded');
+  assert.equal((page('/evaluations/').html.match(/<details/g) ?? []).length, 0, '/evaluations/ still folds content');
+  // Every step in a process list shows its description, on every screen.
+  for (const route of ['/', '/evaluations/', '/physicians/', '/forensic/', '/faa/']) {
+    const list = page(route).html.match(/<ol class="steps[\s\S]*?<\/ol>/)?.[0];
+    assert.ok(list, `${route} has no process steps`);
+    for (const item of list.match(/<li[\s\S]*?<\/li>/g) ?? []) {
+      assert.match(item, /<h3[^>]*>[^<]+<\/h3>[\s\S]*<p[^>]*>[^<]+/, `${route}: a step has no description`);
+    }
+  }
+});
+
+test('long lists sit in full-width reference sections, not beside a sticky heading', () => {
+  for (const route of ['/patients/', '/evaluations/', '/physicians/', '/forensic/', '/faa/', '/about/']) {
+    const html = page(route).html;
+    const sections = html.match(/<div class="reference[\s"][\s\S]*?<\/section>/g) ?? [];
+    assert.ok(sections.length >= 1, `${route} has no reference section`);
+    for (const section of sections) {
+      assert.match(section, /class="reference-head/, `${route}: a reference section has no heading block`);
+      assert.match(section, /class="[^"]*reference-(body|list|pair)/, `${route}: a reference section has no body`);
+    }
+  }
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.match(css, /@media\s*\((?:min-width:\s*64rem|width>=64rem)\)\{[^@]*\.reference-list,\.reference-pair\{grid-template-columns:\s*1fr 1fr/, 'reference lists should be two columns from 1024px');
+  assert.match(css, /--section-y:\s*clamp\(2\.5rem,\s*1\.5rem \+ 3\.2vw,\s*5rem\)/, 'section spacing is not the round-1 value');
+});
+
+test('audience pages put the task first', () => {
+  const physicians = page('/physicians/').html;
+  const hero = physicians.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(text(hero).includes('(602) 847-2586'), 'the physicians hero should give the fax number');
+  assert.match(hero.match(/<button[^>]*data-print[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '', /Print fax cover sheet/, 'the physicians hero should offer the cover sheet');
+  assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'tel:+16028924403'), 'the physicians hero should offer the office number');
+  assert.ok(text(hero).includes('Monday – Friday, 9:00 AM – 5:00 PM'), 'the physicians hero should give the hours');
+  assert.ok(physicians.indexOf('id="referral-contents"') < physicians.indexOf('id="process"'), 'the checklist should come before the process');
+  const steps = physicians.match(/<section id="process"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal((steps.match(/<ol class="steps[\s\S]*?<\/ol>/)?.[0].match(/<li/g) ?? []).length, 4, 'the physicians process should have four steps');
+
+  const forensic = page('/forensic/').html;
+  const strip = forensic.match(/<[a-z]+ class="retain-strip[\s\S]*?<\/a>/)?.[0] ?? '';
+  for (const step of ['Contact the office', 'Conflict check', 'Engagement terms']) {
+    assert.ok(text(strip).includes(step), `the forensic "How to retain" strip has no "${step}"`);
+  }
+  assert.ok(forensic.indexOf('retain-strip') < forensic.indexOf('id="scope"'), 'the retain strip should be near the top');
+  assert.ok(tags(strip, 'a').some((t) => attr(t, 'href') === '#retain'), 'the strip should lead to the steps in detail');
+  assert.match(forensic.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '', /class="[^"]*\bsummary\b[^"]*\bcard\b|class="[^"]*\bcard\b[^"]*\bsummary\b/, 'the evaluator summary should be a framed card');
+
+  // About: the portrait comes first in the hero, so a phone shows the face with the name.
+  const about = page('/about/').html.match(/<section class="profile[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(about.indexOf('<img') > -1 && about.indexOf('<img') < about.indexOf('<h1'), 'the About portrait should come before the name');
+});
+
+test('contact: one "Get directions" button with a pin, and a plain second link marked as external', () => {
+  const section = page('/contact/').html.match(/<section id="directions"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const button = section.match(/<a[^>]*class="[^"]*\bbutton\b[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  assert.match(button, /icon--pin/, 'the directions button has no pin');
+  assert.equal(text(button).trim(), 'Get directions');
+  const second = (section.match(/<a[^>]*class="[^"]*\blink-line\b[^>]*>[\s\S]*?<\/a>/g) ?? []).find((a) => a.includes('google.com/maps'));
+  assert.ok(second, 'no second map link');
+  assert.match(second, /icon--external/, 'the second map link is not marked as leaving the site');
+  assert.match(page('/contact/').html, /<ul class="key[^"]*"[^>]*aria-label="Map key"/, 'the map has no key');
+});
+

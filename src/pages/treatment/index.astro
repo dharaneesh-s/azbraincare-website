@@ -199,16 +199,19 @@ const memoryCauses = [
 
   .service-list li {
     position: relative;
-    padding-block: var(--space-5);
+    padding-block: var(--space-4);
     border-bottom: 1px solid var(--rule);
   }
 
   .service-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.2;
     color: var(--ink);
-    text-decoration-color: var(--rule);
+    text-decoration-color: var(--teal);
   }
 
   .service-list a:hover {
@@ -339,26 +342,17 @@ const memoryCauses = [
   }
 
   @media (min-width: 48rem) {
-    .service-list {
-      grid-template-columns: repeat(3, 1fr);
-      border-bottom: 1px solid var(--rule);
-    }
-
+    /* Tablets: each service is one row, its name beside its line. Three
+       columns wait for a screen that can hold "Neurorehabilitation". */
     .service-list li {
-      padding: var(--space-5) var(--space-5) var(--space-6);
-      border-bottom: 0;
-      border-left: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--col-gap);
+      align-items: baseline;
     }
 
-    /* Three columns have to hold "Neurorehabilitation" whole, at either
-       text size, on the narrowest tablet. */
-    .service-list a {
-      font-size: min(var(--step-2), 3.1vw);
-    }
-
-    .service-list li:first-child {
-      padding-left: 0;
-      border-left: 0;
+    .service-list p {
+      margin-top: 0;
     }
 
     .clinic > div {
@@ -377,6 +371,27 @@ const memoryCauses = [
   }
 
   @media (min-width: 64rem) {
+    .service-list {
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .service-list li {
+      display: block;
+      padding: var(--space-5) var(--space-5) var(--space-5);
+      border-bottom: 0;
+      border-left: 1px solid var(--rule);
+    }
+
+    .service-list li:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .service-list p {
+      margin-top: var(--space-2);
+    }
+
     .rehab {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       align-items: start;

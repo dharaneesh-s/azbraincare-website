@@ -5,6 +5,8 @@ import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Evaluator from '../../components/Evaluator.astro';
 import PrintSheet from '../../components/PrintSheet.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import Icon from '../../components/Icon.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { withBase } from '../../lib/url';
@@ -38,22 +40,29 @@ const referralContents = [
   'Insurance information',
 ];
 
-const receive = [
+// What happens to a referral, in order. Each step restates a sentence this
+// page already carried; none gives a wait or a turnaround time.
+const afterReferral = [
   {
-    title: 'A written report',
-    detail:
-      'Findings and recommendations: the patient’s neuropsychological strengths and weaknesses, patterns of diagnostic significance, and recommendations for further evaluation, treatment, or both.',
+    title: 'Referral faxed',
+    body: `Fax the referral, with the ${countWord(referralContents.length)} items above, to ${site.fax.display}.`,
   },
   {
-    title: 'Feedback to the patient',
-    detail: `${clinician.shortName} meets the patient, and family if the patient wishes, for a feedback session on the findings and recommendations.`,
+    title: 'The visit is scheduled',
+    body: 'When you call, we will tell you the next available appointment and when to expect the report.',
   },
   {
-    title: 'The report, sent to you',
-    detail:
-      'With the patient’s permission, the report is shared with the referring provider and with other health care providers involved in the patient’s care.',
+    title: 'Evaluation and feedback',
+    body: `${clinician.shortName} conducts the evaluation, then meets the patient, and family if the patient wishes, for a feedback session on the findings and recommendations.`,
+  },
+  {
+    title: 'Report to you',
+    body: 'With the patient’s permission, the report is shared with the referring provider and with other health care providers involved in the patient’s care.',
   },
 ];
+
+const reportContents =
+  'Findings and recommendations: the patient’s neuropsychological strengths and weaknesses, patterns of diagnostic significance, and recommendations for further evaluation, treatment, or both.';
 ---
 
 <BaseLayout
@@ -64,31 +73,49 @@ const receive = [
   <PageHero
     eyebrow="For referring physicians"
     title="Referring a patient"
-    lede={`${site.name} provides neuropsychological evaluation for adolescents aged ${site.minAge} and older, adults and seniors. Referrals come to the office by fax.`}
-  />
-
-  <div class="facts-band">
-    <div class="container">
-      <dl class="fact-row facts">
-        <div>
-          <dt class="label">Fax referrals to</dt>
-          <dd class="figure">{site.fax.display}</dd>
-        </div>
-        <div>
-          <dt class="label">Office phone</dt>
-          <dd class="figure"><a href={site.phone.href}>{site.phone.display}</a></dd>
-        </div>
-        <div>
-          <dt class="label">Patients seen</dt>
-          <dd>Age {site.minAge} and older</dd>
-        </div>
-        <div>
-          <dt class="label">Office hours</dt>
-          <dd>{site.hours}</dd>
-        </div>
-      </dl>
+    lede={`${site.name} provides neuropsychological evaluation for adolescents aged ${site.minAge} and older, adults and seniors. Referrals come to the office by fax.`}
+  >
+    {/* The task, where the eye lands: the number, the cover sheet, the phone. */}
+    <div slot="aside" class="card refer-card">
+      <p class="label with-label-icon"><Icon name="fax" />Fax referrals to</p>
+      <p class="fax-number">{site.fax.display}</p>
+      <p class="refer-print">
+        <button type="button" class="button" data-print><Icon name="printer" />Print fax cover sheet</button>
+      </p>
+      <p>
+        <a class="link-line" href={site.phone.href}>
+          <Icon name="phone" />Call the office: <span class="nowrap">{site.phone.display}</span>
+        </a>
+      </p>
+      <p class="note">Office hours: {site.hours}</p>
     </div>
-  </div>
+  </PageHero>
+
+  <Section id="how" tone="ink">
+    <div class="reference">
+      <div class="reference-head">
+        <h2>What to include</h2>
+        <p class="how-note">
+          Fax these {countWord(referralContents.length)} items. Questions about a referral? Call{' '}
+          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+        </p>
+      </div>
+      <ul id="referral-contents" class="reference-body contents list-plain">
+        {referralContents.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="process">
+    <div class="process-head">
+      <h2>After you refer</h2>
+    </div>
+    <ProcessSteps steps={afterReferral} />
+    <p class="report-line">
+      <span class="label">The written report</span>
+      <span>{reportContents}</span>
+    </p>
+  </Section>
 
   <Section id="when">
     <div class="split">
@@ -117,65 +144,22 @@ const receive = [
   </Section>
 
   <Section id="conditions" tone="stone">
-    <div class="conditions-head">
-      <h2>Conditions evaluated</h2>
-      <p class="note">This list is not complete. Call the office if you are unsure about a referral.</p>
-    </div>
-    <dl class="conditions">
-      {
-        conditions.map((condition) => (
-          <div>
-            <dt>{condition.group}</dt>
-            <dd>{condition.detail}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </Section>
-
-  <Section id="how" tone="ink">
-    <div class="how">
-      <div class="how-head">
-        <h2>How to refer</h2>
-        <p class="fax">
-          <span class="label">Fax the referral to</span>
-          <span class="fax-number">{site.fax.display}</span>
-        </p>
-        <p class="how-note">
-          Questions about a referral? Call{' '}
-          <a href={site.phone.href} class="nowrap tap">{site.phone.display}</a>.
-        </p>
-        <p class="how-print">
-          <button type="button" class="button button--on-ink" data-print>Print a fax cover sheet</button>
-        </p>
+    <div class="reference">
+      <div class="reference-head">
+        <h2>Conditions evaluated</h2>
+        <p class="note">This list is not complete. Call the office if you are unsure about a referral.</p>
       </div>
-      <div class="how-body">
-        <h3 class="label list-label">Please include</h3>
-        <ul id="referral-contents" class="contents list-plain">
-          {referralContents.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
+      <dl class="reference-body reference-list">
+        {
+          conditions.map((condition) => (
+            <div>
+              <dt>{condition.group}</dt>
+              <dd>{condition.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
-  </Section>
-
-  <Section id="receive">
-    <div class="receive-head">
-      <h2>What you receive</h2>
-    </div>
-    <ul class="receive list-plain">
-      {
-        receive.map((item) => (
-          <li>
-            <h3>{item.title}</h3>
-            <p>{item.detail}</p>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="timelines">
-      <span class="label">Scheduling and timelines</span>
-      <span>When you call, we will tell you the next available appointment and when to expect the report.</span>
-    </p>
   </Section>
 
   <Section id="clinician">
@@ -245,30 +229,80 @@ const receive = [
 </BaseLayout>
 
 <style>
-  /* ---------- Facts row ---------- */
-  /* Sits directly under the hero; the section below supplies the space. */
-  .facts-band {
-    padding-bottom: 0;
+  /* ---------- The task card in the hero ---------- */
+  .refer-card > * + * {
+    margin-top: var(--space-3);
   }
 
-  .facts {
-    border-top: 0;
+  .with-label-icon {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
   }
 
-  .facts .figure {
+  .refer-card .fax-number {
+    margin-top: var(--space-1);
+    font-family: var(--font-serif);
     font-size: var(--step-2);
-    line-height: 1.2;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     font-variant-numeric: lining-nums;
     white-space: nowrap;
   }
 
-  .facts a {
-    color: var(--ink);
-    text-decoration-color: var(--rule);
+  .refer-print {
+    margin-top: var(--space-4);
   }
 
-  .facts a:hover {
-    color: var(--teal);
+  .refer-card .button {
+    white-space: normal;
+  }
+
+  .refer-card .note {
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ---------- What to include: the checklist, on the dark band ---------- */
+  .how-note {
+    color: var(--on-ink-muted);
+  }
+
+  .contents {
+    display: grid;
+    column-gap: 2.5rem;
+    border-top: 1px solid var(--sand);
+    counter-reset: item;
+  }
+
+  .contents li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule-on-ink);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  /* ---------- After you refer ---------- */
+  .process-head {
+    margin-bottom: var(--space-5);
+  }
+
+  .report-line {
+    display: grid;
+    gap: var(--space-1) var(--col-gap);
+    margin-top: var(--space-6);
+    padding-block: var(--space-4);
+    border-block: 1px solid var(--rule);
+  }
+
+  .report-line span:last-child {
+    max-width: 44em;
+    color: var(--text-soft);
   }
 
   /* ---------- When ---------- */
@@ -276,35 +310,6 @@ const receive = [
     margin-bottom: var(--space-3);
     font-family: var(--font-sans);
     letter-spacing: 0;
-  }
-
-  /* ---------- Conditions ---------- */
-  .conditions-head > * + * {
-    margin-top: var(--space-3);
-  }
-
-  .conditions {
-    display: grid;
-    column-gap: var(--col-gap);
-    margin-top: var(--space-6);
-    border-top: 1px solid var(--rule-strong);
-  }
-
-  .conditions > div {
-    padding-block: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .conditions dt {
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
-  }
-
-  .conditions dd {
-    margin-top: var(--space-1);
-    color: var(--text-soft);
-    max-width: 36em;
   }
 
   .rows dt {
@@ -319,79 +324,6 @@ const receive = [
     max-width: 38em;
   }
 
-  /* ---------- How ---------- */
-  .how {
-    display: grid;
-    gap: var(--space-7) var(--col-gap);
-  }
-
-  .fax {
-    margin-top: var(--space-6);
-  }
-
-  .fax .label {
-    display: block;
-    margin-bottom: var(--space-1);
-  }
-
-  .fax-number {
-    display: block;
-    font-family: var(--font-serif);
-    font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    font-variant-numeric: lining-nums;
-    white-space: nowrap;
-  }
-
-  .how-note {
-    margin-top: var(--space-5);
-    color: var(--on-ink-muted);
-  }
-
-  .how-print {
-    margin-top: var(--space-4);
-  }
-
-  .contents {
-    display: grid;
-    column-gap: var(--col-gap);
-    border-top: 1px solid var(--sand);
-  }
-
-  .contents li {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--rule-on-ink);
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
-  }
-
-  /* ---------- Receive ---------- */
-  .receive {
-    display: grid;
-    column-gap: var(--col-gap);
-    margin-top: var(--space-7);
-  }
-
-  .receive li {
-    padding-block: var(--space-5) var(--space-6);
-    border-top: 1px solid var(--rule-strong);
-  }
-
-  .receive p {
-    margin-top: var(--space-3);
-    max-width: 34em;
-    color: var(--text-soft);
-  }
-
-  .timelines {
-    display: grid;
-    gap: var(--space-1) var(--col-gap);
-    padding-block: var(--space-4);
-    border-block: 1px solid var(--rule);
-  }
-
   @media (min-width: 30rem) {
     .contents {
       grid-template-columns: 1fr 1fr;
@@ -399,50 +331,15 @@ const receive = [
   }
 
   @media (min-width: 40rem) {
-    .conditions {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .timelines {
+    .report-line {
       grid-template-columns: 14rem 1fr;
       align-items: baseline;
     }
   }
 
-  @media (min-width: 48rem) {
-    .receive {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
   @media (min-width: 64rem) {
-    .conditions-head {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      column-gap: var(--col-gap);
-      align-items: end;
-    }
-
-    .conditions-head h2 {
-      grid-column: 1 / span 6;
-    }
-
-    .conditions-head p {
-      grid-column: 7 / -1;
-      margin-top: 0;
-    }
-
-    .how {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: end;
-    }
-
-    .how-head {
-      grid-column: 1 / span 6;
-    }
-
-    .how-body {
-      grid-column: 8 / -1;
+    .contents {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 </style>

@@ -1,0 +1,152 @@
+---
+// "At a glance": the one summary at the top of a long page. A sentence that
+// says what happens, a few short facts, and the page's main action. For
+// readers who will not read the page: older adults with memory concerns, and
+// the relative skimming on a phone. Every line restates a fact given further
+// down the same page; nothing here is new, and nothing is said twice.
+interface Props {
+  /** One or two plain sentences: what happens. */
+  lead: string;
+  facts: { term: string; detail: string }[];
+  /** An optional last line across the foot of the panel, beside the action. */
+  foot?: { term: string; detail: string };
+}
+
+const { lead, facts, foot } = Astro.props;
+---
+
+<section class="glance" aria-labelledby="glance-heading">
+  <div class="container">
+    <div class="card card--summary panel">
+      <div class="lead">
+        <h2 id="glance-heading" class="label">At a glance</h2>
+        <p>{lead}</p>
+      </div>
+      <dl class="facts" data-glance-facts>
+        {
+          facts.map((item) => (
+            <div>
+              <dt class="label">{item.term}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="foot">
+        {
+          foot && (
+            <p class="foot-line">
+              <span class="label">{foot.term}</span>
+              <span>{foot.detail}</span>
+            </p>
+          )
+        }
+        <div class="action">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .glance {
+    padding-block: var(--space-5);
+  }
+
+  .panel {
+    display: grid;
+    gap: var(--space-5);
+    background: var(--white);
+  }
+
+  h2 {
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    letter-spacing: 0;
+  }
+
+  .lead p {
+    margin-top: var(--space-2);
+    max-width: 30em;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.3;
+    letter-spacing: -0.008em;
+  }
+
+  .facts {
+    display: grid;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts > div {
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .facts dd {
+    margin-top: 0.15rem;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .foot {
+    display: grid;
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .foot-line {
+    display: grid;
+    gap: 0.15rem;
+    max-width: 38em;
+  }
+
+  .action :global(.button) {
+    white-space: normal;
+  }
+
+  @media (min-width: 40rem) {
+    .facts {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--col-gap);
+    }
+
+    .foot {
+      grid-template-columns: 1fr auto;
+      column-gap: var(--col-gap);
+    }
+  }
+
+  /* Wide screens: the sentence on the left, the facts two by two on the
+     right, and the last line with the action across the foot. */
+  @media (min-width: 64rem) {
+    .panel {
+      grid-template-columns: 5fr 7fr;
+      gap: var(--space-5) var(--space-7);
+      align-items: start;
+    }
+
+    .facts {
+      border-top: 0;
+    }
+
+    .facts > div {
+      padding-block: 0 var(--space-4);
+      border-bottom: 0;
+    }
+
+    .facts > div:nth-child(n + 3) {
+      padding-block: var(--space-4) 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .foot {
+      grid-column: 1 / -1;
+      padding-top: var(--space-5);
+      border-top: 1px solid var(--rule);
+    }
+  }
+</style>

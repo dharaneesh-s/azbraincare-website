@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-mark-on-ink.png';
 import Horizon from './Horizon.astro';
-import { site, nav, audiences } from '../data/site';
+import { site, practice, audiences } from '../data/site';
 import { withBase } from '../lib/url';
 
 const { address, clinician } = site;
@@ -31,7 +31,7 @@ const year = new Date().getFullYear();
       <nav aria-labelledby="footer-services">
         <p class="label" id="footer-services">Practice</p>
         <ul class="list-plain">
-          {nav.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
+          {practice.map((item) => <li><a href={withBase(item.href)}>{item.label}</a></li>)}
         </ul>
       </nav>
 
@@ -65,7 +65,11 @@ const year = new Date().getFullYear();
       </p>
       <ul class="list-plain">
         <li><a href={withBase('/privacy/')}>Website privacy policy</a></li>
-        <li><a href={withBase('/privacy/#notice-of-privacy-practices')}>Notice of Privacy Practices</a></li>
+        <li>
+          <a href={withBase('/privacy/#notice-of-privacy-practices')}>
+            Notice of Privacy Practices: how to request a copy
+          </a>
+        </li>
       </ul>
     </div>
   </div>
@@ -110,15 +114,18 @@ const year = new Date().getFullYear();
     margin-bottom: var(--space-2);
   }
 
-  /* Each link is a finger-sized target: the padding is on the link itself. */
+  /* Each link is a finger-sized target, 44px tall. */
   li a {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     min-width: 2.75rem;
-    padding-block: 0.625rem;
+    min-height: 2.75rem;
   }
 
   li.plain {
-    padding-block: 0.625rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   /* Phones: the two link lists sit side by side, so the footer is half as
@@ -137,7 +144,7 @@ const year = new Date().getFullYear();
 
   .site-footer a {
     color: var(--on-ink);
-    text-decoration-color: var(--rule-on-ink);
+    text-decoration-color: var(--aqua);
   }
 
   .site-footer a:hover {

@@ -25,6 +25,9 @@ function initMenu(): void {
   });
 }
 
+// The bar's border appears once the page has scrolled, and --header-h follows
+// the bar's real height: it grows with "Larger text" and can wrap to two rows
+// on a narrow phone. Jump links and the menu panel are sized from it.
 function initHeader(): void {
   const header = document.querySelector<HTMLElement>('[data-header]');
   if (!header) return;
@@ -33,55 +36,16 @@ function initHeader(): void {
   };
   update();
   window.addEventListener('scroll', update, { passive: true });
-}
 
-function initReveal(): void {
-  const root = document.documentElement;
-  const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
-
-  if (!('IntersectionObserver' in window)) {
-    items.forEach((item) => item.classList.add('is-visible'));
-    root.classList.add('js');
-    return;
-  }
-
-  // Anything already on screen stays as it is; only content further down
-  // the page fades in, so nothing flickers on load.
-  const pending = items.filter((item) => {
-    const onScreen = item.getBoundingClientRect().top < window.innerHeight;
-    if (onScreen) item.classList.add('is-visible');
-    return !onScreen;
-  });
-  root.classList.add('js');
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px' },
-  );
-  pending.forEach((item) => observer.observe(item));
-}
-
-// Long reference lists marked data-fold-mobile are open in the HTML, so they
-// read in full without scripting and on large screens. On a phone they start
-// closed to shorten the page, unless the address points at or into one.
-function initFolds(): void {
-  if (!window.matchMedia('(max-width: 47.99rem)').matches) return;
-  let target: Element | null = null;
-  try {
-    target = window.location.hash ? document.querySelector(window.location.hash) : null;
-  } catch {
-    target = null;
-  }
-  document.querySelectorAll<HTMLDetailsElement>('details[data-fold-mobile]').forEach((fold) => {
-    if (target && (fold.contains(target) || target.contains(fold))) return;
-    fold.open = false;
-  });
+  const menu = header.querySelector<HTMLElement>('[data-menu]');
+  const measure = (): void => {
+    // The open menu panel is part of the header; measure the bar without it.
+    const panel = menu?.hasAttribute('data-open') && getComputedStyle(menu).flexBasis === '100%' ? menu.offsetHeight : 0;
+    const height = header.offsetHeight - panel;
+    if (height > 0) document.documentElement.style.setProperty('--header-h', `${height}px`);
+  };
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(header);
 }
 
 // "Larger text". The class on <html> is the state; every copy of the button
@@ -131,65 +95,57 @@ function initPrint(): void {
   });
 }
 
-// The "On this page" row: mark the link for the section being read, and on
-// a phone (where the row is one line that scrolls sideways) keep that link
-// in view. Without this the row is still a plain list of links.
+// "On this page": mark the link for the section being read. The section is
+// worked out from the scroll position, once a frame at most: it is the last
+// listed section whose top has passed a line a third of the way down the
+// window. Above the first section nothing is marked, and nothing stays
+// marked once the last section has scrolled away. Without this the block is
+// still a plain list of links.
 function initPageNav(): void {
   const nav = document.querySelector<HTMLElement>('[data-page-nav]');
-  if (!nav || !('IntersectionObserver' in window)) return;
-  const scroller = nav.querySelector<HTMLElement>('ul');
-  const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
-  const targets = links
-    .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
-    .filter((target): target is HTMLElement => target !== null);
-  if (!scroller || !targets.length) return;
+  if (!nav) return;
+  const pairs = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')]
+    .map((link) => ({ link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))) }))
+    .filter((pair): pair is { link: HTMLAnchorElement; target: HTMLElement } => pair.target !== null);
+  if (!pairs.length) return;
+  // In the order the sections come on the page, whatever order the links are in.
+  pairs.sort((a, b) => (a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 
-  const visible = new Set<Element>();
   let current: HTMLAnchorElement | undefined;
+  let queued = false;
 
   const mark = (): void => {
-    // The first listed section that is on screen; before the first section
-    // and after the last, the last one that was.
-    const target = targets.find((item) => visible.has(item));
-    if (!target) {
-      // Back above the first section (the hero): nothing is current.
-      if (current && targets[0].getBoundingClientRect().top > window.innerHeight * 0.45) {
-        current.removeAttribute('aria-current');
-        current = undefined;
-      }
-      return;
+    queued = false;
+    const line = window.innerHeight / 3;
+    let found: (typeof pairs)[number] | undefined;
+    for (const pair of pairs) {
+      if (pair.target.getBoundingClientRect().top <= line) found = pair;
     }
-    const link = links.find((item) => item.hash === `#${target.id}`);
-    if (!link || link === current) return;
+    // Past the end of that section (the closing band, the footer): nothing.
+    if (found && found === pairs[pairs.length - 1] && found.target.getBoundingClientRect().bottom < 0) found = undefined;
+    const link = found?.link;
+    if (link === current) return;
     current?.removeAttribute('aria-current');
-    link.setAttribute('aria-current', 'location');
+    link?.setAttribute('aria-current', 'location');
     current = link;
-    if (scroller.scrollWidth > scroller.clientWidth) {
-      const left = link.offsetLeft - (scroller.clientWidth - link.offsetWidth) / 2;
-      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scroller.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
-    }
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      mark();
-    },
-    // A band across the upper middle of the window: a section is "current"
-    // while it crosses that band.
-    { rootMargin: '-30% 0px -55% 0px' },
-  );
-  targets.forEach((target) => observer.observe(target));
+  const queue = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(mark);
+  };
+
+  mark();
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
 }
+
+// Marks that scripting is running; nothing is hidden on the strength of it.
+document.documentElement.classList.add('js');
 
 initTextSize();
 initPrint();
 initMenu();
 initHeader();
 initPageNav();
-initFolds();
-initReveal();

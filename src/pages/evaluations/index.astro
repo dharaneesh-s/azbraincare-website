@@ -5,7 +5,8 @@ import Section from '../../components/Section.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageNav from '../../components/PageNav.astro';
-import InShort from '../../components/InShort.astro';
+import AtAGlance from '../../components/AtAGlance.astro';
+import Icon from '../../components/Icon.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { referralQuestions } from '../../data/questions';
@@ -64,19 +65,17 @@ const sections = [
   { label: 'School evaluations', href: '#school' },
 ];
 
-// The three lines at the top of the page. Each repeats a fact stated in full
-// further down.
-const inShort = [
-  {
-    term: 'What happens',
-    detail: 'We review your history and talk with you. You take standardized tests. Then you get a written report and a feedback session.',
-  },
-  { term: 'How long', detail: 'Usually four to six hours. A brief screening can take as little as an hour.' },
-  {
-    term: 'What to bring',
-    detail: 'Photo ID, your insurance card, a list of your medications, your glasses or hearing aids, and any prior records.',
-  },
-];
+// The one summary at the top of the page. Each line repeats a fact stated in
+// full further down, and none is said twice here.
+const glance = {
+  lead: 'We review your history and talk with you. You take standardized tests. Then you get a written report and a feedback session.',
+  facts: [
+    { term: 'Who it is for', detail: `Adolescents aged ${site.minAge} and older, adults and seniors` },
+    { term: 'How long', detail: 'Usually four to six hours. A brief screening can take as little as an hour.' },
+    { term: 'Arrive', detail: '15–20 minutes early, with a photo ID and your insurance card' },
+    { term: 'Also bring', detail: 'A list of your medications, your glasses or hearing aids, and any prior records' },
+  ],
+};
 
 const reportContents = [
   'Neuropsychological strengths and weaknesses',
@@ -94,48 +93,32 @@ const reportContents = [
     eyebrow="Evaluations"
     title="Neuropsychological evaluation"
     lede="An evaluation measures how memory, attention, language, reasoning and mood are working, and explains what the results mean for diagnosis, treatment and daily life."
-    actions
   />
 
-  <InShort items={inShort} />
+  <AtAGlance lead={glance.lead} facts={glance.facts}>
+    <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
+  </AtAGlance>
 
   <PageNav items={sections} />
 
   <Section id="what">
     <div class="split">
-      <div class="split-head">
+      <div class="split-head what-text">
         <h2>What an evaluation is</h2>
-        <dl class="glance">
-          <div>
-            <dt class="label">Who it is for</dt>
-            <dd>Adolescents aged {site.minAge} and older, adults and seniors</dd>
-          </div>
-          <div>
-            <dt class="label">Typical length</dt>
-            <dd>Usually four to six hours</dd>
-          </div>
-          <div>
-            <dt class="label">What you receive</dt>
-            <dd>A written report and a feedback session</dd>
-          </div>
-        </dl>
+        <p>
+          Clinical neuropsychology is the specialty within clinical psychology concerned with the relationship between
+          the brain and behavior. An evaluation applies that knowledge to one person. It uses standardized tests to
+          measure thinking skills and mood, then interprets the results in light of medical history, daily functioning
+          and the question that prompted the referral.
+        </p>
+        <p>
+          Depending on that question, testing may cover attention, memory, language, academic skills, reasoning and
+          problem solving, visuospatial ability and sensory-motor skills. It may also include tests and questionnaires
+          about mood, emotional style, behavior and personality.
+        </p>
       </div>
       <div class="split-body">
-        <div class="flow measure">
-          <p>
-            Clinical neuropsychology is the specialty within clinical psychology concerned with the relationship
-            between the brain and behavior. An evaluation applies that knowledge to one person. It uses standardized
-            tests to measure thinking skills and mood, then interprets the results in light of medical history, daily
-            functioning and the question that prompted the referral.
-          </p>
-          <p>
-            Depending on that question, testing may cover attention, memory, language, academic skills, reasoning and
-            problem solving, visuospatial ability and sensory-motor skills. It may also include tests and
-            questionnaires about mood, emotional style, behavior and personality.
-          </p>
-        </div>
-
-        <h3 class="sub">Why a physician may recommend one</h3>
+        <h3 class="label list-label">Why a physician may recommend one</h3>
         <ul class="ruled list-plain reasons">
           {reasons.map((reason) => <li>{reason}</li>)}
         </ul>
@@ -164,45 +147,39 @@ const reportContents = [
   </Section>
 
   <Section id="who">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Who we see</h2>
         <p>
           {clinician.shortName} evaluates adolescents, adults and seniors with neurological, neurosurgical,
           neurodegenerative, neurodevelopmental and neuropsychiatric conditions.
         </p>
-        <ul class="ages list-plain">
-          {
-            ages.map((age) => (
-              <li>
-                <span class="age-group">{age.group}</span>
-                {age.detail && <span class="note">{age.detail}</span>}
-              </li>
-            ))
-          }
-        </ul>
       </div>
-      <div class="split-body">
-        {/* Open by default. On a phone ui.ts closes it, so a long page gets
-            shorter without hiding anything from a reader with no scripting. */}
-        <details class="fold" data-fold-mobile open>
-          <summary><h3 class="label">Conditions evaluated</h3></summary>
-          <dl class="ruled conditions">
-            {
-              conditions.map((condition) => (
-                <div>
-                  <dt>{condition.group}</dt>
-                  <dd>{condition.detail}</dd>
-                </div>
-              ))
-            }
-          </dl>
-          <p class="note after-list">
-            This list is not complete. If you are unsure whether an evaluation is appropriate, call the office or ask
-            your physician.
-          </p>
-        </details>
-      </div>
+      <ul class="ages list-plain">
+        {
+          ages.map((age) => (
+            <li>
+              <span class="age-group">{age.group}</span>
+              {age.detail && <span class="note">{age.detail}</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <h3 class="label list-label conditions-label">Conditions evaluated</h3>
+      <dl class="reference-list conditions">
+        {
+          conditions.map((condition) => (
+            <div>
+              <dt>{condition.group}</dt>
+              <dd>{condition.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="note after-list">
+        This list is not complete. If you are unsure whether an evaluation is appropriate, call the office or ask your
+        physician.
+      </p>
     </div>
   </Section>
 
@@ -286,8 +263,6 @@ const reportContents = [
         <span>A neuropsychological evaluation asks why.</span>
       </p>
     </div>
-    <details class="fold fold--wide" data-fold-mobile open>
-      <summary><span class="label">The two compared</span></summary>
     <div class="compare">
       <div>
         <h3>School evaluation</h3>
@@ -310,7 +285,6 @@ const reportContents = [
         </p>
       </div>
     </div>
-    </details>
     <p class="note school-note">{site.name} evaluates students aged {site.minAge} and older.</p>
   </Section>
 
@@ -323,31 +297,20 @@ const reportContents = [
 
 <style>
   /* ---------- What ---------- */
-  .glance {
-    margin-top: var(--space-6);
-    max-width: 24rem;
+  .what-text p {
+    max-width: 34em;
   }
 
-  .glance > div {
-    padding-block: var(--space-3);
-    border-top: 1px solid var(--rule);
+  .list-label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
   }
 
-  .glance > div:last-child {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .glance dt {
-    margin-bottom: 0.15rem;
-  }
-
-  .sub {
-    margin-top: var(--space-7);
-    margin-bottom: var(--space-4);
-  }
-
-  .reasons {
-    max-width: var(--measure);
+  .reasons li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
   }
 
   /* ---------- Questions ---------- */
@@ -363,11 +326,11 @@ const reportContents = [
   .question-grid {
     display: grid;
     column-gap: var(--col-gap);
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
   }
 
   .question-grid li {
-    padding-block: var(--space-5) var(--space-6);
+    padding-block: var(--space-4) var(--space-5);
     border-top: 1px solid var(--rule-strong);
   }
 
@@ -382,9 +345,11 @@ const reportContents = [
   }
 
   /* ---------- Who ---------- */
+  /* The three age groups in one row, then the conditions in two columns. */
   .ages {
     display: grid;
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
+    border-block: 1px solid var(--rule);
   }
 
   .ages li {
@@ -393,6 +358,9 @@ const reportContents = [
     align-items: baseline;
     gap: 0 var(--space-4);
     padding-block: var(--space-3);
+  }
+
+  .ages li + li {
     border-top: 1px solid var(--rule);
   }
 
@@ -402,33 +370,20 @@ const reportContents = [
     line-height: 1.2;
   }
 
-  .fold--wide {
+  .conditions-label {
     margin-top: var(--space-6);
   }
 
-  .fold--wide .compare {
-    margin-top: 0;
-  }
-
-  .conditions dt {
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
-  }
-
-  .conditions dd {
-    margin-top: var(--space-1);
-    color: var(--text-soft);
-  }
-
   .after-list {
-    margin-top: var(--space-4);
-    max-width: 34em;
+    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    max-width: none;
   }
 
   /* ---------- Process ---------- */
   .process-head {
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--space-6);
   }
 
   .process-head p {
@@ -466,7 +421,7 @@ const reportContents = [
   /* ---------- Report ---------- */
   .report {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
+    gap: var(--space-6) var(--col-gap);
   }
 
   .report-main .flow {
@@ -492,7 +447,7 @@ const reportContents = [
   }
 
   .statement {
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
     padding-left: var(--space-5);
     border-left: 2px solid var(--clay);
     max-width: 30em;
@@ -508,14 +463,15 @@ const reportContents = [
     display: block;
   }
 
+  /* The two kinds of evaluation side by side, always on the page. */
   .compare {
     display: grid;
-    column-gap: var(--col-gap);
-    margin-top: var(--space-7);
+    column-gap: 2.5rem;
+    margin-top: var(--space-6);
   }
 
   .compare > div {
-    padding-block: var(--space-5);
+    padding-block: var(--space-4) var(--space-5);
     border-top: 1px solid var(--rule-strong);
   }
 
@@ -533,6 +489,16 @@ const reportContents = [
   @media (min-width: 40rem) {
     .question-grid {
       grid-template-columns: 1fr 1fr;
+    }
+
+    .ages {
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      column-gap: var(--space-7);
+    }
+
+    .ages li + li {
+      border-top: 0;
     }
   }
 

@@ -6,9 +6,6 @@ interface Step {
 
 interface Props {
   steps?: Step[];
-  /** On a phone, show the four step names only, two by two. For the home
-      page, where the steps are a summary and the full account is a link away. */
-  compact?: boolean;
 }
 
 // The four stages of a neuropsychological evaluation, in the order they happen.
@@ -31,10 +28,13 @@ const evaluationSteps: Step[] = [
   },
 ];
 
-const { steps = evaluationSteps, compact = false } = Astro.props;
+const { steps = evaluationSteps } = Astro.props;
 ---
 
-<ol class:list={['steps', 'list-plain', { compact }]} data-reveal="steps">
+{/* Always on the page from the first paint: nothing here waits for a scroll.
+    A numbered list at every width; one column on a phone, with each step's
+    sentence, then two columns, then one row. */}
+<ol class="steps list-plain" data-steps={steps.length}>
   {
     steps.map((step, index) => (
       <li class="step">
@@ -91,27 +91,6 @@ const { steps = evaluationSteps, compact = false } = Astro.props;
     color: var(--on-ink-muted);
   }
 
-  @media (max-width: 39.99rem) {
-    .compact {
-      grid-template-columns: 1fr 1fr;
-      column-gap: var(--space-4);
-    }
-
-    .compact .step {
-      grid-template-columns: 2.5rem 1fr;
-      align-items: center;
-      padding-block: var(--space-4);
-    }
-
-    .compact h3 {
-      font-size: var(--step-1);
-    }
-
-    .compact p {
-      display: none;
-    }
-  }
-
   @media (min-width: 40rem) {
     .steps {
       grid-template-columns: 1fr 1fr;
@@ -124,15 +103,33 @@ const { steps = evaluationSteps, compact = false } = Astro.props;
       grid-template-columns: repeat(4, 1fr);
     }
 
+    .steps[data-steps='3'] {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .steps[data-steps='5'] {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
     .step {
       display: block;
       padding-block: var(--space-5) 0;
+      border-top-color: var(--rule-strong);
+    }
+
+    :global(.tone-ink) .step {
+      border-top-color: var(--sand);
     }
 
     .numeral {
       display: block;
-      font-size: 4.5rem;
-      margin-bottom: var(--space-5);
+      font-size: 3.5rem;
+      margin-bottom: var(--space-4);
+    }
+
+    .steps[data-steps='5'] h3 {
+      font-size: var(--step-1);
+      line-height: 1.2;
     }
   }
 </style>

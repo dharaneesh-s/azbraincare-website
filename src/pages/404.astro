@@ -60,11 +60,13 @@ import { withBase } from '../lib/url';
 
   .doors li {
     display: grid;
-    gap: var(--space-1) var(--col-gap);
-    padding-block: var(--space-4);
+    gap: 0 var(--col-gap);
+    padding-block: var(--space-3);
   }
 
   .doors a {
+    display: inline-block;
+    padding-block: 0.5rem;
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.2;

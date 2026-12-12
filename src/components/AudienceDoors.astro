@@ -1,7 +1,8 @@
 ---
 // The four audience pages as four cards. Each card is one link: the whole
-// card answers a tap, and an arrow says it goes somewhere. Below 600px the
-// cards become a 2-by-2 grid of titles, so all four are in reach together.
+// card answers a tap, and an arrow says it goes somewhere. On a phone they
+// are one column, each with its title, its one-line description and the
+// arrow; two by two on a tablet; one row of four on a desktop.
 import { audiences } from '../data/site';
 import { withBase } from '../lib/url';
 ---
@@ -28,15 +29,18 @@ import { withBase } from '../lib/url';
 <style>
   .doors {
     display: grid;
-    grid-template-columns: 1fr 1fr;
     gap: var(--space-3);
   }
 
+  /* Phone: title and arrow on the first line, the description under the
+     title. The arrow column is fixed, so the four cards line up. */
   .door {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    align-items: center;
     height: 100%;
-    min-height: 5.75rem;
+    min-height: 3.5rem;
     padding: var(--space-4);
     border: 1px solid var(--rule);
     border-top: 2px solid var(--ink);
@@ -50,27 +54,32 @@ import { withBase } from '../lib/url';
   }
 
   h3 {
-    font-size: var(--step-1);
+    grid-column: 1;
+    font-size: var(--step-2);
     line-height: 1.15;
     transition: color 160ms var(--ease);
   }
 
-  /* Titles only on a phone; the descriptions come in with room for them. */
-  .blurb,
-  .go-label {
-    display: none;
+  .blurb {
+    grid-column: 1;
+    margin-top: var(--space-1);
+    color: var(--text-soft);
+    line-height: 1.45;
   }
 
   .go {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-3);
-    margin-top: auto;
-    padding-top: var(--space-3);
     color: var(--teal);
     font-weight: 600;
     line-height: 1.3;
+  }
+
+  /* The link's longer name is for the wide card; here the title says it. */
+  .go-label {
+    display: none;
   }
 
   svg {
@@ -88,6 +97,7 @@ import { withBase } from '../lib/url';
 
   .door:hover {
     border-color: var(--teal);
+    border-top-color: var(--teal);
     color: var(--ink);
   }
 
@@ -101,27 +111,26 @@ import { withBase } from '../lib/url';
 
   @media (min-width: 37.5rem) {
     .doors {
+      grid-template-columns: 1fr 1fr;
       gap: var(--space-4);
     }
 
     .door {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
       padding: var(--space-5);
     }
 
-    h3 {
-      font-size: var(--step-2);
-    }
-
     .blurb {
-      display: block;
       margin-block: var(--space-3) var(--space-4);
       max-width: 30em;
-      color: var(--text-soft);
     }
 
     .go {
       justify-content: space-between;
-      padding-top: 0;
+      gap: var(--space-3);
+      margin-top: auto;
     }
 
     .go-label {

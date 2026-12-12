@@ -11,8 +11,10 @@ const id = `map-${Astro.props.id ?? 'office'}`;
 
 <figure class="map">
   {/* 400 units wide and labels of 23 units: at 280px, the narrowest the map
-      is ever drawn (a 320px screen), every label is still 16px. */}
-  <svg viewBox="0 0 400 440" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+      is ever drawn on screen (a 320px phone), every label is still 16px. The
+      pages that use it give it the full column until there is room for a map
+      of 350px or more beside the text. */}
+  <svg class="drawing" viewBox="0 0 400 440" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
     <title id={`${id}-title`}>Map: where {site.name} is</title>
     <desc id={`${id}-desc`}>
       {address.street} is on the west side of Central Avenue in midtown Phoenix, on the northwest corner of Central
@@ -33,7 +35,7 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     <line class="rail" x1="294" y1="20" x2="294" y2="428"></line>
 
     {/* The building, on the corner of Lewis Ave */}
-    <rect class="building" x="222" y="146" width="56" height="58" rx="2"></rect>
+    <rect class="building" x="232" y="146" width="48" height="58" rx="2"></rect>
 
     {/* Walk from the light-rail stop, up the west sidewalk */}
     <path class="walk" d="M294 352 L280 352 L280 216"></path>
@@ -56,10 +58,11 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     </g>
 
     {/* The office */}
-    <circle class="here-ring" cx="250" cy="175" r="16"></circle>
-    <circle class="here" cx="250" cy="175" r="8"></circle>
-    <text class="here-name" x="208" y="170" text-anchor="end">{address.street}</text>
-    <text class="here-note" x="208" y="196" text-anchor="end">{address.suite}</text>
+    <circle class="here-ring" cx="256" cy="175" r="16"></circle>
+    <circle class="here" cx="256" cy="175" r="8"></circle>
+    {/* The label ends well short of the building, so the two do not crowd. */}
+    <text class="here-name" x="212" y="170" text-anchor="end">{address.street}</text>
+    <text class="here-note" x="212" y="196" text-anchor="end">{address.suite}</text>
 
     {/* North */}
     <g class="north">
@@ -67,6 +70,28 @@ const id = `map-${Astro.props.id ?? 'office'}`;
       <text x="362" y="156" text-anchor="middle">N</text>
     </g>
   </svg>
+  {/* The key uses the same three marks as the drawing. */}
+  <ul class="key list-plain" aria-label="Map key">
+    <li>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <circle class="here-ring" cx="12" cy="12" r="10.5"></circle>
+        <circle class="here" cx="12" cy="12" r="5.5"></circle>
+      </svg>
+      Office
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+        <circle class="stop" cx="12" cy="12" r="6"></circle>
+      </svg>
+      Light rail stop
+    </li>
+    <li>
+      <svg class="wide" viewBox="0 0 36 24" width="36" height="24" aria-hidden="true" focusable="false">
+        <path class="walk" d="M3 12H33"></path>
+      </svg>
+      Walk from the stop
+    </li>
+  </ul>
   <figcaption class="note">
     A drawing, not to scale. The office is on the corner of Central Ave and Lewis Ave, on the west side of the street.
     The Encanto/Central light rail stop is about two blocks south.
@@ -78,7 +103,7 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     max-width: 30rem;
   }
 
-  svg {
+  .drawing {
     display: block;
     width: 100%;
     height: auto;
@@ -86,6 +111,31 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     border-radius: var(--radius);
     background: var(--paper);
     font-family: var(--font-sans);
+  }
+
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-3);
+    font-size: var(--step--1);
+    line-height: 1.3;
+  }
+
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .key svg {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .key svg.wide {
+    width: 2.25rem;
   }
 
   line,
@@ -178,8 +228,12 @@ const id = `map-${Astro.props.id ?? 'office'}`;
   /* High-contrast modes repaint text but not drawings: give the drawing
      the same system colours, so the labels and the lines stay together. */
   @media (forced-colors: active) {
-    svg {
+    .drawing,
+    .key svg {
       forced-color-adjust: none;
+    }
+
+    .drawing {
       border-color: CanvasText;
       background: Canvas;
     }

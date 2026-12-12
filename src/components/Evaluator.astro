@@ -9,6 +9,8 @@ import { site } from '../data/site';
 import { publications } from '../data/publications';
 import { withBase } from '../lib/url';
 import { countWord } from '../lib/words';
+import External from './External.astro';
+import Icon from './Icon.astro';
 
 interface Props {
   /** Show the National Provider Identifier row (physicians, FAA). */
@@ -63,7 +65,7 @@ const publicationCount = countWord(publications.length, true);
         <dd>
           <p>{clinician.credentials}</p>
           <p class="verify-links">
-            <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+            <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify in the ABPP directory" /></a>
           </p>
         </dd>
       </div>
@@ -72,7 +74,7 @@ const publicationCount = countWord(publications.length, true);
         <dd>
           <p>Licensed psychologist, {clinician.license}</p>
           <p class="verify-links">
-            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">Verify with the {clinician.licenseBoard}</a>
+            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer"><External label={`Verify with the ${clinician.licenseBoard}`} /></a>
             <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
           </p>
         </dd>
@@ -84,9 +86,7 @@ const publicationCount = countWord(publications.length, true);
             <dd>
               <p class="figures">{clinician.npi}</p>
               <p class="verify-links">
-                <a href={clinician.npiUrl} rel="noopener noreferrer">
-                  View the NPI registry record
-                </a>
+                <a href={clinician.npiUrl} rel="noopener noreferrer"><External label="View the NPI registry record" /></a>
               </p>
             </dd>
           </div>
@@ -115,8 +115,8 @@ const publicationCount = countWord(publications.length, true);
             <dd>
               <p>Available on request</p>
               <p class="verify-links">
-                <a href={`mailto:${site.email}?subject=${encodeURIComponent('Request for curriculum vitae')}`}>
-                  Request the CV by email
+                <a class="with-mail" href={`mailto:${site.email}?subject=${encodeURIComponent('Request for curriculum vitae')}`}>
+                  <Icon name="mail" />Request the CV by email
                 </a>
               </p>
             </dd>
@@ -185,6 +185,7 @@ const publicationCount = countWord(publications.length, true);
   .more {
     margin-top: var(--space-3);
   }
+
 
   .short {
     margin-top: var(--space-3);

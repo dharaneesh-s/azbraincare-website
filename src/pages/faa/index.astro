@@ -5,6 +5,9 @@ import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Evaluator from '../../components/Evaluator.astro';
 import PageNav from '../../components/PageNav.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import Icon from '../../components/Icon.astro';
+import External from '../../components/External.astro';
 import { site } from '../../data/site';
 
 const { clinician } = site;
@@ -170,8 +173,24 @@ const conduct = [
     eyebrow="For pilots and air traffic controllers"
     title="FAA evaluations"
     lede="Psychological and neuropsychological evaluations requested by the FAA, conducted in person in Phoenix by a board-certified clinical neuropsychologist."
-    actions
-  />
+    wideAside
+  >
+    {/* The first thing a pilot asks, answered beside the heading, with the
+        call it leads to. Wording is item 1 of the owner's checklist: it
+        makes no claim about FAA recognition. */}
+    <aside slot="aside" class="accept card card--summary" id="accept" aria-labelledby="accept-heading">
+      <h2 id="accept-heading">Will the FAA accept an evaluation from this office?</h2>
+      <p>
+        For some evaluations the FAA says what kind of evaluator it will accept, and your letter may state the
+        requirement. Read that part of the letter to us when you call. The office will confirm before scheduling
+        whether an evaluation here meets it.
+      </p>
+      <p class="accept-action">
+        <a class="button" href={site.phone.href}><Icon name="phone" />Call with your FAA letter</a>
+      </p>
+      <p class="note accept-number">{site.phone.display}, {site.hoursProse}</p>
+    </aside>
+  </PageHero>
 
   <PageNav items={sections} />
 
@@ -186,17 +205,6 @@ const conduct = [
         ))
       }
     </dl>
-
-    {/* The first thing a pilot asks. Wording is item 1 of the owner's
-        checklist: it makes no claim about FAA recognition. */}
-    <aside class="accept" id="accept" aria-labelledby="accept-heading">
-      <h2 id="accept-heading">Will the FAA accept an evaluation from this office?</h2>
-      <p>
-        For some evaluations the FAA says what kind of evaluator it will accept, and your letter may state the
-        requirement. Read that part of the letter to us when you call. The office will confirm before scheduling
-        whether an evaluation here meets it.
-      </p>
-    </aside>
   </div>
 
   <Section id="evaluator">
@@ -245,39 +253,37 @@ const conduct = [
   </Section>
 
   <Section id="evaluations" tone="stone">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Evaluations provided</h2>
         <p>
           The FAA’s letter states which evaluation is required and what it must include. The evaluation follows the
           letter.
         </p>
       </div>
-      <div class="split-body">
-        <dl class="ruled rows">
-          {
-            evaluations.map((item) => (
-              <div>
-                <dt>{item.name}</dt>
-                <dd>{item.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
-        <p class="note after-list">
-          FAA requirements change. For the current requirements, see the FAA Guide for Aviation Medical Examiners:{' '}
-          {
-            faaLinks.map((link, index) => (
-              <>
-                <a href={link.href} rel="noopener noreferrer">
-                  {link.label}
-                </a>
-                {index < faaLinks.length - 1 ? ' and ' : ' (faa.gov).'}
-              </>
-            ))
-          }
-        </p>
-      </div>
+      <dl class="reference-body reference-list">
+        {
+          evaluations.map((item) => (
+            <div>
+              <dt>{item.name}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="note after-list">
+        FAA requirements change. For the current requirements, see the FAA Guide for Aviation Medical Examiners:{' '}
+        {
+          faaLinks.map((link, index) => (
+            <>
+              <a href={link.href} rel="noopener noreferrer">
+                <External label={link.label} announce={false} />
+              </a>
+              {index < faaLinks.length - 1 ? ' and ' : ' (faa.gov).'}
+            </>
+          ))
+        }
+      </p>
     </div>
   </Section>
 
@@ -286,21 +292,7 @@ const conduct = [
       <h2>How it works</h2>
       <p class="lede">Five steps, from the first call to the report.</p>
     </div>
-    <ol class="steps list-plain" data-reveal="steps">
-      {
-        steps.map((step, index) => (
-          <li>
-            <span class="numeral" aria-hidden="true">
-              {index + 1}
-            </span>
-            <div>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
-            </div>
-          </li>
-        ))
-      }
-    </ol>
+    <ProcessSteps steps={steps} />
     <p class="timelines">
       <span class="label">Scheduling and timelines</span>
       <span>
@@ -311,51 +303,47 @@ const conduct = [
   </Section>
 
   <Section id="send">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>What to send or bring</h2>
         <p>
           An evaluation cannot be completed without the FAA’s letter and the records it refers to. Please gather them
           before your appointment.
         </p>
-        <p class="note">
-          Please don’t send records or case details by email. Call the office and we will arrange a secure way to share
-          them.
-        </p>
       </div>
-      <div class="split-body">
-        <dl class="ruled rows">
-          {
-            documents.map((item) => (
-              <div>
-                <dt>{item.name}</dt>
-                <dd>{item.detail}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+      <dl class="reference-body reference-list">
+        {
+          documents.map((item) => (
+            <div>
+              <dt>{item.name}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="note after-list">
+        Please don’t send records or case details by email. Call the office and we will arrange a secure way to share
+        them.
+      </p>
     </div>
   </Section>
 
   <Section id="conduct">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>How evaluations are conducted</h2>
         <p>What you can expect from this office, and what the FAA expects of the evaluation.</p>
       </div>
-      <div class="split-body">
-        <dl class="ruled terms">
-          {
-            conduct.map((item) => (
-              <div>
-                <dt class="label">{item.term}</dt>
-                <dd>{item.statement}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
+      <dl class="reference-body reference-list terms">
+        {
+          conduct.map((item) => (
+            <div>
+              <dt class="label">{item.term}</dt>
+              <dd>{item.statement}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </Section>
 
@@ -373,7 +361,7 @@ const conduct = [
         <dl class="ame-contacts">
           <div>
             <dt class="label">Office phone</dt>
-            <dd><a href={site.phone.href}>{site.phone.display}</a></dd>
+            <dd><a class="figure-link" href={site.phone.href}>{site.phone.display}</a></dd>
           </div>
           <div>
             <dt class="label">Fax</dt>
@@ -393,33 +381,37 @@ const conduct = [
 </BaseLayout>
 
 <style>
-  /* ---------- At a glance ---------- */
-  /* Directly under the hero and the page links, which already draw a rule. */
-  .glance {
-    border-top: 0;
-  }
-
-  /* ---------- The first question ---------- */
+  /* ---------- The first question, in the hero ---------- */
   .accept {
-    display: grid;
-    gap: var(--space-4) var(--col-gap);
-    margin-top: var(--space-6);
-    padding: var(--space-5);
-    border-left: 3px solid var(--clay);
-    border-radius: var(--radius);
-    background: var(--stone);
-    scroll-margin-top: 9rem;
+    scroll-margin-top: calc(var(--header-h) + 1.25rem);
   }
 
   .accept h2 {
-    max-width: 16em;
-    font-size: min(var(--step-3), 9.7vw);
+    font-size: var(--step-2);
+    line-height: 1.2;
   }
 
   .accept p {
+    margin-top: var(--space-3);
     max-width: 34em;
-    font-size: var(--step-1);
-    line-height: 1.5;
+  }
+
+  .accept .accept-action {
+    margin-top: var(--space-4);
+  }
+
+  .accept .button {
+    white-space: normal;
+  }
+
+  .accept .accept-number {
+    margin-top: var(--space-2);
+  }
+
+  /* ---------- At a glance ---------- */
+  /* Directly under the page links, which already draw a rule. */
+  .glance {
+    border-top: 0;
   }
 
   /* ---------- Lists ---------- */
@@ -431,7 +423,7 @@ const conduct = [
 
   .pair {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
+    gap: var(--space-6) var(--col-gap);
     align-items: start;
   }
 
@@ -442,56 +434,23 @@ const conduct = [
     line-height: 1.25;
   }
 
-  .rows dt {
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
-  }
-
-  .rows dd {
-    margin-top: var(--space-1);
-    color: var(--text-soft);
-    max-width: 38em;
-  }
-
   .after-list {
-    margin-top: var(--space-4);
-    max-width: 38em;
+    margin-top: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  .terms dd {
+    font-size: var(--step-0);
   }
 
   /* ---------- Steps ---------- */
+  .steps-head {
+    margin-bottom: var(--space-6);
+  }
+
   .steps-head .lede {
     margin-top: var(--space-4);
-    color: var(--on-ink-muted);
-  }
-
-  .steps {
-    margin-top: var(--space-7);
-    border-top: 1px solid var(--sand);
-  }
-
-  .steps li {
-    display: grid;
-    grid-template-columns: 3.25rem 1fr;
-    padding-block: var(--space-5);
-    border-bottom: 1px solid var(--rule-on-ink);
-  }
-
-  .numeral {
-    font-family: var(--font-serif);
-    font-size: 2.75rem;
-    line-height: 0.95;
-    font-variant-numeric: lining-nums;
-    color: var(--sand);
-  }
-
-  .steps h3 {
-    font-size: var(--step-2);
-  }
-
-  .steps p {
-    margin-top: var(--space-2);
-    max-width: 36em;
     color: var(--on-ink-muted);
   }
 
@@ -499,6 +458,8 @@ const conduct = [
     display: grid;
     gap: var(--space-1) var(--col-gap);
     margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule-on-ink);
   }
 
   .timelines span:last-child {
@@ -506,23 +467,13 @@ const conduct = [
     color: var(--on-ink-muted);
   }
 
-  /* ---------- Conduct ---------- */
-  .terms > div {
-    display: grid;
-    gap: var(--space-1) var(--col-gap);
-  }
-
-  .terms dd {
-    max-width: 36em;
-  }
-
   /* ---------- For AMEs ---------- */
   .ame {
     display: grid;
     gap: var(--space-5) var(--col-gap);
-    padding: var(--space-6) var(--space-5);
+    padding: var(--space-5);
     border: 1px solid var(--rule);
-    border-top: 1px solid var(--rule-strong);
+    border-top: 2px solid var(--ink);
     border-radius: var(--radius);
   }
 
@@ -538,8 +489,8 @@ const conduct = [
   .ame-contacts {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-4) var(--space-7);
-    margin-block: var(--space-5) var(--space-4);
+    gap: var(--space-3) var(--space-7);
+    margin-block: var(--space-4);
   }
 
   .ame-contacts dd {
@@ -550,23 +501,9 @@ const conduct = [
     white-space: nowrap;
   }
 
-  .ame-contacts a {
-    color: var(--ink);
-    text-decoration-color: var(--rule);
-  }
-
-  .ame-contacts a:hover {
-    color: var(--teal);
-  }
-
   @media (min-width: 40rem) {
     .pair {
       grid-template-columns: 1fr 1fr;
-    }
-
-    .terms > div {
-      grid-template-columns: 9rem 1fr;
-      align-items: baseline;
     }
 
     .timelines {
@@ -575,49 +512,13 @@ const conduct = [
     }
 
     .ame {
-      padding: var(--space-7) var(--space-6);
+      padding: var(--space-6);
     }
   }
 
   @media (min-width: 64rem) {
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      column-gap: var(--col-gap);
-    }
-
-    .steps li {
-      display: block;
-      padding-block: var(--space-5) 0;
-      border-bottom: 0;
-    }
-
-    .numeral {
-      display: block;
-      font-size: 4.5rem;
-      margin-bottom: var(--space-5);
-    }
-
-    .steps h3 {
-      font-size: var(--step-1);
-      line-height: 1.2;
-    }
-
-    .timelines {
-      margin-top: var(--space-8);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--rule-on-ink);
-    }
-
     .ame {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      padding: var(--space-7);
-    }
-
-    .accept {
-      grid-template-columns: 5fr 6fr;
-      align-items: center;
-      padding: var(--space-6) var(--space-7);
     }
 
     .ame-head {

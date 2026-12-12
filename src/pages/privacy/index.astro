@@ -115,8 +115,15 @@ const summary = [
   .contents ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-5);
-    margin-top: var(--space-2);
+    gap: 0 var(--space-5);
+    margin-top: var(--space-1);
+  }
+
+  /* Links that stand by themselves: a finger-sized target each. */
+  .contents a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   .summary {

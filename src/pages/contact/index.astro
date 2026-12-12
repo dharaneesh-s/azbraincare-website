@@ -8,6 +8,9 @@ import LocationMap from '../../components/LocationMap.astro';
 import { site } from '../../data/site';
 import { clinicSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
+import Icon from '../../components/Icon.astro';
+import External from '../../components/External.astro';
+import GettingHere from '../../components/GettingHere.astro';
 
 const { address } = site;
 
@@ -55,18 +58,18 @@ const routes = [
     <h2 class="visually-hidden">Phone, fax and email</h2>
     <dl class="reach">
       <div>
-        <dt class="label">Phone</dt>
-        <dd class="figure"><a href={site.phone.href}>{site.phone.display}</a></dd>
+        <dt class="label"><Icon name="phone" />Phone</dt>
+        <dd class="figure"><a class="figure-link" href={site.phone.href}>{site.phone.display}</a></dd>
         <dd class="note">The quickest way to reach the office.</dd>
       </div>
       <div>
-        <dt class="label">Fax</dt>
-        <dd class="figure">{site.fax.display}</dd>
+        <dt class="label"><Icon name="fax" />Fax</dt>
+        <dd class="figure figure--plain">{site.fax.display}</dd>
         <dd class="note">For referrals and records.</dd>
       </div>
       <div>
-        <dt class="label">Email</dt>
-        <dd class="figure figure--email"><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        <dt class="label"><Icon name="mail" />Email</dt>
+        <dd class="figure figure--email"><a class="figure-link" href={`mailto:${site.email}`}>{site.email}</a></dd>
         <dd><PrivacyNote /></dd>
       </div>
       <div>
@@ -75,7 +78,6 @@ const routes = [
         <dd class="note">Messages left outside these hours are returned when the office reopens.</dd>
       </div>
     </dl>
-
   </Section>
 
   <Section id="directions" tone="stone">
@@ -86,17 +88,21 @@ const routes = [
           {address.street}, {address.suite}<br />
           {`${address.city}, ${address.region} ${address.postal}`}
         </address>
+        {/* One button, for the thing most people want: a route to the door.
+            The second link only shows where the address is. */}
         <div class="map-links">
-          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
-          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">
+            <Icon name="pin" />Get directions
+          </a>
+          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">
+            <External label="Open the address in Google Maps" announce={false} />
+          </a>
         </div>
         <p class="note">Both links open Google Maps, which is run by Google under its own privacy policy.</p>
 
+        <GettingHere />
+
         <dl class="ruled arriving">
-          <div>
-            <dt class="label">Parking</dt>
-            <dd>{site.parking}</dd>
-          </div>
           <div>
             <dt class="label">Before your visit</dt>
             <dd>{site.arrival}</dd>
@@ -105,8 +111,10 @@ const routes = [
 
         {/* The owner's clip from the earlier site, kept as an optional extra
             until photographs taken at the building replace it (checklist). */}
-        <details class="approach-fold">
-          <summary>Watch a 15-second video of the approach</summary>
+        <details class="disclosure approach-fold">
+          <summary>
+            <span class="summary-words"><Icon name="play" />Watch a 15-second video of the approach</span>
+          </summary>
           <figure class="approach">
             <video
           controls
@@ -145,7 +153,7 @@ const routes = [
               <dt>{route.who}</dt>
               <dd>{route.how}</dd>
               <dd class="route-link">
-                <a class="link-go" href={withBase(route.href)}>{route.link}</a>
+                <a class="link-line link-go" href={withBase(route.href)}>{route.link}</a>
               </dd>
             </div>
           ))
@@ -155,10 +163,9 @@ const routes = [
   </Section>
 
   <Section id="emergency" width="narrow">
-    <EmergencyNotice />
-    <p class="note not-emergency">
-      {site.name} is an outpatient office and does not provide emergency or crisis care.
-    </p>
+    <EmergencyNotice>
+      <p class="note">{site.name} is an outpatient office and does not provide emergency or crisis care.</p>
+    </EmergencyNotice>
   </Section>
 </BaseLayout>
 
@@ -175,7 +182,10 @@ const routes = [
   }
 
   .reach dt {
-    margin-bottom: var(--space-2);
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: var(--space-1);
   }
 
   .figure {
@@ -186,22 +196,22 @@ const routes = [
     white-space: nowrap;
   }
 
+  /* The fax number is not a link; it keeps the height of the ones that are. */
+  .figure--plain {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
   .figure--email {
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
-  .figure a {
-    color: var(--ink);
-    text-decoration-color: var(--rule);
-  }
-
-  .figure a:hover {
-    color: var(--teal);
-    text-decoration-color: currentColor;
-  }
-
   .hours {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-family: var(--font-serif);
     font-size: var(--step-1);
     line-height: 1.3;
@@ -211,7 +221,7 @@ const routes = [
 
   .reach .note,
   .reach :global(.privacy-note) {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     max-width: 24em;
   }
 
@@ -226,7 +236,7 @@ const routes = [
   .route-list > div {
     display: flex;
     flex-direction: column;
-    padding-block: var(--space-5);
+    padding-block: var(--space-4);
     border-bottom: 1px solid var(--rule);
   }
 
@@ -237,31 +247,27 @@ const routes = [
   }
 
   .route-list dd {
-    margin-top: var(--space-3);
+    margin-top: var(--space-2);
     max-width: 30em;
     color: var(--text-soft);
   }
 
   .route-list .route-link {
     margin-top: auto;
-    padding-top: var(--space-3);
+    padding-top: var(--space-2);
     color: inherit;
   }
 
-  .route-link a {
-    display: inline-block;
-    padding-block: 0.625rem;
-    font-weight: 600;
-  }
-
-  /* ---------- Finding the office ---------- */
+  /* ---------- Finding the office ----------
+     The map has the full column until there is room for it, at a size that
+     keeps its labels large, beside the text. */
   .visit {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
+    gap: var(--space-6) var(--col-gap);
   }
 
   address {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     font-family: var(--font-serif);
     font-style: normal;
     font-size: var(--step-2);
@@ -273,16 +279,16 @@ const routes = [
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-5);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .visit-text > .note {
-    margin-top: var(--space-3);
+    margin-block: var(--space-2) var(--space-5);
     max-width: 30em;
   }
 
   .arriving {
-    margin-top: var(--space-7);
+    margin-top: var(--space-5);
   }
 
   .arriving > div {
@@ -295,42 +301,15 @@ const routes = [
   }
 
   /* ---------- Optional video ---------- */
-  .approach-fold {
-    margin-top: var(--space-5);
-    border-block: 1px solid var(--rule);
+  .summary-words {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-weight: 600;
   }
 
-  .approach-fold summary {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-5);
-    padding-block: var(--space-4);
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .approach-fold summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .approach-fold summary::after {
-    content: '';
-    flex: none;
-    width: 0.85rem;
-    height: 0.85rem;
-    translate: 0 0.05rem;
-    background:
-      linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
-      linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
-  }
-
-  .approach-fold[open] > summary::after {
-    background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
-  }
-
-  .approach-fold summary:hover {
-    color: var(--teal-deep);
+  .summary-words :global(.icon) {
+    color: var(--teal);
   }
 
   /* The recording is 296 pixels wide; it is shown at that size, not enlarged. */
@@ -349,12 +328,6 @@ const routes = [
     margin-top: var(--space-3);
   }
 
-  /* ---------- Emergency ---------- */
-  .not-emergency {
-    margin-top: var(--space-4);
-    padding-left: calc(var(--space-5) + 2px);
-  }
-
   @media (min-width: 40rem) {
     .reach {
       grid-template-columns: 1fr 1fr;
@@ -371,7 +344,7 @@ const routes = [
     }
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 64rem) {
     .visit {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       align-items: start;
@@ -384,9 +357,7 @@ const routes = [
     .visit-map {
       grid-column: 8 / -1;
     }
-  }
 
-  @media (min-width: 64rem) {
     .reach {
       grid-template-columns: 3fr 3fr 4fr 3fr;
     }
@@ -398,7 +369,7 @@ const routes = [
     }
 
     .route-list > div {
-      padding: var(--space-5) var(--space-5) var(--space-6);
+      padding: var(--space-5) var(--space-5) var(--space-5);
       border-bottom: 0;
       border-left: 1px solid var(--rule);
     }

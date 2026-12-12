@@ -1,43 +1,57 @@
 ---
 import PrivacyNote from './PrivacyNote.astro';
+import Icon from './Icon.astro';
 import { site } from '../data/site';
 
 interface Props {
   eyebrow?: string;
   title: string;
   lede: string;
+  /** Show the page's actions under the lede: a call button, then either the
+      "secondary" slot or, when that is empty, an email button with the
+      privacy note that goes with every email link. */
   actions?: boolean;
+  /** Give the aside five of the twelve columns instead of four. */
+  wideAside?: boolean;
 }
 
-const { eyebrow, title, lede, actions = false } = Astro.props;
-// An optional block for the right-hand side of the hero on wide screens
-// (the forensic page puts the evaluator there). Below it on small screens.
+const { eyebrow, title, lede, actions = false, wideAside = false } = Astro.props;
+// An optional block for the right-hand side of the hero on wide screens:
+// the evaluator on the forensic page, the fax number on the physicians page,
+// the key facts on the FAA page. Below the text on small screens.
 const hasAside = Astro.slots.has('aside');
+const hasSecondary = Astro.slots.has('secondary');
 ---
 
-<section class:list={['page-hero', { 'has-aside': hasAside }]}>
+<section class:list={['page-hero', { 'has-aside': hasAside, 'wide-aside': wideAside }]}>
   <div class="container">
     <div class="main">
-    {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
-    <h1>{title}</h1>
-    <div class="body">
-      <p class="lede">{lede}</p>
-      {
-        actions && (
-          <div class="actions">
-            <div class="button-row">
-              <a class="button" href={site.phone.href}>
-                Call {site.phone.display}
-              </a>
-              <a class="button button--quiet" href={`mailto:${site.email}`}>
-                Email the office
-              </a>
+      {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
+      <h1>{title}</h1>
+      <div class="body">
+        <p class="lede">{lede}</p>
+        {
+          actions && (
+            <div class="actions">
+              <div class="button-row">
+                <a class="button" href={site.phone.href}>
+                  <Icon name="phone" />
+                  Call {site.phone.display}
+                </a>
+                {hasSecondary ? (
+                  <slot name="secondary" />
+                ) : (
+                  <a class="button button--quiet" href={`mailto:${site.email}`}>
+                    <Icon name="mail" />
+                    Email the office
+                  </a>
+                )}
+              </div>
+              {!hasSecondary && <PrivacyNote />}
             </div>
-            <PrivacyNote />
-          </div>
-        )
-      }
-    </div>
+          )
+        }
+      </div>
     </div>
     {
       hasAside && (
@@ -51,18 +65,18 @@ const hasAside = Astro.slots.has('aside');
 
 <style>
   .page-hero {
-    padding-block: clamp(3rem, 2rem + 5vw, 6rem) clamp(3rem, 2rem + 4vw, 5rem);
+    padding-block: clamp(2rem, 1.4rem + 3.4vw, 4.25rem) clamp(2rem, 1.4rem + 2.8vw, 3.5rem);
     border-bottom: 1px solid var(--rule);
   }
 
   .eyebrow {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-3);
   }
 
   h1 {
     max-width: 18ch;
     /* The floor keeps "Neuropsychological" on one line at 320px. */
-    font-size: min(clamp(2.125rem, 1.4rem + 3.6vw, 4.5rem), 10.6vw);
+    font-size: min(clamp(2.125rem, 1.6rem + 2.4vw, 3.75rem), 10.6vw);
   }
 
   .aside {
@@ -71,8 +85,8 @@ const hasAside = Astro.slots.has('aside');
 
   .body {
     display: grid;
-    gap: var(--space-6);
-    margin-top: var(--space-6);
+    gap: var(--space-5);
+    margin-top: var(--space-5);
   }
 
   /* On narrow screens the two buttons always stack. Left to wrap, they sat
@@ -95,20 +109,20 @@ const hasAside = Astro.slots.has('aside');
       grid-template-columns: 7fr 5fr;
       column-gap: var(--col-gap);
       align-items: start;
-      margin-top: var(--space-7);
+      margin-top: var(--space-6);
     }
 
     .actions {
       justify-self: end;
     }
 
-    /* With an aside: the text keeps the left seven columns, the aside takes
-       the right four, level with the foot of the text. */
+    /* With an aside: the text keeps the left seven columns and the aside
+       the right four, centred on each other so neither hangs in space. */
     .has-aside .container {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--col-gap);
-      align-items: end;
+      align-items: center;
     }
 
     .has-aside .main {
@@ -120,9 +134,13 @@ const hasAside = Astro.slots.has('aside');
       margin-top: 0;
     }
 
+    .wide-aside .aside {
+      grid-column: 8 / -1;
+    }
+
     .has-aside .body {
       grid-template-columns: 1fr;
-      row-gap: var(--space-6);
+      row-gap: var(--space-5);
     }
 
     .has-aside .actions {

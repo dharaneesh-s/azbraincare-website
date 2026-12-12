@@ -29,6 +29,8 @@ export const site = {
   // Youngest age seen. Checklist items 31 and 46 track this fact.
   minAge: 14,
   parking: 'Park in the “1-hour visitor” spaces on the ground floor of the parking garage.',
+  // The same fact as the map's caption (LocationMap.astro), as a sentence.
+  lightRail: 'The Encanto/Central light rail stop is about two blocks south of the office.',
   arrival: 'Please arrive 15–20 minutes early with a photo ID and your insurance card.',
   clinician: {
     displayName: 'Kavitha Perumparaichallai, PhD, ABPP-CN',
@@ -84,7 +86,18 @@ export type TeamMember = {
 export const team: TeamMember[] = [];
 
 // hrefs here are site routes; render them with withBase() from src/lib/url.
+// The header's main navigation. Forensic and FAA are not in it: the header
+// already offers them as "Attorneys" and "Pilots & ATC" in the audience row,
+// and one destination gets one link there.
 export const nav: { label: string; href: string }[] = [
+  { label: 'Evaluations', href: '/evaluations/' },
+  { label: 'Treatment', href: '/treatment/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Contact', href: '/contact/' },
+];
+
+// The footer's "Practice" list: every service by its own name.
+export const practice: { label: string; href: string }[] = [
   { label: 'Evaluations', href: '/evaluations/' },
   { label: 'Treatment', href: '/treatment/' },
   { label: 'Forensic', href: '/forensic/' },

@@ -1,5 +1,6 @@
 ---
 import PrivacyNote from './PrivacyNote.astro';
+import Icon from './Icon.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -29,20 +30,20 @@ const emailLabel = {
 
     <div class="ways">
       <a class="phone" href={site.phone.href}>
-        <span class="label">Call</span>
+        <span class="label"><Icon name="phone" />Call</span>
         <span class="number">{site.phone.display}</span>
       </a>
       {
         mode === 'referral' && (
           <p class="fax">
-            <span class="label">Fax referrals to</span>
+            <span class="label"><Icon name="fax" />Fax referrals to</span>
             <span class="number">{site.fax.display}</span>
           </p>
         )
       }
       <p class="email">
-        <span class="label">{emailLabel}</span>
-        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <span class="label"><Icon name="mail" />{emailLabel}</span>
+        <a class="figure-link" href={`mailto:${site.email}`}>{site.email}</a>
       </p>
       <PrivacyNote />
     </div>
@@ -86,7 +87,9 @@ const emailLabel = {
   }
 
   .label {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
     margin-bottom: 0.15rem;
   }
 
@@ -114,7 +117,9 @@ const emailLabel = {
   }
 
   .email a {
-    font-size: var(--step-1);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.2;
     overflow-wrap: anywhere;
   }
 

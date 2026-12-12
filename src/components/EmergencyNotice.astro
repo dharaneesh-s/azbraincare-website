@@ -2,33 +2,104 @@
 // The office is not an emergency service. Used on the patients and contact
 // pages; the wording is item 42 of docs/content-confirmation.md. The footer
 // carries a one-line version of the same notice on every page.
+// This is the only red on the site: red means urgent, and nothing else.
+// The two numbers are also buttons a thumb can hit.
+import Icon from './Icon.astro';
 ---
 
 <aside class="emergency" aria-labelledby="emergency-heading">
-  <h2 id="emergency-heading">In an emergency</h2>
-  <p>
-    If this is a medical emergency, call <a class="tap" href="tel:911">911</a>. If you or someone close to you is in crisis or
-    thinking about suicide, call or text <a class="tap" href="tel:988">988</a>, the 988 Suicide &amp; Crisis Lifeline, at any hour.
-  </p>
+  <Icon name="alert" />
+  <div class="body">
+    <h2 id="emergency-heading">In an emergency</h2>
+    <p>
+      If this is a medical emergency, call 911. If you or someone close to you is in crisis or thinking about suicide,
+      call or text 988, the 988 Suicide &amp; Crisis Lifeline, at any hour.
+    </p>
+    <p class="numbers">
+      <a class="pill" href="tel:911"><Icon name="phone" />Call 911</a>
+      <a class="pill" href="tel:988"><Icon name="phone" />Call 988</a>
+    </p>
+    <slot />
+  </div>
 </aside>
 
 <style>
   .emergency {
-    padding-left: var(--space-5);
-    border-left: 2px solid var(--clay);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: 1px solid var(--alert);
+    border-left-width: 4px;
+    border-radius: var(--radius);
+    background: var(--alert-tint);
+  }
+
+  .emergency > :global(.icon) {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: 0.1rem;
+    color: var(--alert);
   }
 
   h2 {
     font-size: var(--step-2);
+    color: var(--alert);
   }
 
   p {
     margin-top: var(--space-3);
+    max-width: 36em;
     font-size: var(--step-1);
     line-height: 1.5;
   }
 
-  a {
+  .numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    font-size: var(--step-0);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: 2.75rem;
+    padding: 0.4rem 1.15rem;
+    border: 1.5px solid var(--alert);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--alert);
     font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 160ms var(--ease),
+      color 160ms var(--ease);
+  }
+
+  .pill:hover {
+    background: var(--alert);
+    color: var(--white);
+  }
+
+  .pill:focus-visible {
+    outline-color: var(--alert);
+  }
+
+  .body > :global(.note) {
+    margin-top: var(--space-4);
+    font-size: var(--step--1);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 30rem) {
+    .emergency {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-4);
+    }
   }
 </style>

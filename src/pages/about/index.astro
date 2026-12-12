@@ -7,6 +7,7 @@ import { site, team } from '../../data/site';
 import { publications, pubmedUrl } from '../../data/publications';
 import { personSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
+import External from '../../components/External.astro';
 
 const { clinician } = site;
 
@@ -28,6 +29,23 @@ const interests = [
 >
   <section class="profile">
     <div class="container profile-grid">
+      {/* First in the source, so on a phone her face is above her name, in
+          the first screen. On wide screens it takes the right-hand column. */}
+      <figure class="portrait">
+        <Picture
+          src={clinician.portrait}
+          formats={['avif', 'webp']}
+          widths={[192, 320, 480, 640]}
+          sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 30vw, 8rem"
+          width={640}
+          height={800}
+          fit="cover"
+          position="top"
+          loading="eager"
+          fetchpriority="high"
+          alt={`Dr. ${clinician.name}`}
+        />
+      </figure>
       <div class="profile-text">
         <p class="label">About the clinician</p>
         <h1>
@@ -43,29 +61,12 @@ const interests = [
         <div class="verify">
           <p class="note">Each credential can be checked against a public record:</p>
           <p class="verify-links">
-            <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
-            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">Verify the Arizona license</a>
-            <a href={clinician.npiUrl} rel="noopener noreferrer">View the NPI record</a>
+            <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify board certification" /></a>
+            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer"><External label="Verify the Arizona license" /></a>
+            <a href={clinician.npiUrl} rel="noopener noreferrer"><External label="View the NPI record" /></a>
           </p>
         </div>
       </div>
-      <figure class="portrait">
-        <Picture
-          src={clinician.portrait}
-          formats={['avif', 'webp']}
-          widths={[360, 480, 640, 800]}
-          sizes="(min-width: 76rem) 24rem, (min-width: 40rem) 32vw, (min-width: 26rem) 24rem, 92vw"
-          width={800}
-          height={800}
-          fit="cover"
-          loading="eager"
-          fetchpriority="high"
-          alt={`Dr. ${clinician.name}`}
-        />
-        <figcaption class="note">
-          {clinician.name}, {clinician.postnominals}
-        </figcaption>
-      </figure>
     </div>
   </section>
 
@@ -131,126 +132,117 @@ const interests = [
   }
 
   <Section id="credentials" tone="stone">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Credentials</h2>
         <p>
           Board certification, licensure and the National Provider Identifier are public records. Public registries
           list her under her full name, {clinician.directoryName}.
         </p>
       </div>
-      <div class="split-body">
-        <dl class="ruled facts">
-          <div>
-            <dt class="label">Board certification</dt>
-            <dd>
-              <p>Clinical Neuropsychology, American Board of Professional Psychology (ABPP)</p>
-              <p class="note">
-                Board certification is a voluntary credential beyond a state license. ABPP awards it after a review of
-                credentials, a written examination, a review of practice samples and an oral examination.
-              </p>
-              <p class="verify-links">
-                <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt class="label">License</dt>
-            <dd>
-              <p>Licensed psychologist, {clinician.license}</p>
-              <p class="note">Licensed in Arizona since {clinician.licensedSince}.</p>
-              <p class="verify-links">
-                <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
-                  Verify with the {clinician.licenseBoard}
-                </a>
-                <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt class="label">National Provider Identifier</dt>
-            <dd>
-              <p class="figures">{clinician.npi}</p>
-              <p class="note">Registered as a clinical neuropsychologist.</p>
-              <p class="verify-links">
-                <a href={clinician.npiUrl} rel="noopener noreferrer">View the NPI registry record</a>
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt class="label">Training</dt>
-            <dd>
-              <p>Internship and postdoctoral residency in clinical neuropsychology</p>
-              <p class="note">
-                Barrow Neurological Institute, St. Joseph’s Hospital and Medical Center, Phoenix
-              </p>
-            </dd>
-          </div>
-          <div>
-            <dt class="label">Faculty appointment</dt>
-            <dd>
-              <p>Faculty neuropsychologist</p>
-              <p class="note">Center for Transitional Neuro-Rehabilitation, Barrow Neurological Institute</p>
-            </dd>
-          </div>
-          <div>
-            <dt class="label">Professional memberships</dt>
-            <dd>
-              <ul class="list-plain memberships">
-                {clinician.memberships.map((name) => <li>{name}</li>)}
-              </ul>
-            </dd>
-          </div>
-        </dl>
-      </div>
+      <dl class="reference-body reference-list facts">
+        <div>
+          <dt class="label">Board certification</dt>
+          <dd>
+            <p>Clinical Neuropsychology, American Board of Professional Psychology (ABPP)</p>
+            <p class="note">
+              Board certification is a voluntary credential beyond a state license. ABPP awards it after a review of
+              credentials, a written examination, a review of practice samples and an oral examination.
+            </p>
+            <p class="verify-links">
+              <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify in the ABPP directory" /></a>
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">License</dt>
+          <dd>
+            <p>Licensed psychologist, {clinician.license}</p>
+            <p class="note">Licensed in Arizona since {clinician.licensedSince}.</p>
+            <p class="verify-links">
+              <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
+                <External label={`Verify with the ${clinician.licenseBoard}`} />
+              </a>
+              <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">National Provider Identifier</dt>
+          <dd>
+            <p class="figures">{clinician.npi}</p>
+            <p class="note">Registered as a clinical neuropsychologist.</p>
+            <p class="verify-links">
+              <a href={clinician.npiUrl} rel="noopener noreferrer"><External label="View the NPI registry record" /></a>
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">Training</dt>
+          <dd>
+            <p>Internship and postdoctoral residency in clinical neuropsychology</p>
+            <p class="note">Barrow Neurological Institute, St. Joseph’s Hospital and Medical Center, Phoenix</p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">Faculty appointment</dt>
+          <dd>
+            <p>Faculty neuropsychologist</p>
+            <p class="note">Center for Transitional Neuro-Rehabilitation, Barrow Neurological Institute</p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">Professional memberships</dt>
+          <dd>
+            <ul class="list-plain memberships">
+              {clinician.memberships.map((name) => <li>{name}</li>)}
+            </ul>
+          </dd>
+        </div>
+      </dl>
     </div>
   </Section>
 
   <Section id="research">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Research</h2>
         <p>
           {clinician.shortName}’s published research addresses acquired brain injury and neurorehabilitation outcomes.
           She has presented at national and international conferences.
         </p>
       </div>
-      <div class="split-body">
-        <h3 class="label list-label">Research interests</h3>
-        <ul class="ruled interests list-plain">
-          {interests.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
+      <h3 class="label list-label interests-label">Research interests</h3>
+      <ul class="reference-list interests list-plain">
+        {interests.map((item) => <li>{item}</li>)}
+      </ul>
     </div>
 
-    <div class="split publications">
-      <div class="split-head">
+    <div class="reference publications">
+      <div class="reference-head">
         <h3 id="publications">Peer-reviewed publications</h3>
         <p class="note">
           Each title opens its record in PubMed, the National Library of Medicine’s index, where the full list of
           authors is given.
         </p>
       </div>
-      <div class="split-body">
-        <ol id="publications-list" class="list-plain publication-list" aria-labelledby="publications">
-          {
-            publications.map((item) => (
-              <li>
-                <span class="year">{item.year}</span>
-                <span class="citation">
-                  <a class="title" href={pubmedUrl(item.pmid)} rel="noopener noreferrer">
-                    {item.title}
-                  </a>
-                  <span class="source">
-                    <cite>{item.journal}</cite>
-                    {item.firstAuthor && <span class="role-note">First author</span>}
-                  </span>
-                </span>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+      {/* A bibliography across the full width: year, title, journal. */}
+      <ol id="publications-list" class="reference-body list-plain publication-list" aria-labelledby="publications">
+        {
+          publications.map((item) => (
+            <li>
+              <span class="year">{item.year}</span>
+              <a class="title" href={pubmedUrl(item.pmid)} rel="noopener noreferrer">
+                <External label={item.title} announce={false} />
+              </a>
+              <span class="source">
+                <cite>{item.journal}</cite>
+                {item.firstAuthor && <span class="role-note">First author</span>}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </Section>
 
@@ -261,21 +253,32 @@ const interests = [
 </BaseLayout>
 
 <style>
-  /* ---------- Profile header ---------- */
+  /* ---------- Profile header ----------
+     Phone: her portrait, small, above her name. From 40rem the portrait
+     takes the right-hand column. The same 4:5 crop as everywhere else. */
   .profile {
-    padding-block: clamp(2.5rem, 1.6rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 5rem);
+    padding-block: clamp(1.75rem, 1.2rem + 2.8vw, 3.5rem) clamp(2rem, 1.4rem + 2.8vw, 3.5rem);
     border-bottom: 1px solid var(--rule);
   }
 
   .profile-grid {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
+    gap: var(--space-4) var(--col-gap);
+  }
+
+  .portrait {
+    width: 8rem;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
   }
 
   /* The surname is one long word; the size keeps it on a line at 320px. */
   h1 {
-    margin-top: var(--space-4);
-    font-size: clamp(2rem, 1.35rem + 2.8vw, 3.75rem);
+    margin-top: var(--space-3);
+    font-size: clamp(2rem, 1.45rem + 2.4vw, 3.5rem);
     line-height: 1.05;
   }
 
@@ -289,7 +292,7 @@ const interests = [
   }
 
   .role {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
     font-family: var(--font-serif);
     font-style: italic;
     font-size: var(--step-2);
@@ -298,26 +301,13 @@ const interests = [
   }
 
   .lede {
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
     padding-top: var(--space-5);
     border-top: 1px solid var(--rule-strong);
   }
 
   .verify {
-    margin-top: var(--space-5);
-  }
-
-  .portrait figcaption {
-    margin-top: var(--space-2);
-  }
-
-  .portrait {
-    max-width: 24rem;
-  }
-
-  .portrait :global(img) {
-    width: 100%;
-    border-radius: var(--radius);
+    margin-top: var(--space-4);
   }
 
   /* ---------- Background ---------- */
@@ -327,12 +317,6 @@ const interests = [
   }
 
   /* ---------- Credentials ---------- */
-  .facts > div {
-    display: grid;
-    gap: var(--space-1) var(--col-gap);
-    padding-block: var(--space-5);
-  }
-
   .facts dd > p:first-child,
   .memberships li {
     font-family: var(--font-serif);
@@ -342,6 +326,10 @@ const interests = [
 
   .facts dd > * + * {
     margin-top: var(--space-2);
+  }
+
+  .facts dd > .verify-links {
+    margin-top: 0;
   }
 
   .facts .note {
@@ -364,7 +352,12 @@ const interests = [
     letter-spacing: 0;
   }
 
+  .interests-label {
+    margin-top: var(--space-6);
+  }
+
   .interests li {
+    padding-block: var(--space-3);
     font-family: var(--font-serif);
     font-size: var(--step-1);
     line-height: 1.3;
@@ -379,39 +372,34 @@ const interests = [
     line-height: var(--leading-heading);
   }
 
-  .publications .note {
-    max-width: 30em;
-  }
-
   .publication-list {
     border-top: 1px solid var(--rule-strong);
   }
 
   .publication-list li {
     display: grid;
-    gap: var(--space-2) var(--col-gap);
-    padding-block: var(--space-5);
+    gap: var(--space-1) var(--col-gap);
+    padding-block: var(--space-4);
     border-bottom: 1px solid var(--rule);
   }
 
   .year {
-    font-size: var(--step--1);
     font-weight: 600;
     color: var(--clay);
     font-variant-numeric: lining-nums tabular-nums;
   }
 
-  .citation {
-    display: grid;
-    gap: var(--space-2);
-  }
-
+  /* Each title is a link by itself: ink, with a teal underline, and at
+     least 44px tall even when it fits one line. */
   .title {
+    display: block;
+    min-height: 2.75rem;
+    padding-block: 0.4rem;
     font-family: var(--font-serif);
     font-size: var(--step-1);
     line-height: 1.28;
     color: var(--ink);
-    text-decoration-color: var(--rule);
+    text-decoration-color: var(--teal);
     text-wrap: balance;
     max-width: 34em;
   }
@@ -428,11 +416,6 @@ const interests = [
     color: var(--text-muted);
   }
 
-  .role-note {
-    font-size: var(--step--1);
-    align-self: center;
-  }
-
   .role-note::before {
     content: '·';
     margin-right: var(--space-4);
@@ -441,26 +424,46 @@ const interests = [
   @media (min-width: 40rem) {
     .profile-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: end;
+      align-items: center;
+      row-gap: 0;
     }
 
     .profile-text {
       grid-column: 1 / span 7;
+      grid-row: 1;
     }
 
     .portrait {
       grid-column: 9 / -1;
-      max-width: none;
-    }
-
-    .facts > div {
-      grid-template-columns: 11rem 1fr;
-      align-items: baseline;
+      grid-row: 1;
+      justify-self: end;
+      width: 100%;
+      max-width: 20rem;
     }
 
     .publication-list li {
-      grid-template-columns: 4rem 1fr;
+      grid-template-columns: 4rem minmax(0, 1fr);
       align-items: baseline;
+    }
+
+    .source {
+      grid-column: 2;
+    }
+  }
+
+  /* Wide screens: year, title and journal are three columns of one row. */
+  @media (min-width: 64rem) {
+    .publication-list li {
+      grid-template-columns: 4rem minmax(0, 7fr) minmax(0, 4fr);
+    }
+
+    .source {
+      grid-column: 3;
+      flex-direction: column;
+    }
+
+    .role-note::before {
+      content: none;
     }
   }
 </style>

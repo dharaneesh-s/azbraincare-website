@@ -1,0 +1,21 @@
+---
+// The words of a link that leaves this website, followed by a small arrow,
+// and for screen readers the words "(external site)" unless the link's own
+// text already names where it goes ("Open in Google Maps"). The last word
+// and the arrow are kept together, so the arrow never starts a line alone.
+import Icon from './Icon.astro';
+
+interface Props {
+  /** The link's words. */
+  label: string;
+  /** Set false when the link text already names the other website. */
+  announce?: boolean;
+}
+
+const { label, announce = true } = Astro.props;
+const words = label.trim().split(/\s+/);
+const last = words.pop();
+const head = words.length ? `${words.join(' ')} ` : '';
+---
+
+{head}<span class="nowrap">{last}<Icon name="external" size="small" /></span>{announce && <span class="visually-hidden"> (external site)</span>}
