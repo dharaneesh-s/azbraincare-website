@@ -4,12 +4,13 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Evaluator from '../../components/Evaluator.astro';
+import PrintSheet from '../../components/PrintSheet.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { withBase } from '../../lib/url';
 import { countWord } from '../../lib/words';
 
-const { clinician } = site;
+const { clinician, address } = site;
 
 const reasons = [
   {
@@ -97,7 +98,7 @@ const receive = [
           Refer when the clinical question is how a condition is affecting a patient’s thinking, mood or behavior, and
           what follows for diagnosis or treatment.
         </p>
-        <p><a class="link-line" href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
+        <p><a class="link-line link-go" href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
       </div>
       <div class="split-body">
         <h3 class="label list-label">Reasons to refer</h3>
@@ -142,7 +143,10 @@ const receive = [
         </p>
         <p class="how-note">
           Questions about a referral? Call{' '}
-          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+          <a href={site.phone.href} class="nowrap tap">{site.phone.display}</a>.
+        </p>
+        <p class="how-print">
+          <button type="button" class="button button--on-ink" data-print>Print a fax cover sheet</button>
         </p>
       </div>
       <div class="how-body">
@@ -180,11 +184,11 @@ const receive = [
         <h2>Who conducts the evaluation</h2>
         <p>
           {clinician.shortName} conducts the evaluation and writes the report. Her board certification, license and
-          NPI can each be checked against the public record.
+          NPI are public records. The About page links to each one.
         </p>
       </div>
       <div class="split-body">
-        <Evaluator npi />
+        <Evaluator npi compact />
       </div>
     </div>
   </Section>
@@ -194,6 +198,50 @@ const receive = [
     heading="Send a referral"
     body={`Fax the referral with the ${countWord(referralContents.length)} items listed above. To discuss a patient or a referral, call the office.`}
   />
+
+  {/* Printing this page gives a fax cover sheet and nothing else: the fax
+      number, the office phone, and the six items the office asks for, each
+      with room to write. Only facts already on this page. */}
+  <PrintSheet title="Referral fax cover sheet">
+    <div class="sheet-columns sheet-columns--even">
+      <div>
+        <p><strong>Fax the referral to</strong></p>
+        <p class="sheet-big">{site.fax.display}</p>
+      </div>
+      <div>
+        <p><strong>Office phone</strong></p>
+        <p class="sheet-big">{site.phone.display}</p>
+      </div>
+    </div>
+    <dl class="sheet-facts">
+      <div>
+        <dt>To</dt>
+        <dd>
+          {site.name}, {clinician.displayName}<br />
+          {address.street}, {address.suite}, {address.city}, {address.region}&nbsp;{address.postal}
+        </dd>
+      </div>
+      <div>
+        <dt>Office hours</dt>
+        <dd>{site.hours}</dd>
+      </div>
+      <div>
+        <dt>Patients seen</dt>
+        <dd>Age {site.minAge} and older</dd>
+      </div>
+    </dl>
+    <h2 class="sheet-heading">Please include</h2>
+    <dl class="sheet-fields">
+      {
+        referralContents.map((item) => (
+          <div class={/reason|records/i.test(item) ? 'tall' : undefined}>
+            <dt>{item}</dt>
+            <dd />
+          </div>
+        ))
+      }
+    </dl>
+  </PrintSheet>
 </BaseLayout>
 
 <style>
@@ -255,7 +303,7 @@ const receive = [
 
   .conditions dd {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 36em;
   }
 
@@ -267,7 +315,7 @@ const receive = [
 
   .rows dd {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 38em;
   }
 
@@ -301,6 +349,10 @@ const receive = [
     color: var(--on-ink-muted);
   }
 
+  .how-print {
+    margin-top: var(--space-4);
+  }
+
   .contents {
     display: grid;
     column-gap: var(--col-gap);
@@ -330,7 +382,7 @@ const receive = [
   .receive p {
     margin-top: var(--space-3);
     max-width: 34em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   .timelines {

@@ -6,73 +6,112 @@ import CtaBand from '../../components/CtaBand.astro';
 import EmergencyNotice from '../../components/EmergencyNotice.astro';
 import Evaluator from '../../components/Evaluator.astro';
 import PageNav from '../../components/PageNav.astro';
+import InShort from '../../components/InShort.astro';
+import PrintSheet from '../../components/PrintSheet.astro';
+import LocationMap from '../../components/LocationMap.astro';
 import { site } from '../../data/site';
 import { withBase } from '../../lib/url';
 
 const { clinician, address } = site;
 
+// This page is written for patients, many of them older adults with memory
+// concerns, and for their families: short sentences, one idea in each. The
+// facts are the ones the owner has been asked to confirm
+// (docs/content-confirmation.md); only the wording is plainer.
 const visit = [
   {
     when: 'First',
-    title: 'A conversation about your history',
-    body: `${clinician.shortName} talks with you about what you have noticed, your medical history and your daily life, and reviews your records. With your permission, a family member or someone who knows you well may be asked to share what they have seen.`,
+    title: 'A talk about your history',
+    body: [
+      `${clinician.shortName} talks with you. She asks what you have noticed. She asks about your medical history and your daily life. She also reads your records.`,
+      'With your permission, she may ask a family member or someone who knows you well what they have seen.',
+    ],
   },
   {
     when: 'Then',
     title: 'Testing',
-    body: 'You work through standardized tests one at a time: spoken questions, paper and pencil, computer tasks, and hands-on materials such as blocks and puzzles. They look at skills such as memory, attention, language and problem solving. Some parts will feel easy and others hard. That is expected, and there is nothing to study for.',
+    body: [
+      'You take standardized tests, one at a time. Some are spoken questions. Some use paper and pencil. Some are on a computer. Some use hands-on materials such as blocks and puzzles.',
+      'The tests look at skills such as memory, attention, language and problem solving. Some parts will feel easy and others hard. That is expected. There is nothing to study for.',
+    ],
   },
   {
     when: 'Afterward',
     title: 'A report and a feedback session',
-    body: 'Your results are interpreted and written up in a report. You then meet for a feedback session to go through the findings and recommendations, with your family if you wish.',
+    body: [
+      `${clinician.shortName} interprets your results and writes a report.`,
+      'Then you meet for a feedback session. You go through the findings and the recommendations together. Your family can come if you wish.',
+    ],
   },
 ];
 
 const bring: { item: string; detail?: string }[] = [
   { item: 'Photo ID' },
   { item: 'Insurance card' },
-  { item: 'A list of your medications', detail: 'The names and doses of everything you currently take.' },
+  { item: 'A list of your medications', detail: 'The names and doses of everything you take now.' },
   { item: 'Glasses and hearing aids', detail: 'If you use them, you will need them for the tests.' },
   {
     item: 'Prior records and reports',
-    detail: 'Reports from any earlier testing, and relevant medical or school records, if you have them.',
+    detail: 'Reports from any earlier testing. Medical or school records that relate to your visit. Bring them if you have them.',
   },
 ];
 
 const insurance = 'We work with many insurance plans; please call to verify your coverage.';
-const insuranceCard = 'Have your insurance card with you when you call, and the office will check your coverage with you.';
+const insuranceCard = 'Have your insurance card with you when you call. The office will check your coverage with you.';
 
-// For the person making the arrangements. New wording: each line is listed in
+// The three lines at the top of the page. Each repeats a fact stated in full
+// further down.
+const inShort = [
+  {
+    term: 'What happens',
+    detail: `You talk with ${clinician.shortName}. Then you take tests of memory, attention and thinking. Later you meet again to go through the results.`,
+  },
+  { term: 'How long', detail: 'Usually four to six hours.' },
+  {
+    term: 'What to bring',
+    detail: 'Photo ID, your insurance card, a list of your medications, and your glasses or hearing aids.',
+  },
+];
+
+// Key facts in a row, as on the FAA page. Nothing here names an insurance
+// plan, a fee or a referral rule: those are for the owner to confirm.
+const facts = [
+  { term: 'Length', detail: 'Usually four to six hours' },
+  { term: 'Who', detail: `Age ${site.minAge} and older` },
+  { term: 'Arrive', detail: '15–20 minutes early, with photo ID and insurance card' },
+  { term: 'Insurance', detail: 'Call to check your coverage' },
+];
+
+// For the person making the arrangements. Each line is listed in
 // docs/content-confirmation.md for the owner to confirm.
-const arranging = [
+const arranging: { id?: string; title: string; body: string }[] = [
   {
     title: 'You can make the call',
-    body: 'You are welcome to call with questions, or to arrange a visit for a family member. Before the office can discuss their health information with you, it will need their permission.',
+    body: 'You are welcome to call with questions. You can also arrange a visit for a family member. The office will need their permission before it can discuss their health information with you.',
   },
   {
     title: 'Whether a referral is needed',
-    body: 'This can depend on the insurance plan. Ask when you call, and have the insurance card with you.',
+    body: 'This can depend on the insurance plan. Ask when you call. Have the insurance card with you.',
   },
   {
     title: 'Plan for most of the day',
-    body: 'An evaluation usually takes four to six hours. Ask when you schedule whether you should stay, and how breaks and lunch are handled.',
+    body: 'An evaluation usually takes four to six hours. When you schedule, ask whether you should stay. Ask how breaks and lunch are handled.',
   },
   {
     id: 'family',
     title: 'Your part in the visit',
-    body: 'With the patient’s permission, you may be asked to share what you have noticed. You can also join the feedback session, if they wish, when the findings and recommendations are explained.',
+    body: 'With the patient’s permission, you may be asked what you have noticed. You can also join the feedback session, if they wish. That is when the findings and recommendations are explained.',
   },
   {
     title: 'If they are worried or reluctant',
-    body: 'That is common. It can help to say that there is nothing to pass or fail, and nothing to study for. The visit is a way to get clear answers and a plan.',
+    body: 'That is common. It can help to say that there is nothing to pass or fail. There is nothing to study for. The visit is a way to get clear answers and a plan.',
   },
 ];
 
 const sections = [
   { label: 'What happens', href: '#first-visit' },
   { label: 'What to bring', href: '#what-to-bring' },
-  { label: 'Arranging for a family member', href: '#arranging' },
+  { label: 'For family', href: '#arranging' },
   { label: 'Arriving and parking', href: '#arriving' },
   { label: 'Insurance', href: '#insurance' },
   { label: 'Common questions', href: '#questions' },
@@ -87,21 +126,40 @@ const sections = [
   <PageHero
     eyebrow="For patients and families"
     title="Your first visit"
-    lede="It is normal to feel unsure before an evaluation. This page explains what the day involves, what to bring and how to find the office."
+    lede="It is normal to feel unsure before an evaluation. This page tells you what happens on the day, what to bring and how to find the office."
     actions
   />
 
+  <InShort items={inShort}>
+    <p class="in-short-action">
+      <button type="button" class="button button--quiet" data-print>Print your visit details</button>
+    </p>
+  </InShort>
+
   <PageNav items={sections} />
+
+  <div class="container">
+    <dl class="fact-row glance">
+      {
+        facts.map((item) => (
+          <div>
+            <dt class="label">{item.term}</dt>
+            <dd>{item.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 
   <Section id="first-visit">
     <div class="split">
       <div class="split-head">
         <h2>What happens at the visit</h2>
-        <p class="length">An evaluation usually takes four to six hours.</p>
         <p>
-          Depending on the question, it can be shorter, or spread over more than one appointment.{' '}
-          <a href={withBase('/evaluations/#process')}>How an evaluation works</a>
+          An evaluation usually takes four to six hours. It can be shorter. It can also be spread over more than one
+          appointment.
         </p>
+        <p><a class="link-line link-go" href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
       </div>
       <div class="split-body">
         <ol class="visit list-plain">
@@ -111,7 +169,9 @@ const sections = [
                 <p class="label">{stage.when}</p>
                 <div>
                   <h3>{stage.title}</h3>
-                  <p>{stage.body}</p>
+                  {stage.body.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
                 </div>
               </li>
             ))
@@ -128,7 +188,7 @@ const sections = [
         <p>{clinician.shortName} is the clinical neuropsychologist who leads {site.name}.</p>
       </div>
       <div class="split-body">
-        <Evaluator />
+        <Evaluator compact />
       </div>
     </div>
   </Section>
@@ -158,7 +218,7 @@ const sections = [
     <div class="split">
       <div class="split-head">
         <h2>If you are arranging this for a family member</h2>
-        <p>For a daughter, son, spouse or friend who is making the arrangements for someone else.</p>
+        <p>This part is for a daughter, son, spouse or friend who is making the arrangements for someone else.</p>
       </div>
       <div class="split-body">
         <dl class="ruled arranging">
@@ -179,9 +239,10 @@ const sections = [
     <div class="split">
       <div class="split-head">
         <h2>Arriving and parking</h2>
+        <p>Allow a little extra time to park and find the suite.</p>
+        <p><a class="link-line link-go" href={withBase('/contact/')}>Directions and contact details</a></p>
         <p>
-          Allow a little extra time to park and find the suite.{' '}
-          <a href={withBase('/contact/')}>Directions and contact details</a>
+          <button type="button" class="button button--quiet" data-print>Print your visit details</button>
         </p>
       </div>
       <div class="split-body">
@@ -222,7 +283,7 @@ const sections = [
         <p class="statement">{insurance}</p>
         <p>{insuranceCard}</p>
         <p>
-          <a class="link-line" href={site.phone.href}>Call <span class="nowrap">{site.phone.display}</span></a>
+          <a class="button" href={site.phone.href}>Call {site.phone.display}</a>
         </p>
       </div>
     </div>
@@ -234,7 +295,7 @@ const sections = [
         <h2>Common questions</h2>
         <p>
           If yours is not here, call the office at{' '}
-          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+          <a href={site.phone.href} class="nowrap tap">{site.phone.display}</a>.
         </p>
       </div>
       <div class="split-body faq">
@@ -242,28 +303,28 @@ const sections = [
           <summary>How long will the evaluation take?</summary>
           <div class="answer">
             <p>
-              Usually four to six hours. A brief screening can take as little as an hour, and a comprehensive
-              evaluation may be spread over more than one appointment.
+              Usually four to six hours. A brief screening can take as little as an hour. A comprehensive evaluation
+              may be spread over more than one appointment.
             </p>
-            <p><a href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
+            <p><a class="link-line link-go" href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
           </div>
         </details>
         <details>
           <summary>Do I need to prepare or study?</summary>
           <div class="answer">
             <p>
-              No. The tests are meant to show how you function on an ordinary day. Arrive rested, and take your usual
+              No. The tests are meant to show how you function on an ordinary day. Arrive rested. Take your usual
               medications unless your doctor has told you otherwise.
             </p>
-            <p><a href={withBase('/evaluations/#preparing')}>Preparing for your visit</a></p>
+            <p><a class="link-line link-go" href={withBase('/evaluations/#preparing')}>Preparing for your visit</a></p>
           </div>
         </details>
         <details>
           <summary>Will my family be involved?</summary>
           <div class="answer">
             <p>
-              Only with your permission. A family member or someone who knows you well may be asked to share what
-              they have noticed, and family can join the feedback session if you wish.
+              Only with your permission. We may ask a family member or someone who knows you well what they have
+              noticed. Your family can join the feedback session if you wish.
             </p>
           </div>
         </details>
@@ -271,9 +332,9 @@ const sections = [
           <summary>How will I get the results?</summary>
           <div class="answer">
             <p>
-              After testing, {clinician.shortName} interprets your results and writes a report. You then meet for a
-              feedback session to go through the findings and recommendations. For current timing, please call the
-              office.
+              After testing, {clinician.shortName} interprets your results and writes a report. Then you meet for a
+              feedback session. You go through the findings and the recommendations together. For current timing,
+              please call the office.
             </p>
           </div>
         </details>
@@ -281,8 +342,8 @@ const sections = [
           <summary>Who will see my report?</summary>
           <div class="answer">
             <p>
-              With your permission, the report is shared with the doctor or other professional who referred you, and
-              with other health care providers involved in your care.
+              With your permission, the report is shared with the doctor or other professional who referred you. It
+              is also shared with other health care providers involved in your care.
             </p>
           </div>
         </details>
@@ -300,7 +361,11 @@ const sections = [
               A school evaluation asks whether a student has a problem with academic skills. A neuropsychological
               evaluation asks why.
             </p>
-            <p><a href={withBase('/evaluations/#school')}>School and neuropsychological evaluations compared</a></p>
+            <p>
+              <a class="link-line link-go" href={withBase('/evaluations/#school')}>
+                School and neuropsychological evaluations compared
+              </a>
+            </p>
           </div>
         </details>
       </div>
@@ -315,19 +380,76 @@ const sections = [
     heading="Questions before your visit"
     body="Call the office about scheduling, insurance or anything on this page. If you email, tell us who you are and how to reach you."
   />
+
+  {/* Printing this page gives this sheet and nothing else: one page to put
+      on the fridge or hand to whoever is driving. Facts from src/data/site.ts
+      and the "What to bring" list above. */}
+  <PrintSheet title="Your visit">
+    <div class="sheet-columns">
+      <div>
+        <p class="sheet-write">
+          <span>My appointment</span>
+          <span class="sheet-line"></span>
+        </p>
+        <dl class="sheet-facts">
+          <div>
+            <dt>Where</dt>
+            <dd>
+              {address.street}, {address.suite}<br />
+              {address.city}, {address.region}&nbsp;{address.postal}
+            </dd>
+          </div>
+          <div>
+            <dt>Phone</dt>
+            <dd>{site.phone.display}</dd>
+          </div>
+          <div>
+            <dt>Office hours</dt>
+            <dd>{site.hours}</dd>
+          </div>
+          <div>
+            <dt>When to arrive</dt>
+            <dd>{site.arrival}</dd>
+          </div>
+          <div>
+            <dt>Parking</dt>
+            <dd>{site.parking}</dd>
+          </div>
+          <div>
+            <dt>How long</dt>
+            <dd>An evaluation usually takes four to six hours.</dd>
+          </div>
+        </dl>
+      </div>
+      <div>
+        <LocationMap id="sheet" />
+      </div>
+    </div>
+    <h2 class="sheet-heading">What to bring</h2>
+    <ul class="sheet-checks">
+      {
+        bring.map((entry) => (
+          <li>
+            <span class="sheet-box" />
+            <span>
+              <strong>{entry.item}</strong>
+              {entry.detail && ` ${entry.detail}`}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </PrintSheet>
 </BaseLayout>
 
 <style>
-  /* ---------- First visit ---------- */
-  .length {
-    max-width: 16em;
-    font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.25;
-    letter-spacing: -0.008em;
-    text-wrap: balance;
+  /* ---------- Key facts ---------- */
+  /* Directly under the page links, which already draw a rule. */
+  .glance {
+    border-top: 0;
   }
 
+  /* ---------- First visit ---------- */
   .visit li {
     display: grid;
     gap: var(--space-2) var(--col-gap);
@@ -347,10 +469,10 @@ const sections = [
     font-size: var(--step-2);
   }
 
-  .visit h3 + p {
+  .visit h3 ~ p {
     margin-top: var(--space-3);
-    max-width: 38em;
-    color: var(--text-muted);
+    max-width: 36em;
+    color: var(--text-soft);
   }
 
   /* ---------- What to bring ---------- */
@@ -373,7 +495,7 @@ const sections = [
   }
 
   .detail {
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 34em;
   }
 
@@ -412,7 +534,7 @@ const sections = [
   .arranging dd {
     margin-top: var(--space-1);
     max-width: 38em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   /* ---------- Insurance ---------- */
@@ -426,7 +548,7 @@ const sections = [
   }
 
   .insurance p + p {
-    margin-top: var(--space-3);
+    margin-top: var(--space-4);
     max-width: 34em;
   }
 
@@ -499,6 +621,5 @@ const sections = [
       grid-template-columns: 9rem 1fr;
       align-items: baseline;
     }
-
   }
 </style>

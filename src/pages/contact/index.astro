@@ -76,22 +76,6 @@ const routes = [
       </div>
     </dl>
 
-    <div class="routes">
-      <h2>Who to contact, and how</h2>
-      <dl class="route-list">
-        {
-          routes.map((route) => (
-            <div>
-              <dt>{route.who}</dt>
-              <dd>{route.how}</dd>
-              <dd class="route-link">
-                <a href={withBase(route.href)}>{route.link}</a>
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
   </Section>
 
   <Section id="directions" tone="stone">
@@ -102,11 +86,11 @@ const routes = [
           {address.street}, {address.suite}<br />
           {`${address.city}, ${address.region} ${address.postal}`}
         </address>
-        <div class="button-row">
+        <div class="map-links">
           <a class="button" href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
-          <a class="button button--quiet" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
+          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
         </div>
-        <p class="note">Both buttons open Google Maps, which is run by Google under its own privacy policy.</p>
+        <p class="note">Both links open Google Maps, which is run by Google under its own privacy policy.</p>
 
         <dl class="ruled arriving">
           <div>
@@ -148,6 +132,25 @@ const routes = [
       <div class="visit-map">
         <LocationMap id="contact" />
       </div>
+    </div>
+  </Section>
+
+  <Section id="routes">
+    <div class="routes">
+      <h2>Who to contact, and how</h2>
+      <dl class="route-list">
+        {
+          routes.map((route) => (
+            <div>
+              <dt>{route.who}</dt>
+              <dd>{route.how}</dd>
+              <dd class="route-link">
+                <a class="link-go" href={withBase(route.href)}>{route.link}</a>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
   </Section>
 
@@ -213,10 +216,6 @@ const routes = [
   }
 
   /* ---------- Who to contact ---------- */
-  .routes {
-    margin-top: var(--section-y);
-  }
-
   /* Four routes in one ruled row, like the audience doors on the home page. */
   .route-list {
     display: grid;
@@ -240,7 +239,7 @@ const routes = [
   .route-list dd {
     margin-top: var(--space-3);
     max-width: 30em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   .route-list .route-link {
@@ -251,7 +250,7 @@ const routes = [
 
   .route-link a {
     display: inline-block;
-    padding-block: 0.4rem;
+    padding-block: 0.625rem;
     font-weight: 600;
   }
 
@@ -269,7 +268,11 @@ const routes = [
     line-height: 1.25;
   }
 
-  .visit .button-row {
+  .map-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
     margin-top: var(--space-5);
   }
 

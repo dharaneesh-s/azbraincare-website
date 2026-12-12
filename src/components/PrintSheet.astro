@@ -1,0 +1,28 @@
+---
+// A page made for paper. On screen this block is not shown at all. When a
+// page that contains one is printed, the sheet is the only thing printed
+// (global.css, @media print): one clean page with the practice's name and
+// contact details at the top. The page offers a button that opens the print
+// dialog; the browser's own Print command gives the same result.
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const { address } = site;
+---
+
+<section class="print-sheet">
+  <header class="sheet-head">
+    <p class="sheet-name">{site.name}</p>
+    <p class="sheet-title">{title}</p>
+  </header>
+  <slot />
+  <footer class="sheet-foot">
+    <p>
+      {`${site.name} · ${address.street}, ${address.suite}, ${address.city}, ${address.region} ${address.postal} · Phone ${site.phone.display} · Fax ${site.fax.display}`}
+    </p>
+  </footer>
+</section>

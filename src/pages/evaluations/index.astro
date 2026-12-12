@@ -5,6 +5,7 @@ import Section from '../../components/Section.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageNav from '../../components/PageNav.astro';
+import InShort from '../../components/InShort.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { referralQuestions } from '../../data/questions';
@@ -63,6 +64,20 @@ const sections = [
   { label: 'School evaluations', href: '#school' },
 ];
 
+// The three lines at the top of the page. Each repeats a fact stated in full
+// further down.
+const inShort = [
+  {
+    term: 'What happens',
+    detail: 'We review your history and talk with you. You take standardized tests. Then you get a written report and a feedback session.',
+  },
+  { term: 'How long', detail: 'Usually four to six hours. A brief screening can take as little as an hour.' },
+  {
+    term: 'What to bring',
+    detail: 'Photo ID, your insurance card, a list of your medications, your glasses or hearing aids, and any prior records.',
+  },
+];
+
 const reportContents = [
   'Neuropsychological strengths and weaknesses',
   'Patterns in the findings that have diagnostic significance',
@@ -81,6 +96,8 @@ const reportContents = [
     lede="An evaluation measures how memory, attention, language, reasoning and mood are working, and explains what the results mean for diagnosis, treatment and daily life."
     actions
   />
+
+  <InShort items={inShort} />
 
   <PageNav items={sections} />
 
@@ -218,7 +235,7 @@ const reportContents = [
             <dd>{site.parking}</dd>
           </div>
         </dl>
-        <p><a href={withBase('/patients/')}>More for patients and families</a></p>
+        <p><a class="link-line link-go" href={withBase('/patients/')}>More for patients and families</a></p>
       </div>
       <div class="split-body">
         <ul class="ruled list-plain prep">
@@ -339,7 +356,7 @@ const reportContents = [
   }
 
   .section-head p {
-    color: var(--text-muted);
+    color: var(--text-soft);
     font-size: var(--step-1);
   }
 
@@ -361,7 +378,7 @@ const reportContents = [
     font-style: italic;
     font-size: var(--step-1);
     line-height: 1.4;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   /* ---------- Who ---------- */
@@ -385,47 +402,6 @@ const reportContents = [
     line-height: 1.2;
   }
 
-  /* ---------- Folds ----------
-     A disclosure that is open unless a phone has closed it (ui.ts). */
-  .fold > summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-5);
-    padding-block: var(--space-3);
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .fold > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .fold > summary .label {
-    font-family: var(--font-sans);
-    font-size: var(--step--1);
-    letter-spacing: 0;
-    line-height: 1.3;
-  }
-
-  .fold > summary::after {
-    content: '';
-    flex: none;
-    width: 0.85rem;
-    height: 0.85rem;
-    background:
-      linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
-      linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
-  }
-
-  .fold[open] > summary::after {
-    background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
-  }
-
-  .fold:not([open]) > summary {
-    border-block: 1px solid var(--rule);
-  }
-
   .fold--wide {
     margin-top: var(--space-6);
   }
@@ -442,7 +418,7 @@ const reportContents = [
 
   .conditions dd {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   .after-list {
@@ -483,7 +459,7 @@ const reportContents = [
 
   .prep p {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 36em;
   }
 
@@ -546,7 +522,7 @@ const reportContents = [
   .compare p {
     margin-top: var(--space-3);
     max-width: 36em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   .school-note {
