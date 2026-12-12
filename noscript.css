@@ -2,8 +2,16 @@
    opened, so it is shown in full and the toggle is removed. */
 [data-menu] {
   display: block !important;
+  max-height: none !important;
 }
 
 [data-menu-toggle] {
+  display: none !important;
+}
+
+/* Controls that only scripting can work: "Larger text" and the print
+   buttons. The browser's own zoom and Print command do the same jobs. */
+[data-text-size],
+[data-print] {
   display: none !important;
 }
