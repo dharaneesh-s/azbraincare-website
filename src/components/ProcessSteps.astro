@@ -6,6 +6,9 @@ interface Step {
 
 interface Props {
   steps?: Step[];
+  /** On a phone, show the four step names only, two by two. For the home
+      page, where the steps are a summary and the full account is a link away. */
+  compact?: boolean;
 }
 
 // The four stages of a neuropsychological evaluation, in the order they happen.
@@ -28,10 +31,10 @@ const evaluationSteps: Step[] = [
   },
 ];
 
-const { steps = evaluationSteps } = Astro.props;
+const { steps = evaluationSteps, compact = false } = Astro.props;
 ---
 
-<ol class="steps list-plain" data-reveal="steps">
+<ol class:list={['steps', 'list-plain', { compact }]} data-reveal="steps">
   {
     steps.map((step, index) => (
       <li class="step">
@@ -73,7 +76,7 @@ const { steps = evaluationSteps } = Astro.props;
 
   p {
     margin-top: var(--space-2);
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   :global(.tone-ink) .step {
@@ -86,6 +89,27 @@ const { steps = evaluationSteps } = Astro.props;
 
   :global(.tone-ink) p {
     color: var(--on-ink-muted);
+  }
+
+  @media (max-width: 39.99rem) {
+    .compact {
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-4);
+    }
+
+    .compact .step {
+      grid-template-columns: 2.5rem 1fr;
+      align-items: center;
+      padding-block: var(--space-4);
+    }
+
+    .compact h3 {
+      font-size: var(--step-1);
+    }
+
+    .compact p {
+      display: none;
+    }
   }
 
   @media (min-width: 40rem) {

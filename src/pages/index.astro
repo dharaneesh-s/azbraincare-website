@@ -5,6 +5,7 @@ import Section from '../components/Section.astro';
 import AudienceDoors from '../components/AudienceDoors.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import LocationMap from '../components/LocationMap.astro';
+import Horizon from '../components/Horizon.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { site } from '../data/site';
 import { referralQuestions } from '../data/questions';
@@ -46,7 +47,7 @@ const years = publications.map((item) => item.year);
           src={clinician.portrait}
           formats={['avif', 'webp']}
           widths={[160, 320, 480, 640, 800]}
-          sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 32vw, 5.5rem"
+          sizes="(min-width: 76rem) 24rem, (min-width: 48rem) 32vw, 10rem"
           width={800}
           height={1000}
           fit="cover"
@@ -74,7 +75,7 @@ const years = publications.map((item) => item.year);
   <Section id="clinician" tone="stone">
     <div class="split clinician">
       <div class="split-head">
-        <h2>{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></h2>
+        <h2>About the clinician</h2>
         <div class="flow bio">
           <p>
             Dr. Perumparaichallai is a clinical neuropsychologist with 15 years of experience in neuropsychological
@@ -88,52 +89,65 @@ const years = publications.map((item) => item.year);
             neurorehabilitation outcomes.
           </p>
         </div>
-        <p><a class="link-line" href={withBase('/about/')}>About Dr. Perumparaichallai</a></p>
+        <p><a class="link-line link-go" href={withBase('/about/')}>About Dr. Perumparaichallai</a></p>
       </div>
       <div class="split-body">
-        <h3 class="label list-label">Credentials you can check</h3>
+        {/* Open by default; on a phone ui.ts closes it, since the hero above
+            already carries the link that verifies the certification. */}
+        <details class="fold" data-fold-mobile open>
+        <summary><h3 class="label">Credentials you can check</h3></summary>
         <dl class="ruled credentials">
           <div>
             <dt>Board certified in clinical neuropsychology</dt>
             <dd>
-              American Board of Professional Psychology (ABPP).{' '}
-              <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+              <p>American Board of Professional Psychology (ABPP).</p>
+              <p class="verify-links">
+                <a href={clinician.abppUrl} rel="noopener noreferrer">Verify in the ABPP directory</a>
+              </p>
             </dd>
           </div>
           <div>
             <dt>Licensed psychologist in Arizona</dt>
             <dd>
-              {clinician.license}.{' '}
-              <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
-                Verify with the {clinician.licenseBoard}
-              </a>
+              <p>{clinician.license}.</p>
+              <p class="verify-links">
+                <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">
+                  Verify with the {clinician.licenseBoard}
+                </a>
+                <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
+              </p>
             </dd>
           </div>
           <div>
             <dt>Trained at Barrow Neurological Institute</dt>
-            <dd>Internship and postdoctoral residency in clinical neuropsychology.</dd>
+            <dd><p>Internship and postdoctoral residency in clinical neuropsychology.</p></dd>
           </div>
           <div>
             <dt>Published peer-reviewed research in neurorehabilitation</dt>
             <dd>
-              {countWord(publications.length, true)} papers, {Math.min(...years)}–{Math.max(...years)}.{' '}
-              <a href={withBase('/about/#publications')}>See the publications</a>
+              <p>{countWord(publications.length, true)} papers, {Math.min(...years)}–{Math.max(...years)}.</p>
+              <p class="verify-links">
+                <a href={withBase('/about/#publications')}>See the publications</a>
+              </p>
             </dd>
           </div>
         </dl>
+        </details>
       </div>
     </div>
   </Section>
 
-  <Section id="questions">
-    <div class="grid questions">
-      <div class="questions-intro">
-        <h2>What a neuropsychological evaluation answers</h2>
+  {/* The one dark band on the page, opened by the drawn horizon: the four
+      questions people bring, set large. */}
+  <section id="questions" class="questions-band tone-ink" aria-labelledby="questions-heading">
+    <Horizon />
+    <div class="container">
+      <div class="band-head">
+        <h2 id="questions-heading">What a neuropsychological evaluation answers</h2>
         <p>
           An evaluation measures memory, attention, language, reasoning and mood with standardized tests, then reads
           the results against your history. Most referrals come down to one of four questions.
         </p>
-        <p><a class="link-line" href={withBase('/evaluations/')}>How evaluations work</a></p>
       </div>
       <ul class="question-list list-plain">
         {
@@ -146,14 +160,17 @@ const years = publications.map((item) => item.year);
         }
       </ul>
     </div>
-  </Section>
+  </section>
 
-  <Section id="process" tone="ink">
+  <Section id="process">
     <div class="process-head">
       <h2>An evaluation in four steps</h2>
       <p>Most evaluations take four to six hours. Here is what happens, in order.</p>
     </div>
-    <ProcessSteps />
+    <ProcessSteps compact />
+    <p class="process-more">
+      <a class="link-line link-go" href={withBase('/evaluations/#process')}>What happens at each step</a>
+    </p>
   </Section>
 
   <Section id="location">
@@ -165,7 +182,7 @@ const years = publications.map((item) => item.year);
           {`${address.city}, ${address.region} ${address.postal}`}
         </address>
         <p class="fact-links">
-          <a class="link-line" href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
+          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">Get directions</a>
           <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">Open in Google Maps</a>
         </p>
         <dl class="ruled visit-facts">
@@ -197,11 +214,11 @@ const years = publications.map((item) => item.year);
 
 <style>
   /* ---------- Hero ----------
-     Small screens: headline, lede, buttons, then a compact row with her
-     face, name and the link that verifies the certification. From 48rem the
+     Small screens: headline, lede, buttons, then a row with her portrait,
+     name and the link that verifies the certification. From 48rem the
      portrait stands in the right-hand column, the full height of the text. */
   .hero {
-    padding-block: clamp(2.5rem, 1.4rem + 5vw, 5.5rem) clamp(3rem, 2rem + 4vw, 5.5rem);
+    padding-block: clamp(2rem, 1.2rem + 4.4vw, 5.5rem) clamp(2.25rem, 1.4rem + 4vw, 5.5rem);
   }
 
   .hero-grid {
@@ -210,11 +227,11 @@ const years = publications.map((item) => item.year);
   }
 
   .hero h1 {
-    font-size: min(var(--step-4), 4.75rem);
+    font-size: min(var(--step-4), 4.75rem, 11.25vw);
   }
 
   .hero .lede {
-    margin-top: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);
+    margin-top: clamp(1.25rem, 1rem + 1.8vw, 2.5rem);
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.3;
@@ -225,20 +242,26 @@ const years = publications.map((item) => item.year);
   .hero-practice {
     margin-top: var(--space-4);
     max-width: 34em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   .hero .button-row {
-    margin-top: var(--space-6);
+    margin-top: var(--space-5);
   }
 
+  /* The portrait with its caption beside it; when the caption has no room
+     (a narrow phone with "Larger text" on) it drops underneath. */
   .hero-portrait {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-4);
     align-items: center;
     padding-top: var(--space-5);
     border-top: 1px solid var(--rule-strong);
+  }
+
+  .hero-portrait :global(picture) {
+    flex: 0 0 min(38vw, 10rem);
   }
 
   .hero-portrait :global(img) {
@@ -247,6 +270,7 @@ const years = publications.map((item) => item.year);
   }
 
   .hero-portrait figcaption {
+    flex: 1 1 10.5rem;
     display: grid;
     gap: 0.15rem;
     font-size: var(--step--1);
@@ -255,8 +279,8 @@ const years = publications.map((item) => item.year);
 
   .caption-name {
     font-family: var(--font-serif);
-    font-size: var(--step-0);
-    line-height: 1.25;
+    font-size: var(--step-1);
+    line-height: 1.2;
   }
 
   .caption-role {
@@ -265,7 +289,6 @@ const years = publications.map((item) => item.year);
 
   .caption-verify {
     justify-self: start;
-    padding-block: 0.4rem;
     font-weight: 600;
   }
 
@@ -290,7 +313,7 @@ const years = publications.map((item) => item.year);
   }
 
   .doors-heading {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
     font-size: var(--step-2);
   }
 
@@ -300,7 +323,7 @@ const years = publications.map((item) => item.year);
   }
 
   .clinician .split-head > p:last-child {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
   }
 
   .list-label {
@@ -310,75 +333,89 @@ const years = publications.map((item) => item.year);
   }
 
   .credentials > div {
-    padding-block: var(--space-4) var(--space-5);
+    padding-block: var(--space-4);
   }
 
   .credentials dt {
     font-family: var(--font-serif);
-    font-size: var(--step-2);
+    font-size: var(--step-1);
     line-height: 1.2;
     letter-spacing: -0.008em;
     text-wrap: balance;
   }
 
   .credentials dd {
-    margin-top: var(--space-2);
-    color: var(--text-muted);
+    margin-top: var(--space-1);
+    color: var(--text-soft);
   }
 
-  .credentials a {
-    display: inline-block;
-    padding-block: 0.15rem;
-    font-weight: 600;
+  /* ---------- Questions: the dark band ---------- */
+  .questions-band {
+    padding-bottom: var(--section-y);
   }
 
-  /* ---------- Questions ---------- */
-  .questions-intro > * + * {
-    margin-top: var(--space-5);
+  .questions-band :global(.horizon) {
+    border-bottom: 0;
   }
 
-  .questions-intro p {
-    max-width: 32em;
+  .band-head {
+    padding-top: clamp(1.5rem, 1rem + 2.4vw, 3.5rem);
+  }
+
+  .band-head p {
+    margin-top: var(--space-4);
+    max-width: 34em;
+    color: var(--on-ink-muted);
+    font-size: var(--step-1);
+    line-height: 1.5;
+  }
+
+  .question-list {
+    display: grid;
+    column-gap: var(--col-gap);
+    margin-top: var(--space-6);
+    border-top: 1px solid var(--sand);
   }
 
   .question-list li {
     padding-block: var(--space-5);
-    border-top: 1px solid var(--rule);
-  }
-
-  .question-list li:first-child {
-    border-top-color: var(--rule-strong);
+    border-bottom: 1px solid var(--rule-on-ink);
   }
 
   .question {
     margin-top: var(--space-2);
+    max-width: 22em;
     font-family: var(--font-serif);
     font-style: italic;
-    font-size: var(--step-2);
-    line-height: 1.25;
-    letter-spacing: -0.008em;
+    font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.375rem);
+    line-height: 1.2;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
   /* ---------- Process ---------- */
   .process-head {
-    margin-bottom: var(--space-7);
+    margin-bottom: var(--space-6);
   }
 
   .process-head p {
     margin-top: var(--space-4);
-    color: var(--on-ink-muted);
+    color: var(--text-soft);
     font-size: var(--step-1);
+  }
+
+  .process-more {
+    margin-top: var(--space-4);
   }
 
   /* ---------- Location ---------- */
   .location {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
+    gap: var(--space-6) var(--col-gap);
   }
 
   .location address {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     font-family: var(--font-serif);
     font-style: normal;
     font-size: var(--step-2);
@@ -388,8 +425,9 @@ const years = publications.map((item) => item.year);
   .fact-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin-top: var(--space-2);
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-4);
   }
 
   .visit-facts {
@@ -405,10 +443,26 @@ const years = publications.map((item) => item.year);
     max-width: 30em;
   }
 
-  @media (min-width: 40rem) {
+  /* Label beside value only where the column is wide enough for it: the
+     single column from 40rem, and the split layout from 75rem. */
+  @media (min-width: 40rem) and (max-width: 47.99rem), (min-width: 75rem) {
     .visit-facts > div {
       grid-template-columns: 9rem 1fr;
       align-items: baseline;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .credentials dt {
+      font-size: var(--step-2);
+    }
+
+    .question-list {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .question-list li {
+      padding-block: var(--space-5) var(--space-6);
     }
   }
 
@@ -464,17 +518,7 @@ const years = publications.map((item) => item.year);
       grid-column: 7 / -1;
     }
 
-    .questions-intro {
-      grid-column: 1 / span 5;
-      position: sticky;
-      top: 7.5rem;
-      align-self: start;
-    }
-
-    .question-list {
-      grid-column: 7 / -1;
-    }
-
+    .band-head,
     .process-head {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -482,10 +526,12 @@ const years = publications.map((item) => item.year);
       align-items: end;
     }
 
+    .band-head h2,
     .process-head h2 {
       grid-column: 1 / span 6;
     }
 
+    .band-head p,
     .process-head p {
       grid-column: 7 / -1;
       margin-top: 0;

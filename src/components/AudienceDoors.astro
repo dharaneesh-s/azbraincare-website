@@ -1,4 +1,7 @@
 ---
+// The four audience pages as four cards. Each card is one link: the whole
+// card answers a tap, and an arrow says it goes somewhere. Below 600px the
+// cards become a 2-by-2 grid of titles, so all four are in reach together.
 import { audiences } from '../data/site';
 import { withBase } from '../lib/url';
 ---
@@ -6,92 +9,133 @@ import { withBase } from '../lib/url';
 <ul class="doors list-plain">
   {
     audiences.map((door) => (
-      <li class="door">
-        <h3>{door.label}</h3>
-        <p>{door.blurb}</p>
-        <a href={withBase(door.href)}>{door.linkLabel}</a>
+      <li>
+        <a class="door" href={withBase(door.href)}>
+          <h3>{door.label}</h3>
+          <p class="blurb">{door.blurb}</p>
+          <span class="go">
+            <span class="go-label">{door.linkLabel}</span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+              <path d="M4 12h15M13 6l6 6-6 6" />
+            </svg>
+          </span>
+        </a>
       </li>
     ))
   }
 </ul>
 
 <style>
-  /* Four equal doors: one ruled row, no cards. Each door is a single
-     target — the link's hit area is stretched over the whole cell. */
   .doors {
     display: grid;
-    border-top: 1px solid var(--rule-strong);
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
   }
 
   .door {
-    position: relative;
     display: flex;
     flex-direction: column;
-    padding-block: var(--space-5) var(--space-6);
-    border-bottom: 1px solid var(--rule);
+    height: 100%;
+    min-height: 5.75rem;
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color 160ms var(--ease),
+      background-color 160ms var(--ease);
   }
 
   h3 {
+    font-size: var(--step-1);
+    line-height: 1.15;
     transition: color 160ms var(--ease);
   }
 
-  p {
-    margin-block: var(--space-3) var(--space-5);
-    color: var(--text-muted);
-    max-width: 30em;
+  /* Titles only on a phone; the descriptions come in with room for them. */
+  .blurb,
+  .go-label {
+    display: none;
   }
 
-  a {
+  .go {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-3);
     margin-top: auto;
+    padding-top: var(--space-3);
+    color: var(--teal);
     font-weight: 600;
+    line-height: 1.3;
   }
 
-  a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
+  svg {
+    flex: none;
+    transition: transform 160ms var(--ease);
+  }
+
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .door:hover {
+    border-color: var(--teal);
+    color: var(--ink);
   }
 
   .door:hover h3 {
-    color: var(--teal);
+    color: var(--teal-deep);
   }
 
-  .door:has(a:focus-visible) {
-    outline: 2px solid var(--teal);
-    outline-offset: 3px;
+  .door:hover svg {
+    transform: translateX(0.25rem);
   }
 
-  .door a:focus-visible {
-    outline: none;
-  }
-
-  @media (min-width: 40rem) {
+  @media (min-width: 37.5rem) {
     .doors {
-      grid-template-columns: 1fr 1fr;
-      column-gap: var(--col-gap);
+      gap: var(--space-4);
+    }
+
+    .door {
+      padding: var(--space-5);
+    }
+
+    h3 {
+      font-size: var(--step-2);
+    }
+
+    .blurb {
+      display: block;
+      margin-block: var(--space-3) var(--space-4);
+      max-width: 30em;
+      color: var(--text-soft);
+    }
+
+    .go {
+      justify-content: space-between;
+      padding-top: 0;
+    }
+
+    .go-label {
+      display: inline;
     }
   }
 
   @media (min-width: 64rem) {
     .doors {
       grid-template-columns: repeat(4, 1fr);
-      column-gap: 0;
-      border-bottom: 1px solid var(--rule);
     }
 
     .door {
-      padding: var(--space-6) var(--space-6) var(--space-7);
-      border-bottom: 0;
-      border-left: 1px solid var(--rule);
-    }
-
-    .door:first-child {
-      padding-left: 0;
-      border-left: 0;
-    }
-
-    .door:last-child {
-      padding-right: 0;
+      padding: var(--space-5) var(--space-5) var(--space-4);
     }
   }
 </style>

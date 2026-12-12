@@ -17,16 +17,20 @@ interface Props {
   research?: boolean;
   /** Show the "request a CV" row (attorneys). */
   cv?: boolean;
+  /** The short form for pages where she is not the subject (patients,
+      physicians): face, name, "Board certified (ABPP)" and one link to the
+      About page, which has every credential and its public record. */
+  compact?: boolean;
 }
 
-const { npi = false, research = false, cv = false } = Astro.props;
+const { npi = false, research = false, cv = false, compact = false } = Astro.props;
 const { clinician } = site;
 
 const years = publications.map((item) => item.year);
 const publicationCount = countWord(publications.length, true);
 ---
 
-<div class="evaluator">
+<div class:list={['evaluator', { compact }]}>
   <figure class="face">
     <Picture
       src={clinician.portrait}
@@ -43,6 +47,16 @@ const publicationCount = countWord(publications.length, true);
   <div class="who">
     <p class="name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></p>
     <p class="role">{clinician.jobTitle}</p>
+    {
+      compact && (
+        <ul class="short list-plain">
+          <li>Board certified (ABPP)</li>
+          {npi && <li class="figures">NPI {clinician.npi}</li>}
+        </ul>
+      )
+    }
+    {
+      !compact && (
     <dl class="ruled rows">
       <div>
         <dt class="label">Board certification</dt>
@@ -59,6 +73,7 @@ const publicationCount = countWord(publications.length, true);
           <p>Licensed psychologist, {clinician.license}</p>
           <p class="verify-links">
             <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer">Verify with the {clinician.licenseBoard}</a>
+            <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
           </p>
         </dd>
       </div>
@@ -109,8 +124,10 @@ const publicationCount = countWord(publications.length, true);
         )
       }
     </dl>
+      )
+    }
     <slot />
-    <p class="more"><a class="link-line" href={withBase('/about/')}>About {clinician.shortName}</a></p>
+    <p class="more"><a class="link-line link-go" href={withBase('/about/')}>About {clinician.shortName}</a></p>
   </div>
 </div>
 
@@ -167,6 +184,16 @@ const publicationCount = countWord(publications.length, true);
 
   .more {
     margin-top: var(--space-3);
+  }
+
+  .short {
+    margin-top: var(--space-3);
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+
+  .compact .more {
+    margin-top: var(--space-2);
   }
 
   @media (min-width: 40rem) {

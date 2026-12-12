@@ -39,6 +39,9 @@ export const site = {
     credentials: 'Board certified in clinical neuropsychology, American Board of Professional Psychology',
     npi: '1851689376',
     license: 'Arizona license #4203',
+    // The number by itself, for "search for license 4203" beside the link
+    // to the board, whose website has no address for a single licensee.
+    licenseNumber: '4203',
     licensedSince: '2011',
     jobTitle: 'Clinical Neuropsychologist',
     // Public directory entry for the board certification.
