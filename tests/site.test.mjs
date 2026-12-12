@@ -880,7 +880,9 @@ test('every page loads the text-size script from <head>, and offers "Larger text
     assert.equal(early.length, 1, `${route} should load /text-size.js once, in <head>`);
     assert.doesNotMatch(early[0], /\s(defer|async|type="module")/, `${route}: the text-size script must run before first paint`);
     const buttons = tags(html, 'button').filter((t) => /\sdata-text-size/.test(t));
-    assert.equal(buttons.length, 2, `${route} should offer "Larger text" in the audience row, and as "AA" in the bar for small screens`);
+    assert.equal(buttons.length, 3, `${route} should offer "Larger text" in the audience row, as "AA" in the bar for small screens, and spelled out in the phone menu`);
+    const menu = html.match(/<nav id="site-menu"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    assert.match(menu, /data-text-size[\s\S]*?>Larger text</, `${route}: the phone menu does not spell out "Larger text"`);
     // The small one shows "AA" only; its name is still "Larger text".
     const compact = html.match(/<button[^>]*class="[^"]*\bcompact\b[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
     assert.match(compact, /\sdata-text-size/, `${route}: the bar has no compact "Larger text" button`);
@@ -1292,11 +1294,14 @@ test('focus ring: 2.5px of ink, 3px off the control, aqua on the ink grounds, an
 
 // ---------- Design round 3 ----------
 
-test('home: the audience cards come before the portrait in the source, with short descriptions', () => {
+test('home: the clinician comes before the audience cards in the source, with short descriptions', () => {
   const html = page('/').html;
   const hero = html.match(/<section class="hero[\s\S]*?<\/section>/)?.[0] ?? '';
   const [textAt, doorsAt, portraitAt] = ['class="hero-text', 'class="hero-doors', 'class="hero-portrait'].map((mark) => hero.indexOf(mark));
-  assert.ok(textAt > -1 && doorsAt > textAt && portraitAt > doorsAt, 'the hero should read: text, audience cards, portrait');
+  // Home redesign: a worried visitor meets the clinician before choosing a route.
+  assert.ok(textAt > -1 && portraitAt > textAt && doorsAt > portraitAt, 'the hero should read: text, portrait, audience cards');
+  assert.doesNotMatch(hero, /href="tel:/, 'the hero repeats the header\'s call button');
+  assert.match(hero, /Barrow Neurological Institute/, 'the hero does not name the training at Barrow');
   const blurbs = (hero.match(/<p class="blurb[^>]*>([\s\S]*?)<\/p>/g) ?? []).map((p) => text(p).trim());
   assert.equal(blurbs.length, 4);
   for (const blurb of blurbs) {

@@ -91,6 +91,11 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
           }
         </ul>
       </div>
+      {/* On a phone the bar's "AA" button has no room for words; the menu
+          spells the same control out. Both buttons share one setting. */}
+      <div class="menu-text-size">
+        <TextSizeToggle />
+      </div>
     </nav>
   </div>
 </header>
@@ -417,9 +422,23 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 
   /* The audience row is on screen from 768px: the menu then holds only the
      practice links, and "Larger text" is in the row, not the bar. */
+  /* From 768px "Larger text" is in the row, not the bar. The row scrolls
+     away with the page, so on a tablet the menu keeps the four audience
+     links too; from 64rem the menu is the inline bar and holds only the
+     practice pages. */
+  .menu-text-size {
+    margin-top: var(--space-5);
+  }
+
   @media (min-width: 48rem) {
-    .menu-audiences,
-    .actions :global(.text-toggle) {
+    .actions :global(.text-toggle),
+    .menu-text-size {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .menu-audiences {
       display: none;
     }
 

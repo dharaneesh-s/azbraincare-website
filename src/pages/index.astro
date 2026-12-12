@@ -36,31 +36,24 @@ const years = publications.map((item) => item.year);
         </p>
         <p class="hero-practice">
           {site.name} is the practice of {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>. She
-          evaluates and treats adolescents, adults and seniors with conditions that affect memory, attention, thinking
-          and&nbsp;behavior.
+          trained at Barrow Neurological Institute in Phoenix, has 15 years of experience, and evaluates and treats
+          adolescents, adults and&nbsp;seniors.
         </p>
         <div class="button-row">
-          <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
-          <a class="button button--quiet" href={withBase('/patients/')}>What to expect at a visit</a>
+          <a class="button button--quiet" href={withBase('/evaluations/#process')}>How an evaluation works</a>
         </div>
       </div>
 
-      {/* The four audience pages come before the portrait in the source, and
-          on the screen at every width: under the buttons on a phone or a
-          tablet, and in the left-hand column, with the portrait to their
-          right, on a wide screen. What is read, what Tab reaches and what is
-          seen are in one order. */}
-      <div class="hero-doors">
-        <h2 id="doors-heading" class="doors-heading">Start with the page written for you</h2>
-        <AudienceDoors />
-      </div>
-
+      {/* One order at every width, the order of the source: the practice, the
+          clinician, then the four audience pages. A worried visitor meets the
+          person before choosing a route; what is read, what Tab reaches and
+          what is seen stay in one order. */}
       <figure class="hero-portrait">
         <Picture
           src={clinician.portrait}
           formats={['avif', 'webp']}
           widths={[160, 320, 480, 640]}
-          sizes="(min-width: 64rem) 18rem, 5rem"
+          sizes="(min-width: 64rem) 17rem, 5rem"
           width={800}
           height={1000}
           fit="cover"
@@ -77,6 +70,11 @@ const years = publications.map((item) => item.year);
           </a>
         </figcaption>
       </figure>
+
+      <div class="hero-doors">
+        <h2 id="doors-heading" class="doors-heading">Start with the page written for you</h2>
+        <AudienceDoors />
+      </div>
     </div>
   </section>
 
@@ -213,17 +211,13 @@ const years = publications.map((item) => item.year);
 
 <style>
   /* ---------- Hero ----------
-     One order at every width, the order of the source: headline, lede, the
-     practice in a sentence, two buttons, the four audience cards, then the
-     clinician. Below 64rem that is one column, and the clinician is a
-     byline: her portrait small, her name, and the link that verifies the
-     certification. From 64rem the headline and lede run across the top; under
-     them the left-hand column holds the sentence, the buttons and the cards,
-     and the right-hand column her portrait, large. Left column, then right:
-     the cards are still met before the portrait's link. The hero is short
-     enough that a 1440 by 900 screen shows all four cards. */
+     Source order everywhere: headline, lede, the practice in a sentence, one
+     button, the clinician, the four audience cards. Below 64rem that is one
+     column and the clinician is a byline (small portrait, name, the link that
+     verifies the certification). From 64rem the text and the portrait sit
+     side by side, tops aligned, and the four cards run in one row beneath. */
   .hero {
-    padding-block: clamp(1.25rem, 0.9rem + 1.5vw, 1.75rem) var(--section-y);
+    padding-block: clamp(1.25rem, 0.75rem + 1.2vw, 2rem) var(--section-y);
   }
 
   .hero-grid {
@@ -232,21 +226,23 @@ const years = publications.map((item) => item.year);
   }
 
   .hero h1 {
-    font-size: min(var(--step-4), 11.25vw * var(--text-scale));
+    font-size: min(var(--step-4), 9.4vw * var(--text-scale));
+    line-height: 1.04;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
   }
 
   .hero .lede {
-    margin-top: clamp(0.75rem, 0.6rem + 0.7vw, 1.25rem);
+    margin-top: var(--space-3);
     font-family: var(--font-serif);
-    font-size: var(--step-2);
-    line-height: 1.3;
-    letter-spacing: -0.008em;
-    max-width: 24em;
+    font-size: var(--step-1);
+    line-height: 1.35;
+    max-width: 30em;
   }
 
   .hero-practice {
     margin-top: var(--space-3);
-    max-width: 34em;
+    max-width: 36em;
     color: var(--text-soft);
   }
 
@@ -261,12 +257,12 @@ const years = publications.map((item) => item.year);
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
     align-items: center;
-    padding-top: var(--space-4);
+    padding-block: var(--space-4) 0;
     border-top: 1px solid var(--rule-strong);
   }
 
   .hero-portrait :global(picture) {
-    flex: 0 0 5rem;
+    flex: 0 0 4.5rem;
   }
 
   .hero-portrait :global(img) {
@@ -298,17 +294,11 @@ const years = publications.map((item) => item.year);
     font-weight: 600;
   }
 
-  @media (max-width: 30rem) {
-    .hero .button-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-  }
-
   /* ---------- Doors ---------- */
   .doors-heading {
     margin-bottom: var(--space-3);
-    font-size: var(--step-2);
+    font-size: var(--step-1);
+    line-height: 1.25;
   }
 
   /* ---------- Clinician ---------- */
@@ -446,60 +436,44 @@ const years = publications.map((item) => item.year);
   @media (min-width: 64rem) {
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      grid-template-rows: auto auto auto auto 1fr;
-      row-gap: 0;
+      row-gap: clamp(1.75rem, 0.5rem + 1.6vw, 2.5rem);
       align-items: start;
     }
 
-    /* The text block gives its four parts to the grid. */
     .hero-text {
-      display: contents;
-    }
-
-    .hero h1,
-    .hero .lede {
-      grid-column: 1 / -1;
-    }
-
-    .hero h1 {
+      grid-column: 1 / span 8;
       grid-row: 1;
     }
 
+    .hero h1 {
+      font-size: clamp(2.75rem, 1.1rem + 2.75vw * var(--text-scale), 4rem);
+    }
+
     .hero .lede {
-      grid-row: 2;
-      max-width: none;
-    }
-
-    .hero-practice,
-    .hero .button-row,
-    .hero-doors {
-      grid-column: 1 / span 8;
-    }
-
-    .hero-practice {
-      grid-row: 3;
-      margin-top: var(--space-5);
+      margin-top: var(--space-4);
     }
 
     .hero .button-row {
-      grid-row: 4;
-    }
-
-    .hero-doors {
-      grid-row: 5;
       margin-top: var(--space-5);
     }
 
     .hero-portrait {
       grid-column: 9 / -1;
-      grid-row: 3 / span 3;
+      grid-row: 1;
       justify-self: end;
       display: block;
       width: 100%;
-      max-width: 18rem;
-      margin-top: var(--space-5);
+      max-width: 16rem;
       padding-top: 0;
       border-top: 0;
+    }
+
+    /* A square crop from the top of the portrait keeps the face and lets the
+       four cards reach the first screen of a laptop. */
+    .hero-portrait :global(img) {
+      aspect-ratio: 1;
+      object-fit: cover;
+      object-position: 50% 12%;
     }
 
     .hero-portrait figcaption {
@@ -508,10 +482,31 @@ const years = publications.map((item) => item.year);
       border-top: 1px solid var(--rule-strong);
     }
 
+    .hero-doors {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    /* Two by two on a small laptop; from 75rem, four routes in one row. */
+    .hero-doors :global(.doors) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Titles share one line across the row, whatever the length of the
+       line under them. */
+    .hero-doors :global(.door) {
+      align-content: start;
+    }
+
+    .hero-doors :global(.door h3) {
+      font-size: var(--step-1);
+    }
+
     .location {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       align-items: center;
     }
+
 
     .location-map {
       grid-column: 1 / span 5;
@@ -540,6 +535,13 @@ const years = publications.map((item) => item.year);
     .process-head p {
       grid-column: 7 / -1;
       margin-top: 0;
+    }
+  }
+
+  /* After the 64rem rules, so it wins: from 75rem the four routes run in one row. */
+  @media (min-width: 75rem) {
+    .hero-doors :global(.doors) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 </style>

@@ -1,10 +1,9 @@
 ---
 // The four audience pages as four cards. Each card is one link: the whole
-// card answers a tap, and an arrow says it goes somewhere. On a phone they
-// are one column, each with its title, its line of description and the
-// arrow. On a tablet they are two by two, with the link's longer name along
-// the foot of each card. On a desktop they are two by two again, in the
-// hero's left-hand column beside the portrait, drawn as on a phone.
+// card answers a tap, and an arrow says it goes somewhere. Every card is a
+// title, one line of description and the arrow: one column on a phone, two
+// by two from 600px, and (set by the home page) four in a row from 1200px.
+// The link's longer name (linkLabel) is not shown: the title says it.
 import { audiences } from '../data/site';
 import { withBase } from '../lib/url';
 ---
@@ -118,31 +117,9 @@ import { withBase } from '../lib/url';
     }
   }
 
-  @media (min-width: 37.5rem) and (max-width: 63.99rem) {
+  @media (min-width: 37.5rem) {
     .doors {
       gap: var(--space-4);
-    }
-
-    .door {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: var(--space-5);
-    }
-
-    .blurb {
-      margin-block: var(--space-3) var(--space-4);
-      max-width: 30em;
-    }
-
-    .go {
-      justify-content: space-between;
-      gap: var(--space-3);
-      margin-top: auto;
-    }
-
-    .go-label {
-      display: inline;
     }
   }
 </style>

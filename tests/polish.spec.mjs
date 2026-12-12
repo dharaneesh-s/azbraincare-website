@@ -890,16 +890,18 @@ test('"Larger text" enlarges the headings on a phone too, and long words still f
   }
 });
 
-test('on a phone the home page gives the four audience cards before the clinician', async ({ page }, testInfo) => {
+test('on a phone the home page introduces the clinician, then the four audience cards', async ({ page }, testInfo) => {
   test.skip(!isMobile(testInfo), 'mobile viewport only');
   await page.goto('/');
   await page.evaluate(() => document.fonts.ready);
   const top = (selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
-  const order = [await top('h1'), await top('.hero a.button[href^="tel:"]'), await top('#doors-heading'), await top('.doors > li:first-child'), await top('.doors > li:last-child'), await top('.hero-portrait')];
+  const order = [await top('h1'), await top('.hero .button-row'), await top('.hero-portrait'), await top('#doors-heading'), await top('.doors > li:first-child'), await top('.doors > li:last-child')];
   expect([...order].sort((a, b) => a - b)).toEqual(order);
-  await expect(page.locator('.hero a.button', { hasText: 'What to expect at a visit' })).toBeVisible();
-  // The cards start within the second screen.
-  expect(order[3]).toBeLessThan(2 * 844);
+  await expect(page.locator('.hero a.button', { hasText: 'How an evaluation works' })).toBeVisible();
+  // The header carries the call button; the hero does not repeat it.
+  expect(await page.locator('.hero a[href^="tel:"]').count()).toBe(0);
+  // The cards start within the first screen and a half.
+  expect(order[4]).toBeLessThan(1.5 * 844);
 });
 
 test('at 1440 by 900 the home page shows each card\u2019s description starting in the first screen', async ({ page }, testInfo) => {
@@ -980,17 +982,17 @@ test('treatment: the three service titles are each one line at 1440px', async ({
 
 test('home: what Tab reaches, what is read and what is seen are in one order, on a phone, a tablet and a desktop', async ({ browser }, testInfo) => {
   test.skip(isMobile(testInfo), 'sets its own viewports');
-  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]]) {
     const context = await browser.newContext({ viewport: { width, height } });
     const page = await context.newPage();
     await page.goto('http://localhost:4321/');
     await page.evaluate(() => document.fonts.ready);
-    // In the source: text, cards, portrait.
-    expect(await page.evaluate(() => Boolean(document.querySelector('.hero-doors').compareDocumentPosition(document.querySelector('.hero-portrait')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-    // With the keyboard: the two buttons, the four cards, then the link under the portrait.
-    await page.locator('.hero a.button[href^="tel:"]').focus();
-    const reached = ['call'];
-    for (let press = 0; press < 6; press += 1) {
+    // In the source: text, portrait, cards.
+    expect(await page.evaluate(() => Boolean(document.querySelector('.hero-portrait').compareDocumentPosition(document.querySelector('.hero-doors')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    // With the keyboard: the button, the link under the portrait, then the four cards.
+    await page.locator('.hero .button-row a.button').focus();
+    const reached = ['button'];
+    for (let press = 0; press < 5; press += 1) {
       await page.keyboard.press('Tab');
       reached.push(await page.evaluate(() => {
         const el = document.activeElement;
@@ -999,20 +1001,18 @@ test('home: what Tab reaches, what is read and what is seen are in one order, on
         return el.textContent.trim();
       }));
     }
-    expect(reached, `${width}px: Tab order`).toEqual(['call', 'What to expect at a visit', 'Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC', 'verify']);
-    // On the screen: every card starts above the portrait's link, and is wholly above it or wholly to its left.
+    expect(reached, `${width}px: Tab order`).toEqual(['button', 'verify', 'Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']);
+    // On the screen: the portrait's link sits above every card.
     const seen = await page.evaluate(() => {
-      const box = (el) => el.getBoundingClientRect();
-      const verify = box(document.querySelector('.hero-portrait .caption-verify'));
-      const buttons = box(document.querySelector('.hero .button-row'));
-      return [...document.querySelectorAll('.door')].map((door) => ({ before: box(door).top < verify.top && (box(door).bottom <= verify.top || box(door).right <= verify.left), afterButtons: box(door).top >= buttons.bottom }));
+      const verify = document.querySelector('.hero-portrait .caption-verify').getBoundingClientRect();
+      return [...document.querySelectorAll('.door')].map((door) => door.getBoundingClientRect().top >= verify.bottom);
     });
-    for (const door of seen) expect(door, `${width}px: a card is out of visual order`).toEqual({ before: true, afterButtons: true });
+    for (const below of seen) expect(below, `${width}px: a card is above the portrait's link`).toBe(true);
     await context.close();
   }
 });
 
-test('home at 1440 by 900: all four audience cards are whole in the first screen, beside the large portrait', async ({ page }, testInfo) => {
+test('home at 1440 by 900: all four audience cards are whole in the first screen, in one row under the text and portrait', async ({ page }, testInfo) => {
   test.skip(isMobile(testInfo), 'desktop project only');
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
@@ -1020,12 +1020,16 @@ test('home at 1440 by 900: all four audience cards are whole in the first screen
   const doors = await page.locator('.door').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
   expect(doors.length).toBe(4);
   for (const door of doors) expect(door.bottom).toBeLessThanOrEqual(900);
+  expect(new Set(doors.map((door) => Math.round(door.top))).size, 'the four cards are not in one row').toBe(1);
+  // The portrait sits beside the headline, tops aligned within a line.
   const portrait = await page.locator('.hero-portrait img').boundingBox();
+  const heading = await page.locator('.hero h1').boundingBox();
   expect(portrait.width).toBeGreaterThanOrEqual(240);
-  expect(portrait.x).toBeGreaterThan(Math.max(...doors.map((door) => door.right)));
-  // Type is not made smaller to get there.
-  expect(await page.locator('.door h3').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(29);
-  expect(await page.locator('.door .blurb').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17.5);
+  expect(portrait.x).toBeGreaterThan(heading.x + heading.width);
+  expect(Math.abs(portrait.y - heading.y)).toBeLessThanOrEqual(24);
+  // Readable type in the cards.
+  expect(await page.locator('.door h3').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(22);
+  expect(await page.locator('.door .blurb').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17);
 });
 
 test('home on a phone: the four audience cards end within a screen and a half', async ({ page }, testInfo) => {
@@ -1034,8 +1038,8 @@ test('home on a phone: the four audience cards end within a screen and a half', 
   await page.evaluate(() => document.fonts.ready);
   const last = await page.locator('.doors > li').last().boundingBox();
   expect(last.y + last.height).toBeLessThanOrEqual(1.5 * 844);
-  const first = await page.locator('.doors > li').first().boundingBox();
-  expect(first.y + first.height, 'the first card is whole in the first screen').toBeLessThanOrEqual(844);
+  const first = await page.locator('.doors > li h3').first().boundingBox();
+  expect(first.y + first.height, 'the first card\'s title is in the first screen').toBeLessThanOrEqual(844);
 });
 
 test('section headings stay at the top left: no heading is pushed down beside its introduction', async ({ page }, testInfo) => {
