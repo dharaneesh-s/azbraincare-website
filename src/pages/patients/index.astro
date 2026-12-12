@@ -11,8 +11,10 @@ import Icon from '../../components/Icon.astro';
 import DirectionsActions from '../../components/DirectionsActions.astro';
 import GettingHere from '../../components/GettingHere.astro';
 import PrintSheet from '../../components/PrintSheet.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
 import LocationMap from '../../components/LocationMap.astro';
-import { site } from '../../data/site';
+import { site, scheduling, insurancePlans, privatePay, whatToBring } from '../../data/site';
+import { countWord } from '../../lib/words';
 import { withBase } from '../../lib/url';
 
 const { clinician, address } = site;
@@ -36,6 +38,7 @@ const visit = [
     body: [
       'You take standardized tests, one at a time. Some are spoken questions. Some use paper and pencil. Some are on a computer. Some use hands-on materials such as blocks and puzzles.',
       'The tests look at skills such as memory, attention, language and problem solving. Some parts will feel easy and others hard. That is expected. There is nothing to study for.',
+      'You can take a break when you need one. Nothing is medical or invasive. Just do your best.',
     ],
   },
   {
@@ -43,41 +46,49 @@ const visit = [
     title: 'A report and a feedback session',
     body: [
       `${clinician.shortName} interprets your results and writes a report.`,
-      'Then you meet for a feedback session. You go through the findings and the recommendations together. Your family can come if you wish.',
+      'Then you meet for a feedback session. She explains the results, answers your questions and goes through the recommendations with you. You get your own copy of the report. Your family can come if you wish.',
     ],
   },
 ];
 
-const bring: { item: string; detail?: string }[] = [
-  { item: 'Photo ID' },
-  { item: 'Insurance card' },
-  { item: 'A list of your medications', detail: 'The names and doses of everything you take now.' },
-  { item: 'Glasses and hearing aids', detail: 'If you use them, you will need them for the tests.' },
-  {
-    item: 'Prior records and reports',
-    detail: 'Reports from any earlier testing. Medical or school records that relate to your visit. Bring them if you have them.',
-  },
-];
+// One list, from site.ts: the evaluations page and the visit sheet use it too.
+const bring = whatToBring;
 
-const insurance = 'We work with many insurance plans; please call to verify your coverage.';
-const insuranceCard = 'Have your insurance card with you when you call. The office will check your coverage with you.';
+const insurance = `${site.name} accepts the ${countWord(insurancePlans.length)} plans listed here.`;
+const insuranceCheck = `Once your referral arrives, the office checks your coverage and reads your records. Allow ${scheduling.review} for this.`;
 
 // The one summary at the top of the page. Each line repeats a fact stated in
-// full further down, and none is said twice here. Nothing names an insurance
-// plan, a fee or a referral rule: those are for the owner to confirm.
+// full further down, and none is said twice here. No fee is stated.
 const glance = {
   lead: `You talk with ${clinician.shortName}. Then you take tests of memory, attention and thinking. Later you meet again to go through the results.`,
   facts: [
-    { term: 'How long', detail: 'Usually four to six hours' },
+    { term: 'How long', detail: `Usually ${site.duration}` },
     { term: 'Who', detail: `Age ${site.minAge} and older` },
+    { term: 'Referral', detail: 'Needed, from your doctor' },
     { term: 'Arrive', detail: '15–20 minutes early' },
-    { term: 'Insurance', detail: 'Call to check your coverage' },
   ],
   foot: {
     term: 'What to bring',
     detail: 'Photo ID, your insurance card, a list of your medications, and your glasses or hearing aids.',
   },
 };
+
+// How an appointment is made, from the doctor's overview. The wait is
+// written once, in site.ts.
+const steps = [
+  {
+    title: 'Your doctor sends a referral',
+    body: `A referral is needed for a clinical evaluation. It can come from ${scheduling.referralFrom}. Your doctor faxes it to the office with your medical records, your personal details and your insurance information.`,
+  },
+  {
+    title: 'The office checks the details',
+    body: `Allow ${scheduling.review} for the office to check your insurance and read your records.`,
+  },
+  {
+    title: 'You get an appointment',
+    body: `Appointments are currently about ${scheduling.wait} away. You can ask to be put on the cancellation list, in case an earlier time opens up.`,
+  },
+];
 
 // For the person making the arrangements. Each line is listed in
 // docs/content-confirmation.md for the owner to confirm.
@@ -87,12 +98,12 @@ const arranging: { id?: string; title: string; body: string }[] = [
     body: 'You are welcome to call with questions. You can also arrange a visit for a family member. The office will need their permission before it can discuss their health information with you.',
   },
   {
-    title: 'Whether a referral is needed',
-    body: 'This can depend on the insurance plan. Ask when you call. Have the insurance card with you.',
+    title: 'A referral is needed',
+    body: 'Ask the patient’s doctor to fax a referral to the office. The office cannot schedule a clinical evaluation without one.',
   },
   {
     title: 'Plan for most of the day',
-    body: 'An evaluation usually takes four to six hours. When you schedule, ask whether you should stay. Ask how breaks and lunch are handled.',
+    body: `An evaluation usually takes ${site.duration}, and is sometimes split over more than one visit. Breaks are available as needed. When you schedule, ask whether you should stay, and how lunch is handled.`,
   },
   {
     id: 'family',
@@ -106,6 +117,7 @@ const arranging: { id?: string; title: string; body: string }[] = [
 ];
 
 const sections = [
+  { label: 'Making an appointment', href: '#scheduling' },
   { label: 'What happens', href: '#first-visit' },
   { label: 'What to bring', href: '#what-to-bring' },
   { label: 'For family', href: '#arranging' },
@@ -137,15 +149,32 @@ const sections = [
 
   <PageNav items={sections} />
 
-  <Section id="first-visit">
+  <Section id="scheduling">
+    <div class="reference">
+      <div class="reference-head">
+        <h2>Making an appointment</h2>
+        <p>
+          A clinical evaluation needs a referral from your doctor. This is how an appointment is made. The fax number for referrals is{' '}
+          <span class="nowrap">{site.fax.display}</span>.
+        </p>
+      </div>
+      <div class="reference-body">
+        <ProcessSteps steps={steps} />
+      </div>
+    </div>
+  </Section>
+
+  <Section id="first-visit" tone="stone">
     <div class="split">
       <div class="split-head">
         <h2>What happens at the visit</h2>
         <p>
-          An evaluation usually takes four to six hours. It can be shorter. It can also be spread over more than one
-          appointment.
+          An evaluation usually takes {site.duration}. Sometimes it is split over more than one visit.
         </p>
         <p><a class="link-line link-go" href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
+        <p>
+          <a class="link-line link-go" href={withBase('/evaluations/#limits')}>What testing can show, and what it cannot</a>
+        </p>
       </div>
       <div class="split-body">
         <ol class="visit list-plain">
@@ -167,7 +196,7 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="clinician" tone="stone">
+  <Section id="clinician">
     <div class="split">
       <div class="split-head">
         <h2>Who you will meet</h2>
@@ -179,11 +208,11 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="what-to-bring">
+  <Section id="what-to-bring" tone="stone">
     <div class="reference">
       <div class="reference-head">
         <h2>What to bring</h2>
-        <p>If you cannot find earlier records, come anyway. Bring what you have.</p>
+        <p>Your doctor sends your medical records with the referral. On the day, bring these.</p>
       </div>
       <ul class="reference-body reference-list bring list-plain">
         {
@@ -262,7 +291,18 @@ const sections = [
       </div>
       <div class="split-body insurance">
         <p class="statement">{insurance}</p>
-        <p>{insuranceCard}</p>
+        <ul class="ruled list-plain plans">
+          {
+            insurancePlans.map((plan) => (
+              <li>
+                <span class="plan">{plan.name}</span>
+                {plan.note && <span class="note">{plan.note}</span>}
+              </li>
+            ))
+          }
+        </ul>
+        <p>{privatePay}</p>
+        <p>{insuranceCheck}</p>
         <p>
           <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
         </p>
@@ -284,8 +324,8 @@ const sections = [
           <summary>How long will the evaluation take?</summary>
           <div class="answer">
             <p>
-              Usually four to six hours. A brief screening can take as little as an hour. A comprehensive evaluation
-              may be spread over more than one appointment.
+              Usually {site.duration}. Sometimes it is split over more than one visit. You can take breaks as you need
+              them.
             </p>
             <p><a class="link-line link-go" href={withBase('/evaluations/#process')}>How an evaluation works</a></p>
           </div>
@@ -314,8 +354,8 @@ const sections = [
           <div class="answer">
             <p>
               After testing, {clinician.shortName} interprets your results and writes a report. Then you meet for a
-              feedback session. You go through the findings and the recommendations together. For current timing,
-              please call the office.
+              feedback session. She explains the results, answers your questions and goes through the
+              recommendations. You get your own copy of the report. For current timing, please call the office.
             </p>
           </div>
         </details>
@@ -323,29 +363,24 @@ const sections = [
           <summary>Who will see my report?</summary>
           <div class="answer">
             <p>
-              With your permission, the report is shared with the doctor or other professional who referred you. It
-              is also shared with other health care providers involved in your care.
+              The report is shared with the doctor who referred you. It is also shared with any other people or
+              doctors you ask us to send it to.
             </p>
           </div>
         </details>
         <details class="disclosure">
           <summary>Will my insurance cover the evaluation?</summary>
           <div class="answer">
-            <p>{insurance}</p>
-            <p>{insuranceCard}</p>
+            <p>{insurance} {privatePay}</p>
+            <p><a class="link-line link-go" href="#insurance">The plans we accept</a></p>
           </div>
         </details>
         <details class="disclosure">
-          <summary>How is this different from a school evaluation?</summary>
+          <summary>How soon can I be seen?</summary>
           <div class="answer">
             <p>
-              A school evaluation asks whether a student has a problem with academic skills. A neuropsychological
-              evaluation asks why.
-            </p>
-            <p>
-              <a class="link-line link-go" href={withBase('/evaluations/#school')}>
-                School and neuropsychological evaluations compared
-              </a>
+              Appointments are currently about {scheduling.wait} away. Ask to be put on the cancellation list, in case
+              an earlier time opens up.
             </p>
           </div>
         </details>
@@ -359,7 +394,7 @@ const sections = [
 
   <CtaBand
     heading="Questions before your visit"
-    body="Call the office about scheduling, insurance or anything on this page. If you email, tell us who you are and how to reach you."
+    body="Call the office about scheduling, insurance or anything on this page. If you reach voicemail, leave your name, your number and the reason for your call, so the office can call you back. If you email, tell us who you are and how to reach you."
   />
 
   {/* Printing this page gives this sheet and nothing else: one page to put
@@ -398,7 +433,7 @@ const sections = [
           </div>
           <div>
             <dt>How long</dt>
-            <dd>An evaluation usually takes four to six hours.</dd>
+            <dd>An evaluation usually takes {site.duration}.</dd>
           </div>
         </dl>
       </div>
@@ -517,7 +552,27 @@ const sections = [
     text-wrap: balance;
   }
 
-  .insurance p + p {
+  .plans {
+    margin-top: var(--space-5);
+    max-width: 34em;
+  }
+
+  .plans li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-3);
+  }
+
+  .plan {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+  }
+
+  .insurance p + p,
+  .plans + p {
     margin-top: var(--space-4);
     max-width: 34em;
   }

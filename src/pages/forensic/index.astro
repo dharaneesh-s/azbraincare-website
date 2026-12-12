@@ -16,16 +16,17 @@ const { clinician } = site;
 // There is no earlier source text for this page. Everything here is written
 // in neutral professional terms; each statement that implies a practice
 // policy is listed in docs/content-confirmation.md for the owner to confirm.
+// The types of forensic evaluation, as the doctor's overview lists them
+// (December 2026).
 const matters = [
-  {
-    name: 'Personal injury and brain injury claims',
-    detail:
-      'Whether, and how far, an injury has affected a person’s thinking, mood or behavior, and what that means for daily life and work.',
-  },
-  {
-    name: 'Questions of cognitive capacity',
-    detail: 'Whether a person has the cognitive abilities a particular decision or task calls for.',
-  },
+  'Medical malpractice',
+  'Fitness for duty',
+  'Health professional licensing boards',
+  'Guardianship and conservatorship',
+  'Testamentary capacity',
+  'Vulnerable adults and undue influence',
+  'Workers’ compensation',
+  'Disability evaluations',
 ];
 
 const components = [
@@ -55,13 +56,13 @@ const retain = [
   },
   {
     title: 'Engagement terms',
-    body: 'Scope, timing and engagement terms are discussed directly with the office. Fees and availability are confirmed when you call.',
+    body: 'Scope, timing and engagement terms are discussed directly with the office. Forensic evaluations are not covered by health insurance. Fees and availability are confirmed when you call.',
   },
 ];
 
 const records = [
   { name: 'Medical records', detail: 'Before and after the event in question, including imaging reports.' },
-  { name: 'Educational records', detail: 'Transcripts, testing and school evaluations.' },
+  { name: 'Educational records', detail: 'Transcripts and other academic records.' },
   { name: 'Employment records', detail: 'Job descriptions, performance reviews and attendance.' },
   { name: 'Prior testing', detail: 'Earlier psychological or neuropsychological evaluations.' },
   { name: 'Deposition transcripts', detail: 'As relevant to the questions asked.' },
@@ -134,7 +135,10 @@ const sections = [
     <div class="reference">
       <div class="reference-head">
         <h2>How to retain</h2>
-        <p>Retention begins with a call or an email to the office.</p>
+        <p>
+          Retention begins with a call or an email to the office. {clinician.shortName} works directly with attorneys
+          on the case and the evaluation.
+        </p>
       </div>
       <div class="reference-body">
         <ProcessSteps steps={retain} />
@@ -180,20 +184,12 @@ const sections = [
       </div>
       <div class="reference-body reference-pair">
         <div>
-          <h3 class="label list-label">Examples of matters</h3>
-          <dl class="ruled rows">
-            {
-              matters.map((item) => (
-                <div>
-                  <dt>{item.name}</dt>
-                  <dd>{item.detail}</dd>
-                </div>
-              ))
-            }
-          </dl>
+          <h3 class="label list-label">Types of evaluation</h3>
+          <ul class="ruled rows matters list-plain">
+            {matters.map((item) => <li>{item}</li>)}
+          </ul>
           <p class="note scope-note">
-            The matters listed are examples. Call the office to ask whether a particular matter is one the practice can
-            accept.
+            Call the office to ask whether a particular matter is one the practice can accept.
           </p>
         </div>
         <div>
@@ -321,6 +317,13 @@ const sections = [
     margin-bottom: var(--space-3);
     font-family: var(--font-sans);
     letter-spacing: 0;
+  }
+
+  .matters li {
+    padding-block: var(--space-3);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.25;
   }
 
   .rows dt {

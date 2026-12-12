@@ -5,7 +5,7 @@ import Section from '../../components/Section.astro';
 import PrivacyNote from '../../components/PrivacyNote.astro';
 import EmergencyNotice from '../../components/EmergencyNotice.astro';
 import LocationMap from '../../components/LocationMap.astro';
-import { site } from '../../data/site';
+import { site, scheduling } from '../../data/site';
 import { clinicSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
 import Icon from '../../components/Icon.astro';
@@ -17,7 +17,7 @@ const { address } = site;
 const routes = [
   {
     who: 'Patients and families',
-    how: 'Call the office to make an appointment or to ask about a visit.',
+    how: `A clinical evaluation needs a referral from your doctor. Appointments are currently about ${scheduling.wait} away. Call with any question about a visit.`,
     href: '/patients/',
     link: 'Before your first visit',
   },
@@ -51,7 +51,7 @@ const routes = [
   <PageHero
     eyebrow="Contact"
     title="Contact and directions"
-    lede={`Call the office to make an appointment or to ask a question. ${site.name} is at ${address.street} in ${address.city}, and the office is open ${site.hoursProse}.`}
+    lede={`Call the office with a question or about an appointment. ${site.name} is at ${address.street} in ${address.city}, and the office is open ${site.hoursProse}.`}
   />
 
   <Section id="reach">
@@ -75,9 +75,23 @@ const routes = [
       <div>
         <dt class="label"><Icon name="clock" />Office hours</dt>
         <dd class="hours">{site.hours}</dd>
-        <dd class="note">Messages left outside these hours are returned when the office reopens.</dd>
       </div>
     </dl>
+    {/* From the doctor's overview: no automated system, and a call that
+        leaves no voicemail cannot be returned. */}
+    <div class="replies">
+      <h3 class="label">When you call or write</h3>
+      <ul class="ruled list-plain">
+        <li>
+          The office does not use an automated system. Please allow {site.replyTime} for a reply, so the team can
+          answer your request fully.
+        </li>
+        <li>
+          If you reach voicemail, leave a message with your name, how to reach you and the reason for your call.
+          Without a voicemail, the office cannot call you back.
+        </li>
+      </ul>
+    </div>
   </Section>
 
   <Section id="directions" tone="stone">
@@ -217,6 +231,20 @@ const routes = [
   .reach :global(.privacy-note) {
     margin-top: var(--space-2);
     max-width: 24em;
+  }
+
+  .replies {
+    margin-top: var(--space-6);
+  }
+
+  .replies .label {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+  }
+
+  .replies li {
+    max-width: 40em;
   }
 
   /* ---------- Who to contact ---------- */

@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
-import { site, team } from '../../data/site';
+import { site, team, teamNote } from '../../data/site';
 import { publications, pubmedUrl } from '../../data/publications';
 import { personSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
@@ -78,15 +78,16 @@ const interests = [
       </div>
       <div class="split-body flow measure bio">
         <p>
-          {clinician.shortName} is a clinical neuropsychologist with 15 years of experience in neuropsychological
+          {clinician.shortName} is a clinical neuropsychologist with almost 20 years of experience in neuropsychological
           evaluation, neurorehabilitation, cognitive retraining and psychotherapy for people with neurological
-          conditions.
+          conditions and dementias.
         </p>
         <p>
           She completed her internship and postdoctoral residency in clinical neuropsychology at Barrow Neurological
-          Institute, St. Joseph’s Hospital and Medical Center, in Phoenix. She went on to serve as a faculty
-          neuropsychologist at Barrow’s Center for Transitional Neuro-Rehabilitation.
+          Institute, St. Joseph’s Hospital and Medical Center, in Phoenix. She then served for more than 10&nbsp;years as a
+          faculty neuropsychologist at Barrow’s Center for Transitional Neuro-Rehabilitation.
         </p>
+        <p>Her expertise is in clinical, aerospace and forensic neuropsychological evaluation.</p>
         <p>
           At {site.name} she sees adolescents aged {site.minAge} and older, adults and seniors. The practice offers{' '}
           <a href={withBase('/evaluations/')}>neuropsychological evaluation</a>,{' '}
@@ -98,6 +99,9 @@ const interests = [
     </div>
   </Section>
 
+  {/* Secondary to the clinician: names in the serif, roles in the sans,
+      ruled like the rest of the page. A name and a role make a whole entry;
+      a degree, a bio or a note is added only when the clinic confirms it. */}
   {
     team.length > 0 && (
       <Section id="team">
@@ -105,27 +109,26 @@ const interests = [
           <div class="split-head">
             <h2>The team</h2>
             <p>
-              Members of the team who are in training work under {clinician.shortName}’s supervision.
+              {clinician.shortName} leads {site.name}. These are the people who work with her.
             </p>
           </div>
           <div class="split-body">
-            <dl class="ruled facts team">
+            <ul class="team list-plain">
               {team.map((m) => (
-                <div>
-                  <dt>{m.role}</dt>
-                  <dd>
-                    <p>
-                      {m.name}
-                      {m.credentials && `, ${m.credentials}`}
-                    </p>
-                    {m.supervised && (
-                      <p class="note">Works under the supervision of {clinician.shortName}.</p>
-                    )}
-                    {m.bio && <p class="note">{m.bio}</p>}
-                  </dd>
-                </div>
+                <li>
+                  <h3 class="member-name">
+                    {m.name}
+                    {m.credentials && `, ${m.credentials}`}
+                  </h3>
+                  <p class="member-role">{m.role}</p>
+                  {m.supervised && (
+                    <p class="note">Works under the supervision of {clinician.shortName}.</p>
+                  )}
+                  {m.bio && <p class="member-bio">{m.bio}</p>}
+                </li>
               ))}
-            </dl>
+            </ul>
+            {teamNote && <p class="note team-note">{teamNote}</p>}
           </div>
         </div>
       </Section>
@@ -188,7 +191,7 @@ const interests = [
         <div>
           <dt class="label">Faculty appointment</dt>
           <dd>
-            <p>Faculty neuropsychologist</p>
+            <p>Faculty neuropsychologist, for more than 10 years</p>
             <p class="note">Center for Transitional Neuro-Rehabilitation, Barrow Neurological Institute</p>
           </dd>
         </div>
@@ -209,8 +212,9 @@ const interests = [
       <div class="reference-head">
         <h2>Research</h2>
         <p>
-          {clinician.shortName}’s published research addresses acquired brain injury and neurorehabilitation outcomes.
-          She has presented at national and international conferences.
+          {clinician.shortName}’s research has focused on epilepsy, acquired brain injury and neurorehabilitation
+          outcomes. She has spoken at national and international conferences on neuropsychology and
+          neurorehabilitation.
         </p>
       </div>
       <h3 class="label list-label interests-label">Research interests</h3>
@@ -315,6 +319,60 @@ const interests = [
   .bio p:first-child {
     font-size: var(--step-1);
     line-height: 1.5;
+  }
+
+  /* ---------- The team ----------
+     A name and a role are a whole entry. Two side by side from 40rem, each
+     opening on the strong rule, like the reference lists. */
+  .team {
+    display: grid;
+    column-gap: 2.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .team li {
+    padding-block: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .team li:first-child {
+    border-top-color: var(--rule-strong);
+  }
+
+  .member-name {
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .member-role {
+    margin-top: var(--space-1);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .team .note,
+  .member-bio {
+    margin-top: var(--space-3);
+    max-width: 30em;
+  }
+
+  .member-bio {
+    color: var(--text-soft);
+  }
+
+  .team-note {
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 40rem) {
+    .team {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .team li:nth-child(2) {
+      border-top-color: var(--rule-strong);
+    }
   }
 
   /* ---------- Credentials ---------- */

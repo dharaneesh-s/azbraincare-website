@@ -8,7 +8,8 @@ import PrintSheet from '../../components/PrintSheet.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
 import Icon from '../../components/Icon.astro';
 import NoBreak from '../../components/NoBreak.astro';
-import { site } from '../../data/site';
+import { site, scheduling, clinicalServices, notOffered } from '../../data/site';
+import { referralQuestions } from '../../data/questions';
 import { conditions } from '../../data/conditions';
 import { withBase } from '../../lib/url';
 import { countWord } from '../../lib/words';
@@ -31,26 +32,20 @@ const reasons = [
   },
 ];
 
-// The order and wording of this list are fixed; the office asks for exactly these.
-const referralContents = [
-  'Patient name',
-  'Date of birth',
-  'Contact number',
-  'Reason for referral',
-  'Relevant records',
-  'Insurance information',
-];
+// The office asks for exactly these four (the doctor's overview); the list
+// lives in site.ts with the rest of the scheduling facts.
+const referralContents = scheduling.referralContents;
 
-// What happens to a referral, in order. Each step restates a sentence this
-// page already carried; none gives a wait or a turnaround time.
+// What happens to a referral, in order. The wait is site.ts's one value;
+// no report turnaround is given.
 const afterReferral = [
   {
     title: 'Referral faxed',
     body: `Fax the referral, with the ${countWord(referralContents.length)} items above, to ${site.fax.display}.`,
   },
   {
-    title: 'The visit is scheduled',
-    body: 'When you call, we will tell you the next available appointment and when to expect the report.',
+    title: 'Review and scheduling',
+    body: `Allow ${scheduling.review} for the office to verify insurance and review the records. Appointments are currently about ${scheduling.wait} out; patients can ask to join the cancellation list.`,
   },
   {
     title: 'Evaluation and feedback',
@@ -58,12 +53,12 @@ const afterReferral = [
   },
   {
     title: 'Report to you',
-    body: 'With the patient’s permission, the report is shared with the referring provider and with other health care providers involved in the patient’s care.',
+    body: 'The report is shared with the referring provider, and with other people or doctors at the patient’s request.',
   },
 ];
 
 const reportContents =
-  'Findings and recommendations: the patient’s neuropsychological strengths and weaknesses, patterns of diagnostic significance, and recommendations for further evaluation, treatment, or both.';
+  'A summary of the history and current concerns, the results of each test in clear terms, the patient’s cognitive strengths and challenges, and specific recommendations for daily activities.';
 ---
 
 <BaseLayout
@@ -74,7 +69,7 @@ const reportContents =
   <PageHero
     eyebrow="For referring physicians"
     title="Referring a patient"
-    lede={`${site.name} provides neuropsychological evaluation for adolescents aged ${site.minAge} and older, adults and seniors. Referrals come to the office by fax.`}
+    lede={`${site.name} provides neuropsychological evaluation for adolescents aged ${site.minAge} and older, adults and seniors. A referral is required for a clinical evaluation, and comes to the office by fax.`}
   >
     {/* The task, where the eye lands: the number, the cover sheet, the phone. */}
     <div slot="aside" class="card refer-card">
@@ -97,8 +92,8 @@ const reportContents =
       <div class="reference-head">
         <h2>What to include</h2>
         <p class="how-note">
-          Fax these {countWord(referralContents.length)} items. Questions about a referral? Call{' '}
-          <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
+          A referral can come from {scheduling.referralFrom}. Fax it with these {countWord(referralContents.length)}{' '}
+          items. Questions about a referral? Call <a href={site.phone.href} class="nowrap">{site.phone.display}</a>.
         </p>
       </div>
       <ul id="referral-contents" class="reference-body contents list-plain">
@@ -126,7 +121,11 @@ const reportContents =
           Refer when the clinical question is how a condition is affecting a patient’s thinking, mood or behavior, and
           what follows for diagnosis or treatment.
         </p>
-        <p><a class="link-line link-go" href={withBase('/evaluations/#questions')}>Four common referral questions</a></p>
+        <p>
+          <a class="link-line link-go" href={withBase('/evaluations/#questions')}>
+            {countWord(referralQuestions.length, true)} common referral questions
+          </a>
+        </p>
       </div>
       <div class="split-body">
         <h3 class="label list-label">Reasons to refer</h3>
@@ -147,10 +146,16 @@ const reportContents =
   <Section id="conditions" tone="stone">
     <div class="reference">
       <div class="reference-head">
-        <h2>Conditions evaluated</h2>
+        <h2>Evaluations and conditions</h2>
         <p class="note">This list is not complete. Call the office if you are unsure about a referral.</p>
       </div>
-      <dl class="reference-body reference-list">
+      <h3 class="label list-label services-label">Evaluations offered</h3>
+      <ul class="reference-list services list-plain">
+        {clinicalServices.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="note after-list not-offered">All evaluations are in person. {notOffered}</p>
+      <h3 class="label list-label services-label">Conditions evaluated</h3>
+      <dl class="reference-list">
         {
           conditions.map((condition) => (
             <div>
@@ -185,7 +190,7 @@ const reportContents =
   />
 
   {/* Printing this page gives a fax cover sheet and nothing else: the fax
-      number, the office phone, and the six items the office asks for, each
+      number, the office phone, and the four items the office asks for, each
       with room to write. Only facts already on this page. */}
   <PrintSheet title="Referral fax cover sheet">
     <div class="sheet-columns sheet-columns--even">
@@ -219,7 +224,7 @@ const reportContents =
     <dl class="sheet-fields">
       {
         referralContents.map((item) => (
-          <div class={/reason|records/i.test(item) ? 'tall' : undefined}>
+          <div class={/reason|records|demographic/i.test(item) ? 'tall' : undefined}>
             <dt>{item}</dt>
             <dd />
           </div>
@@ -312,6 +317,22 @@ const reportContents =
     letter-spacing: 0;
   }
 
+  /* ---------- Evaluations and conditions ---------- */
+  .services-label {
+    margin-top: var(--space-6);
+  }
+
+  .services li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  .not-offered {
+    color: var(--text);
+  }
+
   .rows dt {
     font-family: var(--font-serif);
     font-size: var(--step-1);
@@ -337,9 +358,10 @@ const reportContents =
     }
   }
 
+  /* The four items in one row on a wide screen. */
   @media (min-width: 64rem) {
     .contents {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 </style>

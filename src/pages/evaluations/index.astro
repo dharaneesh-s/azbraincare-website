@@ -6,7 +6,7 @@ import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageNav from '../../components/PageNav.astro';
 import AtAGlance from '../../components/AtAGlance.astro';
-import { site } from '../../data/site';
+import { site, clinicalServices, notOffered, insurancePlans, privatePay, whatToBring } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { referralQuestions } from '../../data/questions';
 import { countWord, soften } from '../../lib/words';
@@ -36,21 +36,34 @@ const preparation = [
     detail: 'Keep to your normal routine unless your doctor has told you otherwise.',
   },
   {
-    title: 'Bring glasses and hearing aids',
-    detail: 'If you use them, you will need them for the tests.',
+    title: 'Take breaks when you need them',
+    detail: 'Breaks are available as needed. Nothing in the evaluation is medical or invasive.',
   },
   {
-    title: 'Bring a list of your medications',
-    detail: 'Include the names and doses of everything you currently take.',
+    title: 'Simply do your best',
+    detail: 'There is no score to pass. Your usual best effort gives the most accurate picture.',
+  },
+];
+
+// What testing cannot do, from the doctor's overview. The last example is
+// about work, not school: the practice does not do academic evaluations.
+const limits = [
+  {
+    title: 'It is a snapshot in time',
+    detail: 'How you do can change from day to day with sleep, stress or medication.',
   },
   {
-    title: 'Bring prior records',
-    detail: 'Reports from any earlier testing, and relevant medical or school records, if you have them.',
+    title: 'It may not capture every real-world difficulty',
+    detail: 'Testing happens in a quiet, structured room. Everyday life is busier than that.',
   },
   {
-    title: 'A family member may be asked to join',
+    title: 'It does not always find the cause',
+    detail: 'Memory problems, for example, can come from stress, depression or a neurological condition.',
+  },
+  {
+    title: 'It cannot predict exactly how you will do in a particular situation',
     detail:
-      'With your permission, we may ask a family member or someone who knows you well to share what they have noticed.',
+      'Someone may focus well in a quiet testing room and still find it hard to concentrate in a busy workplace.',
   },
 ];
 
@@ -61,7 +74,9 @@ const sections = [
   { label: 'What happens', href: '#process' },
   { label: 'Preparing', href: '#preparing' },
   { label: 'Report and feedback', href: '#report' },
-  { label: 'School evaluations', href: '#school' },
+  { label: 'Insurance', href: '#insurance' },
+  { label: 'What testing can show', href: '#limits' },
+  { label: 'Psychologist or neuropsychologist', href: '#specialties' },
 ];
 
 // The one summary at the top of the page. Each line repeats a fact stated in
@@ -70,16 +85,24 @@ const glance = {
   lead: 'We review your history and talk with you. You take standardized tests. Then you get a written report and a feedback session.',
   facts: [
     { term: 'Who it is for', detail: `Adolescents aged ${site.minAge} and older, adults and seniors` },
-    { term: 'How long', detail: 'Usually four to six hours. A brief screening can take as little as an hour.' },
+    { term: 'How long', detail: `Usually ${site.duration}, sometimes over more than one visit` },
     { term: 'Arrive', detail: '15–20 minutes early, with a photo ID and your insurance card' },
-    { term: 'Also bring', detail: 'A list of your medications, your glasses or hearing aids, and any prior records' },
+    { term: 'Also bring', detail: 'A list of your medications, and your glasses or hearing aids' },
   ],
 };
 
 const reportContents = [
-  'Neuropsychological strengths and weaknesses',
-  'Patterns in the findings that have diagnostic significance',
-  'Recommendations for further evaluation, treatment, or both',
+  'A summary of your medical history and current concerns',
+  'The results of each test, explained in clear terms',
+  'Your strengths and challenges in thinking',
+  'Specific recommendations to help with daily activities',
+];
+
+const feedbackContents = [
+  'Explains the results in plain terms',
+  'Answers your questions',
+  'Goes through the recommendations with you',
+  'Gives you your own copy of the report',
 ];
 ---
 
@@ -106,15 +129,17 @@ const reportContents = [
       <div class="split-head what-text">
         <h2>What an evaluation is</h2>
         <p>
-          Clinical neuropsychology is the specialty within clinical psychology concerned with the relationship between
-          the brain and behavior. An evaluation applies that knowledge to one person. It uses standardized tests to
-          measure thinking skills and mood, then interprets the results in light of medical history, daily functioning
-          and the question that prompted the referral.
+          A neuropsychological evaluation is a detailed look at how your brain is working. It measures thinking skills
+          such as memory, attention, problem solving and language, much as a physical exam checks the body.
         </p>
         <p>
-          Depending on that question, testing may cover attention, memory, language, academic skills, reasoning and
-          problem solving, visuospatial ability and sensory-motor skills. It may also include tests and questionnaires
-          about mood, emotional style, behavior and personality.
+          You work through a series of tasks: solving puzzles, remembering information, drawing and answering
+          questions. These are not tests you pass or fail. Together they make a map of your strengths and of the
+          things that are harder for you, read in light of your medical history and daily life.
+        </p>
+        <p class="example">
+          For example, if you have been missing appointments or misplacing things, memory tests can show which kind of
+          memory is affected, and by how much.
         </p>
       </div>
       <div class="split-body">
@@ -165,6 +190,11 @@ const reportContents = [
           ))
         }
       </ul>
+      <h3 class="label list-label conditions-label">Evaluations offered</h3>
+      <ul class="reference-list services list-plain">
+        {clinicalServices.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="note after-list not-offered">All evaluations are in person. {notOffered}</p>
       <h3 class="label list-label conditions-label">Conditions evaluated</h3>
       <dl class="reference-list conditions">
         {
@@ -187,8 +217,8 @@ const reportContents = [
     <div class="process-head">
       <h2>What happens during an evaluation</h2>
       <p>
-        An evaluation usually takes four to six hours. Depending on the question, it can be as little as an hour for a
-        brief screening, or longer and spread over more than one appointment for a comprehensive evaluation.
+        An evaluation usually takes {site.duration}, and is sometimes split over more than one visit. Breaks are
+        available as needed, and nothing in it is medical or invasive.
       </p>
     </div>
     <ProcessSteps />
@@ -209,6 +239,17 @@ const reportContents = [
             <li>
               <h3 class="term">{item.title}</h3>
               <p>{item.detail}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <h3 class="label list-label bring-label">What to bring</h3>
+      <ul class="reference-list bring list-plain">
+        {
+          whatToBring.map((entry) => (
+            <li>
+              <span class="term">{entry.item}</span>
+              {entry.detail && <span class="detail">{entry.detail}</span>}
             </li>
           ))
         }
@@ -240,52 +281,103 @@ const reportContents = [
             The conclusions are written up in a report.
           </p>
           <p>
-            You then meet for a feedback session to go through the findings and recommendations, with your family if
-            you wish. With your permission, the report is shared with the doctor or other professional who referred
-            you, and with other health care providers involved in your care.
+            You then meet for a feedback session, with your family if you wish. The report is shared with the doctor
+            who referred you, and with any other people or doctors you ask us to send it to.
           </p>
         </div>
       </div>
       <div class="report-aside">
-        <h3 class="label">The written report describes</h3>
+        <h3 class="label">The written report includes</h3>
         <ul class="ruled list-plain report-list">
           {reportContents.map((item) => <li>{item}</li>)}
+        </ul>
+        <h3 class="label feedback-label">At the feedback session, {clinician.shortName}</h3>
+        <ul class="ruled list-plain report-list">
+          {feedbackContents.map((item) => <li>{item}</li>)}
         </ul>
       </div>
     </div>
   </Section>
 
-  <Section id="school">
-    <div class="school-head">
-      <h2>School evaluation vs. {soften('neuropsychological')} evaluation</h2>
+  <Section id="insurance">
+    <div class="reference">
+      <div class="reference-head">
+        <h2>Insurance</h2>
+        <p>{site.name} accepts the plans listed here. {privatePay}</p>
+      </div>
+      <ul class="reference-body reference-list plans list-plain">
+        {
+          insurancePlans.map((plan) => (
+            <li>
+              <span class="term">{plan.name}</span>
+              {plan.note && <span class="detail">{plan.note}</span>}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note after-list">
+        Forensic and FAA evaluations are not covered by insurance.{' '}
+        <a href={withBase('/patients/#scheduling')}>How to schedule an evaluation</a>
+      </p>
+    </div>
+  </Section>
+
+  <Section id="limits" tone="stone">
+    <div class="reference">
+      <div class="reference-head">
+        <h2>What testing can show, and what it cannot</h2>
+        <div class="flow">
+          <p>
+            A brain scan shows the brain’s structure. Testing shows how the brain is working: it can pick up subtle
+            changes in thinking that a scan cannot see, and it shows your particular strengths and weaknesses.
+          </p>
+          <p>The two answer different questions. Used together, they give a fuller picture than either one alone.</p>
+        </div>
+      </div>
+      <h3 class="label list-label">What testing cannot do</h3>
+      <dl class="reference-list limits">
+        {
+          limits.map((item) => (
+            <div>
+              <dt>{item.title}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </Section>
+
+  <Section id="specialties">
+    <div class="specialties-head">
+      <h2>Clinical psychologist or {soften('neuropsychologist')}?</h2>
       <p class="statement">
-        <span>A school evaluation asks whether a student has a problem with academic skills.</span>
-        <span>A neuropsychological evaluation asks why.</span>
+        Both hold a doctoral degree in psychology. They look at different things.
       </p>
     </div>
     <div class="compare">
       <div>
-        <h3>School evaluation</h3>
+        <h3>Clinical psychologist</h3>
         <p>
-          School psychologists and neuropsychologists often use some of the same tests. A school evaluation focuses on
-          deciding whether a student has a problem with academic skills such as reading, spelling or math.
+          Focuses on emotional and behavioral health. Diagnoses and treats conditions such as depression, anxiety and
+          trauma, usually through therapy and counseling. May give some psychological tests, but not usually a full
+          assessment of thinking skills.
         </p>
       </div>
       <div>
-        <h3>{soften('Neuropsychological')} evaluation</h3>
+        <h3>{soften('Neuropsychologist')}</h3>
         <p>
-          A neuropsychologist looks at academic skills too, and also at the thinking skills needed to do well in and
-          out of school, such as memory, attention and problem solving. The aim is to understand why a student is
-          having difficulty at school or at home.
-        </p>
-        <p>
-          Knowing a student’s specific strengths and weaknesses helps to focus school plans and medical treatment, and
-          to anticipate where difficulties may arise later. Because neuropsychologists are trained in clinical
-          psychology, they can also diagnose emotional problems such as depression and anxiety.
+          Specializes in how the brain relates to thinking and behavior. Gives a comprehensive set of tests of memory,
+          attention, language and other thinking skills, and helps diagnose conditions that affect the brain, such as
+          dementia or the effects of a stroke. Usually gives recommendations rather than ongoing therapy.
         </p>
       </div>
     </div>
-    <p class="note school-note">{site.name} evaluates students aged {site.minAge} and older.</p>
+    <p class="note specialties-note">
+      For example, someone who feels depressed might see a clinical psychologist for therapy. Someone with memory
+      problems after a head injury might see a neuropsychologist, who tests which parts of memory are affected and
+      suggests strategies that help.
+    </p>
   </Section>
 
   <CtaBand
@@ -299,6 +391,16 @@ const reportContents = [
   /* ---------- What ---------- */
   .what-text p {
     max-width: 34em;
+  }
+
+  /* The overview's own example, set apart from the explanation. */
+  .what-text .example {
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--clay);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: var(--step-1);
+    line-height: 1.4;
   }
 
   .list-label {
@@ -378,6 +480,36 @@ const reportContents = [
     max-width: none;
   }
 
+  .services li {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    text-wrap: pretty;
+  }
+
+  /* What the office does not do: said plainly, at reading colour. */
+  .not-offered {
+    color: var(--text);
+  }
+
+  /* Plans and things to bring: a name, and a short note under it. */
+  .plans .term,
+  .bring .term {
+    display: block;
+  }
+
+  .plans .detail,
+  .bring .detail {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text-soft);
+    max-width: 34em;
+  }
+
+  .plans > li {
+    padding-block: var(--space-3) var(--space-4);
+  }
+
   /* ---------- Process ---------- */
   .process-head {
     margin-bottom: var(--space-6);
@@ -392,10 +524,15 @@ const reportContents = [
   }
 
   /* ---------- Preparing ---------- */
-  /* Six things to do, two by two; then the two facts of the day itself,
-     closing the list between a strong rule and a light one. */
+  /* Four things to do, two by two; what to bring, from the one list in
+     site.ts; then the two facts of the day itself, closing the list between
+     a strong rule and a light one. */
+  .bring-label {
+    margin-top: var(--space-6);
+  }
+
   /* The strong rule of the two facts under it closes this list. */
-  .prep {
+  .bring {
     border-bottom: 0;
   }
 
@@ -441,6 +578,10 @@ const reportContents = [
     letter-spacing: 0;
   }
 
+  .report-aside .feedback-label {
+    margin-top: var(--space-6);
+  }
+
   .report-list li {
     font-family: var(--font-serif);
     font-size: var(--step-1);
@@ -448,8 +589,8 @@ const reportContents = [
     text-wrap: balance;
   }
 
-  /* ---------- School ---------- */
-  .school-head h2 {
+  /* ---------- Psychologist or neuropsychologist ---------- */
+  .specialties-head h2 {
     max-width: 22ch;
   }
 
@@ -488,7 +629,7 @@ const reportContents = [
     color: var(--text-soft);
   }
 
-  .school-note {
+  .specialties-note {
     padding-top: var(--space-4);
     border-top: 1px solid var(--rule);
   }
@@ -559,14 +700,14 @@ const reportContents = [
       margin-top: 0;
     }
 
-    .school-head {
+    .specialties-head {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--col-gap);
       align-items: start;
     }
 
-    .school-head h2 {
+    .specialties-head h2 {
       grid-column: 1 / span 5;
     }
 

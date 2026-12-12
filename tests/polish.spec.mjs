@@ -562,14 +562,14 @@ test('print: the patients page prints as one visit sheet with the address, phone
   }
 });
 
-test('print: the physicians page prints as a one-page fax cover sheet with the six items', async ({ page }) => {
+test('print: the physicians page prints as a one-page fax cover sheet with the four items', async ({ page }) => {
   await page.goto('/physicians/');
   await page.emulateMedia({ media: 'print' });
   const sheet = page.locator('.print-sheet');
   await expect(sheet).toBeVisible();
   await expect(page.locator('.site-header')).toBeHidden();
   const text = (await sheet.innerText()).replace(/\s+/g, ' ');
-  for (const fact of ['(602) 847-2586', '(602) 892-4403', 'Patient name', 'Date of birth', 'Contact number', 'Reason for referral', 'Relevant records', 'Insurance information']) {
+  for (const fact of ['(602) 847-2586', '(602) 892-4403', 'Reason for referral', 'Medical records that support the referral', 'Demographic information', 'Insurance information']) {
     expect(text).toContain(fact);
   }
   const pdf = await page.pdf({ format: 'Letter' });

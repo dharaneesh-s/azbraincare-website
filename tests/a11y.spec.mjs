@@ -92,7 +92,7 @@ test('process steps are on the page from the start, with their descriptions', as
 test('reference lists are open on every screen; only the patients\u2019 questions are disclosures', async ({ page }) => {
   await page.goto('/evaluations/');
   await expect(page.locator('details')).toHaveCount(0);
-  await expect(page.locator('#school')).toBeVisible();
+  await expect(page.locator('#specialties')).toBeVisible();
   await expect(page.locator('#who dl.conditions dt').first()).toBeVisible();
   await page.goto('/patients/');
   const questions = page.locator('#questions details');

@@ -18,7 +18,6 @@ const FORBIDDEN = [
   'cutting-edge',
   'state-of-the-art',
   'our psychologists',
-  'more than 10 years',
   'distinguished speaker',
   'specializing in epilepsy',
   'lorem',
@@ -27,6 +26,18 @@ const FORBIDDEN = [
 ];
 
 const pages = loadPages(DIST);
+
+// Facts the pages must render from src/data/site.ts, read from its source
+// (it imports an image, so node cannot import it directly).
+const SITE_TS = readFileSync(fileURLToPath(new URL('../src/data/site.ts', import.meta.url)), 'utf8');
+const block = (name) => SITE_TS.match(new RegExp(`${name}[^=]*=\\s*[\\[{]([\\s\\S]*?)\\n[\\]}]`))?.[1] ?? '';
+const strings = (source) => [...source.matchAll(/'([^']*)'/g)].map((m) => m[1]);
+const SCHEDULING = block('export const scheduling');
+const WAIT = SCHEDULING.match(/wait:\s*'([^']+)'/)?.[1];
+const REVIEW = SCHEDULING.match(/review:\s*'([^']+)'/)?.[1];
+const REFERRAL_CONTENTS = strings(SCHEDULING.match(/referralContents:\s*\[([\s\S]*?)\]/)?.[1] ?? '').map((item) => item.toLowerCase());
+const PLANS = [...block('export const insurancePlans').matchAll(/name:\s*'([^']+)'/g)].map((m) => m[1]);
+const TEAM = block('export const team');
 
 const title = (html) => html.match(/<title>([^<]*)<\/title>/i)?.[1].trim() ?? '';
 const description = (html) => {
@@ -138,20 +149,24 @@ test('PENDING_ROUTES is empty', () => {
   assert.deepEqual(PENDING_ROUTES, []);
 });
 
-test('evaluations page covers four referral questions', () => {
+// The doctor's overview (December 2026): the practice does not do academic or
+// learning disability evaluations, so the learning question is gone.
+test('evaluations page covers three referral questions', () => {
   const evaluations = page('/evaluations/');
   assert.ok(evaluations, 'dist/evaluations/index.html is missing');
   for (const heading of [
     'Traumatic brain injury',
     'Memory and aging',
-    'Learning and development',
     'Changes in personality and behavior',
   ]) {
     assert.ok(evaluations.html.includes(heading), `/evaluations/ does not mention "${heading}"`);
     // One wording, from src/data/questions.ts, on both pages.
     assert.ok(page('/').html.includes(heading), `the homepage does not use the same heading "${heading}"`);
   }
-  assert.ok(text(evaluations.html).includes('Usually four to six hours'), '/evaluations/ glance should say "Usually four to six hours"');
+  assert.ok(text(evaluations.html).includes('Usually three to six hours'), '/evaluations/ glance should say "Usually three to six hours"');
+  for (const route of ['/', '/evaluations/']) {
+    assert.ok(!page(route).html.includes('Learning and development'), `${route} still asks the learning question`);
+  }
 });
 
 test('treatment page has anchors #psychotherapy #neurorehabilitation #memory-clinic', () => {
@@ -182,16 +197,13 @@ test('patients page states arrival 15–20 minutes and photo ID', () => {
   const body = text(patients.html);
   assert.ok(body.includes('15–20 minutes'), '/patients/ does not state arrival 15–20 minutes early');
   assert.match(body, /photo ID/i, '/patients/ does not mention photo ID');
-  assert.ok(
-    body.includes('We work with many insurance plans; please call to verify your coverage.'),
-    '/patients/ does not carry the exact insurance wording',
-  );
+  assert.ok(body.includes('AZ BrainCare accepts the eight plans listed here.'), '/patients/ does not introduce the insurance list');
   assert.ok(body.includes('“1-hour visitor”'), '/patients/ does not give the parking instruction');
   const questions = tags(patients.html, 'summary').length;
   assert.equal(tags(patients.html, 'details').length, questions, '/patients/ FAQ needs one <summary> per <details>');
   assert.ok(questions >= 5 && questions <= 7, `/patients/ FAQ has ${questions} questions (want 5–7)`);
   assert.ok(body.includes('911') && body.includes('988'), '/patients/ has no emergency notice (911 / 988)');
-  assert.ok(patients.html.includes('/evaluations/#school"'), '/patients/ does not link to the school comparison');
+  assert.ok(patients.html.includes('/evaluations/#limits"'), '/patients/ does not link to what testing can show');
 });
 
 test('physicians page shows fax (602) 847-2586 and referral contents list', () => {
@@ -202,18 +214,7 @@ test('physicians page shows fax (602) 847-2586 and referral contents list', () =
   const list = physicians.html.match(/<ul[^>]*id="referral-contents"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(list, '/physicians/ has no <ul id="referral-contents">');
   const items = [...list.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]).trim().toLowerCase());
-  assert.deepEqual(items, [
-    'patient name',
-    'date of birth',
-    'contact number',
-    'reason for referral',
-    'relevant records',
-    'insurance information',
-  ]);
-  assert.ok(
-    body.includes('When you call, we will tell you the next available appointment and when to expect the report.'),
-    '/physicians/ does not carry the neutral turnaround wording',
-  );
+  assert.deepEqual(items, REFERRAL_CONTENTS);
   assert.doesNotMatch(body, /within \d+ (business )?(days|weeks)/i, '/physicians/ states a turnaround');
   assert.match(physicians.html, /data-mode="referral"/, '/physicians/ should end with the referral CtaBand');
 });
@@ -445,7 +446,6 @@ test('about publishes the verified credentials and nothing unverified', () => {
   // The doctorate's institution is unconfirmed, and co-authors were not checked.
   assert.doesNotMatch(body, /NIMHANS|Bengaluru|Bangalore/i, '/about/ publishes the unverified doctorate');
   assert.doesNotMatch(body, /et al\.|Klonoff|Rubin|Johnson|Cheng/i, '/about/ names co-authors');
-  assert.doesNotMatch(body, /\d+\+? years at Barrow|years on the faculty/i, '/about/ gives a year count for Barrow');
   assert.ok(tags(about.html, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), '/about/ has no portrait');
 });
 
@@ -917,10 +917,10 @@ test('the smallest type token is 16px, and the stylesheet handles forced colours
 test('patients and evaluations open with one "At a glance" panel, and no second row of facts', () => {
   const expected = {
     '/patients/': [
-      ['How long', 'Usually four to six hours'],
-      ['Who', 'Age 14 and older'],
+      ['How long', 'Usually three to six hours'],
+      ['Who', 'Age 13 and older'],
+      ['Referral', 'Needed, from your doctor'],
       ['Arrive', '15–20 minutes early'],
-      ['Insurance', 'Call to check your coverage'],
     ],
     '/evaluations/': null,
   };
@@ -937,7 +937,7 @@ test('patients and evaluations open with one "At a glance" panel, and no second 
     assert.equal(facts.length, 4, `${route} "At a glance" should give four facts`);
     if (expected[route]) assert.deepEqual(facts, expected[route]);
     const body = text(box);
-    assert.ok(body.includes('four to six hours'), `${route} "At a glance" should give the length`);
+    assert.ok(body.includes('three to six hours'), `${route} "At a glance" should give the length`);
     assert.match(body, /15–20 minutes early/, `${route} "At a glance" should say when to arrive`);
     assert.match(body, /list of your medications/, `${route} "At a glance" should say what to bring`);
     // No insurance plan, fee or turnaround is stated anywhere near the top.
@@ -953,7 +953,6 @@ test('patients and evaluations open with one "At a glance" panel, and no second 
   const hero = page('/patients/').html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'tel:+16028924403'), 'the /patients/ hero has no call button');
   assert.match(hero.match(/<button[^>]*data-print[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '', /Print your visit sheet/, 'the /patients/ hero should offer "Print your visit sheet"');
-  assert.doesNotMatch(text(page('/patients/').html), /Medicare|Medicaid|AHCCCS|referral is required|no referral/i, '/patients/ states an unconfirmed insurance or referral fact');
 });
 
 test('forensic page has four confirmed facts and the evaluator in its hero, and adds no owner facts', () => {
@@ -970,7 +969,7 @@ test('forensic page has four confirmed facts and the evaluator in its hero, and 
   assert.ok(tags(hero, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), 'the forensic hero has no portrait');
   assert.ok(text(hero).includes('Arizona license #4203'), 'the forensic hero should give the license');
   assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'https://abpp.org/directory/entry/244001'), 'the forensic hero should link to the ABPP entry');
-  assert.doesNotMatch(text(html), /plaintiff|defen[cs]e counsel|criminal|testamentary|fee schedule|retainer/i, '/forensic/ states something only the owner can confirm');
+  assert.doesNotMatch(text(html), /plaintiff|defen[cs]e counsel|criminal|fee schedule|retainer/i, '/forensic/ states something only the owner can confirm');
 });
 
 // Design round 1: the answer to the first question a pilot has is in the
@@ -1020,7 +1019,7 @@ test('patients and physicians carry a print sheet built from existing facts', ()
   const physicians = page('/physicians/').html.match(/<section class="print-sheet[\s\S]*?<\/section>/)?.[0];
   assert.ok(physicians, '/physicians/ has no fax cover sheet');
   const fields = [...physicians.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*><\/dd>/g)].map((m) => m[1].trim().toLowerCase());
-  assert.deepEqual(fields, ['patient name', 'date of birth', 'contact number', 'reason for referral', 'relevant records', 'insurance information']);
+  assert.deepEqual(fields, REFERRAL_CONTENTS);
   assert.ok(text(physicians).includes('(602) 847-2586') && text(physicians).includes('(602) 892-4403'), 'the cover sheet needs the fax and phone numbers');
 });
 
@@ -1334,4 +1333,94 @@ test('FAA "For AMEs" and forensic "How to retain": contact labels carry their ic
   assert.match(ame, /icon--phone[\s\S]*Office phone[\s\S]*icon--fax[\s\S]*Fax/);
   const retain = page('/forensic/').html.match(/<dl class="contacts[\s\S]*?<\/dl>/)?.[0] ?? '';
   assert.match(retain, /icon--phone[\s\S]*Phone[\s\S]*icon--mail[\s\S]*Email/);
+});
+
+// ---------- The doctor's overview (December 2026) ----------
+
+test('site.ts facts parse: the wait, the review time, four referral items, eight plans', () => {
+  assert.equal(WAIT, '4–5 months');
+  assert.equal(REVIEW, 'about one week');
+  assert.equal(REFERRAL_CONTENTS.length, 4);
+  assert.equal(PLANS.length, 8);
+});
+
+test('no page offers a school, academic or learning disability evaluation', () => {
+  for (const { route, html } of pages) {
+    const body = text(html);
+    assert.doesNotMatch(body, /school evaluation|school records|school psycholog|learning and development|learning disabilit(y|ies)(?! evaluations\.)/i, `${route} mentions school or learning disability evaluation`);
+    assert.ok(!html.includes('id="school"'), `${route} still has the school comparison`);
+  }
+  for (const route of ['/evaluations/', '/physicians/']) {
+    assert.ok(text(page(route).html).includes('The office does not do academic or learning disability evaluations.'), `${route} does not say what the office does not do`);
+  }
+  assert.doesNotMatch(text(page('/evaluations/').html), /learning disability\./, 'the conditions list still names learning disability');
+});
+
+test('the length is three to six hours everywhere, and the youngest age is 13', () => {
+  for (const { route, html } of pages) {
+    assert.doesNotMatch(text(html), /four to six hours|4–6 hours|Age 14|aged 14/i, `${route} gives the old length or age`);
+  }
+  for (const route of ['/', '/patients/', '/evaluations/']) {
+    assert.ok(text(page(route).html).includes('three to six hours'), `${route} does not give the length`);
+  }
+  assert.ok(text(page('/physicians/').html).includes('aged 13 and older'), '/physicians/ does not give the youngest age');
+});
+
+test('the insurance list is rendered from site.ts on the patients and evaluations pages', () => {
+  for (const route of ['/patients/', '/evaluations/']) {
+    const section = page(route).html.match(/<section id="insurance"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(section, `${route} has no insurance section`);
+    const body = text(section);
+    for (const plan of PLANS) assert.ok(body.includes(plan), `${route} does not list ${plan}`);
+    assert.ok(body.includes('all plans except EPO') && body.includes('all plans except Medicare'), `${route} drops a plan's exception`);
+    assert.ok(body.includes('Private pay costs vary by evaluation.'), `${route} does not mention private pay`);
+    assert.doesNotMatch(body, /\$\s?\d/, `${route} states a price`);
+  }
+});
+
+test('referral requirements and the wait are rendered from site.ts', () => {
+  const physicians = text(page('/physicians/').html);
+  assert.ok(physicians.includes(`currently about ${WAIT} out`), '/physicians/ does not give the wait');
+  assert.ok(physicians.includes(`Allow ${REVIEW}`), '/physicians/ does not give the review time');
+  assert.match(physicians, /A referral is required for a clinical evaluation/);
+  const patients = page('/patients/').html;
+  const scheduling = patients.match(/<section id="scheduling"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(scheduling, '/patients/ has no "Making an appointment" section');
+  for (const fact of [`about ${WAIT} away`, `Allow ${REVIEW}`, 'cancellation list', 'A referral is needed', '(602) 847-2586']) {
+    assert.ok(text(scheduling).includes(fact), `/patients/ scheduling does not give "${fact}"`);
+  }
+  assert.ok(text(page('/contact/').html).includes(`about ${WAIT} away`), '/contact/ does not give the wait');
+});
+
+test('the team on the About page: Parker and Angela, the interns line, and no personal details', () => {
+  const section = page('/about/').html.match(/<section id="team"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(section, '/about/ has no team section');
+  const body = text(section);
+  assert.match(section, /<h3[^>]*>\s*Parker Garrison Krain\s*<\/h3>/);
+  assert.match(section, /<h3[^>]*>\s*Angela\s*<\/h3>/);
+  for (const fact of ['Postdoctoral fellow', 'Front office administrator, part time', 'Applied Behavior Analysis', 'graduate interns']) {
+    assert.ok(body.includes(fact), `the team section does not give "${fact}"`);
+  }
+  assert.doesNotMatch(body, /bunny|Barbara|reality TV|friends|technician|BCBA|ABA clinic|coming soon/i, 'the team section carries personal details or a placeholder');
+  assert.doesNotMatch(TEAM, /bunny|Barbara|reality|BCBA/i, 'site.ts carries personal details');
+  // The doctor stays first: the team comes after her background.
+  const html = page('/about/').html;
+  assert.ok(html.indexOf('id="background"') < html.indexOf('id="team"'), 'the team should follow her background');
+});
+
+test('contact: no automated system, two business days, and the voicemail note', () => {
+  const contact = text(page('/contact/').html);
+  for (const fact of ['does not use an automated system', 'up to 2 business days', 'If you reach voicemail, leave a message with your name, how to reach you and the reason for your call.', 'Without a voicemail, the office cannot call you back.']) {
+    assert.ok(contact.includes(fact), `/contact/ does not say "${fact}"`);
+  }
+});
+
+test('the evaluations page explains scans, limits and the two specialties', () => {
+  const html = page('/evaluations/').html;
+  for (const id of ['limits', 'specialties', 'insurance']) assert.ok(html.includes(`id="${id}"`), `/evaluations/ has no #${id}`);
+  const body = text(html);
+  assert.match(body, /brain scan shows the brain’s structure/);
+  assert.match(body, /busy workplace/);
+  assert.doesNotMatch(body, /classroom|student/i, '/evaluations/ still talks about students');
+  assert.match(body, /Clinical psychologist/);
 });

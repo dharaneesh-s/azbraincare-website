@@ -3,7 +3,7 @@
 export const conditions: { group: string; detail: string }[] = [
   {
     group: 'Acquired brain injury',
-    detail: 'Traumatic brain injury, stroke, loss of oxygen to the brain (hypoxia) and infection.',
+    detail: 'Traumatic brain injury, stroke, loss of oxygen to the brain (anoxic or hypoxic injury) and infection.',
   },
   {
     group: 'Neurological and neurosurgical conditions',
@@ -11,11 +11,11 @@ export const conditions: { group: string; detail: string }[] = [
   },
   {
     group: 'Neurodegenerative conditions',
-    detail: 'Dementia and related conditions that change memory and thinking over time.',
+    detail: 'Alzheimer’s disease, Parkinson’s disease and other conditions that change memory and thinking over time.',
   },
   {
     group: 'Neurodevelopmental conditions',
-    detail: 'Attention-deficit/hyperactivity disorder (ADHD) and learning disability.',
+    detail: 'Attention-deficit/hyperactivity disorder (ADHD).',
   },
   {
     group: 'Neuropsychiatric conditions',

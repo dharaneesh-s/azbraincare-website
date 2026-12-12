@@ -36,7 +36,7 @@ const years = publications.map((item) => item.year);
         </p>
         <p class="hero-practice">
           {site.name} is the practice of Dr.&nbsp;{clinician.name}. She completed her residency at
-          Barrow Neurological Institute in Phoenix, later served on its faculty, and has 15 years of experience. She sees
+          Barrow Neurological Institute in Phoenix, later served on its faculty, and has almost 20 years of experience. She sees
           adolescents, adults and&nbsp;seniors.
         </p>
         <div class="button-row">
@@ -83,7 +83,7 @@ const years = publications.map((item) => item.year);
         <h2>About the clinician</h2>
         <div class="flow bio">
           <p>
-            Dr. Perumparaichallai is a clinical neuropsychologist with 15 years of experience in neuropsychological
+            Dr. Perumparaichallai is a clinical neuropsychologist with almost 20 years of experience in neuropsychological
             evaluation, neurorehabilitation, cognitive retraining and psychotherapy for people with neurological
             conditions.
           </p>
@@ -146,7 +146,7 @@ const years = publications.map((item) => item.year);
         <h2 id="questions-heading">What a {soften('neuropsychological')} evaluation answers</h2>
         <p>
           An evaluation measures memory, attention, language, reasoning and mood with standardized tests, then reads
-          the results against your history. Most referrals come down to one of four questions.
+          the results against your history. Most referrals come down to one of {countWord(referralQuestions.length)} questions.
         </p>
       </div>
       <ul class="question-list list-plain">
@@ -165,7 +165,7 @@ const years = publications.map((item) => item.year);
   <Section id="process">
     <div class="process-head">
       <h2>An evaluation in four steps</h2>
-      <p>Most evaluations take four to six hours. Here is what happens, in order.</p>
+      <p>Most evaluations take {site.duration}. Here is what happens, in order.</p>
     </div>
     <ProcessSteps />
     <p class="process-more">
@@ -424,9 +424,6 @@ const years = publications.map((item) => item.year);
       font-size: var(--step-2);
     }
 
-    .question-list {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 
   @media (min-width: 64rem) {
@@ -534,6 +531,11 @@ const years = publications.map((item) => item.year);
     .band-head h2,
     .process-head h2 {
       grid-column: 1 / span 6;
+    }
+
+    /* The three questions side by side. */
+    .question-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .band-head p,
