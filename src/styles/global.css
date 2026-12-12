@@ -47,6 +47,23 @@ html {
   scroll-padding-top: 6rem;
 }
 
+/* "Larger text": every size on the site is in rem, so one change to the root
+   scales the lot. The class is set before first paint by public/text-size.js
+   (a small blocking script in <head>), so a returning visitor's page does not
+   jump. Breakpoints are unaffected: a phone keeps its phone layout. */
+html.text-large {
+  --text-scale: 1.2;
+  font-size: 120%;
+}
+
+/* On a phone the "On this page" row stays under the header, so a jump link
+   has to stop clear of both. */
+@media (max-width: 47.99rem) {
+  html:has([data-page-nav]) {
+    scroll-padding-top: 8.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -75,23 +92,25 @@ h4 {
   line-height: var(--leading-heading);
   letter-spacing: -0.012em;
   text-wrap: balance;
-}
-
-h1 {
-  font-size: var(--step-4);
-  line-height: 1.02;
-  letter-spacing: -0.022em;
   /* A long word breaks before it can push the page sideways (WCAG 1.4.10). */
   overflow-wrap: break-word;
+}
+
+/* The vw ceilings only bite on narrow screens with "Larger text" on: they
+   keep the longest words ("Neuropsychological") whole at 320px. */
+h1 {
+  font-size: min(var(--step-4), 11.25vw);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
   hyphens: manual;
 }
 
 h2 {
-  font-size: var(--step-3);
+  font-size: min(var(--step-3), 9.7vw);
 }
 
 h3 {
-  font-size: var(--step-2);
+  font-size: min(var(--step-2), 8.4vw);
   line-height: 1.2;
 }
 
@@ -108,6 +127,15 @@ p {
   text-wrap: pretty;
 }
 
+p,
+li,
+dt,
+dd,
+figcaption,
+address {
+  overflow-wrap: break-word;
+}
+
 img,
 picture,
 video {
@@ -116,7 +144,11 @@ video {
   height: auto;
 }
 
+/* Every link is a finger-sized target, 44px tall or more. On a link inside
+   a sentence the padding enlarges the area that answers a tap without moving
+   the lines of text: vertical padding on an inline box takes no space. */
 a {
+  padding-block: 0.6875rem;
   color: var(--teal);
   text-decoration-line: underline;
   text-decoration-thickness: 1px;
@@ -179,7 +211,7 @@ a:hover {
 
 .note {
   font-size: var(--step--1);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-muted);
 }
 
@@ -239,6 +271,19 @@ a:hover {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+
+/* On the ink band: an outlined button in the light colours. */
+.button--on-ink {
+  background: transparent;
+  border-color: var(--on-ink);
+  color: var(--on-ink);
+}
+
+.button--on-ink:hover {
+  background: var(--on-ink);
+  border-color: var(--on-ink);
+  color: var(--ink);
 }
 
 .button-row {
@@ -473,7 +518,73 @@ a:hover {
 /* A link that stands by itself gets a finger-sized target. */
 .link-line {
   display: inline-block;
-  padding-block: 0.5rem;
+  min-width: 2.75rem;
+  padding-block: 0.625rem;
+  font-weight: 600;
+}
+
+/* ...and an arrow when it leads to another page of the site. */
+.link-go::after {
+  content: '\2192';
+  display: inline-block;
+  margin-left: 0.4em;
+  transition: transform 160ms var(--ease);
+}
+
+.link-go:hover::after {
+  transform: translateX(0.2em);
+}
+
+/* A short link inside a sentence ("911", a phone number) that needs the
+   full 44px sideways as well. It stays inline, so the line keeps its height;
+   the padding is taken back by the margin, so the sentence does not move. */
+.tap {
+  padding-inline: 0.6em;
+  margin-inline: -0.6em;
+}
+
+/* ---------- Folds ----------
+   A disclosure that is open in the HTML, so it reads in full without
+   scripting and on large screens. On a phone ui.ts closes it to shorten the
+   page (data-fold-mobile). */
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 2.75rem;
+  padding-block: var(--space-3);
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold > summary .label {
+  font-family: var(--font-sans);
+  font-size: var(--step--1);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.fold > summary::after {
+  content: '';
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  background:
+    linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat,
+    linear-gradient(var(--teal), var(--teal)) center / 1.5px 100% no-repeat;
+}
+
+.fold[open] > summary::after {
+  background: linear-gradient(var(--teal), var(--teal)) center / 100% 1.5px no-repeat;
+}
+
+.fold:not([open]) > summary {
+  border-block: 1px solid var(--rule);
 }
 
 /* Verification links: small, grouped, each opening a public register. */
@@ -486,8 +597,13 @@ a:hover {
 
 .verify-links a {
   display: inline-block;
-  padding-block: 0.4rem;
+  padding-block: 0.625rem;
   font-weight: 600;
+}
+
+.verify-links .hint {
+  flex-basis: 100%;
+  color: var(--text-muted);
 }
 
 /* Ruled rows: a strong rule opens the group, light rules divide items. */
@@ -509,10 +625,90 @@ a:hover {
   border-color: var(--rule-on-ink);
 }
 
+/* ---------- High-contrast modes (Windows High Contrast, forced colours) ----------
+   The browser repaints text, borders and outlines in the system colours and
+   drops backgrounds. Anything that was drawn with a background alone gets a
+   border or a system colour here, so nothing disappears. */
+@media (forced-colors: active) {
+  /* Buttons are filled shapes on screen; here they are outlined shapes. */
+  .button,
+  .site-header .call,
+  .site-header .menu-toggle,
+  .text-toggle {
+    border: 2px solid ButtonText;
+  }
+
+  .text-toggle[aria-pressed='true'] {
+    border-width: 4px;
+  }
+
+  a {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  /* Icons drawn with backgrounds: the menu bars and the plus/minus marks. */
+  .menu-icon::before,
+  .menu-icon::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+
+  summary::after {
+    forced-color-adjust: none;
+    background:
+      linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat,
+      linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat !important;
+  }
+
+  details[open] > summary::after {
+    background: linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat !important;
+  }
+
+  /* Bands that were set apart by colour are set apart by a rule. */
+  .tone-stone,
+  .tone-ink,
+  .site-header {
+    border-block: 1px solid CanvasText;
+  }
+
+  /* Drawings keep their lines. */
+  .horizon path {
+    stroke: CanvasText;
+    opacity: 1;
+  }
+}
+
 /* ---------- Print ----------
    People print "what to bring" and the directions for a relative. Paper gets
    the content, the address and the phone number; not the navigation. */
+.print-sheet {
+  display: none;
+}
+
+@page {
+  margin: 14mm;
+}
+
 @media print {
+  /* Paper has its own size; "Larger text" is a screen setting. */
+  html,
+  html.text-large {
+    font-size: 100%;
+  }
+
+  /* Nothing on paper waits for a scroll or a transition. */
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
   .js [data-reveal],
   .js [data-reveal] > * {
     opacity: 1 !important;
@@ -526,11 +722,14 @@ a:hover {
   .site-header .call,
   .page-nav,
   .site-footer nav,
+  [data-print],
+  [data-text-size],
   video {
     display: none !important;
   }
 
-  .site-header {
+  .site-header,
+  .page-nav {
     position: static !important;
   }
 
@@ -547,6 +746,12 @@ a:hover {
   }
 
   details > :not(summary) {
+    display: block !important;
+  }
+
+  /* Closed disclosures print open (above); Chromium also needs this. */
+  details::details-content {
+    content-visibility: visible !important;
     display: block !important;
   }
 
@@ -567,5 +772,157 @@ a:hover {
   li,
   dl > div {
     break-inside: avoid;
+  }
+
+  /* ----- A page with a print sheet prints the sheet and nothing else ----- */
+  body:has(.print-sheet) .site-header,
+  body:has(.print-sheet) .site-footer,
+  main:has(.print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-size: 12.5pt;
+    line-height: 1.4;
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #000;
+  }
+
+  .sheet-name {
+    font-family: var(--font-serif);
+    font-size: 24pt;
+    line-height: 1.1;
+  }
+
+  .sheet-title {
+    font-family: var(--font-serif);
+    font-size: 17pt;
+    line-height: 1.1;
+  }
+
+  .sheet-columns {
+    display: grid;
+    grid-template-columns: 1fr 62mm;
+    gap: 8mm;
+    align-items: start;
+    margin-top: 5mm;
+  }
+
+  .sheet-columns--even {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sheet-write {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .sheet-line {
+    flex: 1;
+    height: 1.9em;
+    border-bottom: 1px solid #000;
+  }
+
+  .sheet-facts {
+    margin-top: 3mm;
+  }
+
+  .sheet-facts > div {
+    display: grid;
+    grid-template-columns: 34mm 1fr;
+    gap: 3mm;
+    padding-block: 2.2mm;
+    border-bottom: 1px solid #999;
+  }
+
+  .sheet-facts dt {
+    font-weight: 600;
+  }
+
+  .sheet-heading {
+    margin-top: 6mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1px solid #000;
+    font-size: 15pt;
+  }
+
+  .sheet-checks {
+    margin-top: 2mm;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet-checks li {
+    display: grid;
+    grid-template-columns: 6mm 1fr;
+    gap: 3mm;
+    align-items: start;
+    padding-block: 1.8mm;
+  }
+
+  .sheet-box {
+    width: 4.5mm;
+    height: 4.5mm;
+    margin-top: 0.6mm;
+    border: 1.5px solid #000;
+  }
+
+  .sheet-fields > div {
+    display: grid;
+    grid-template-columns: 52mm 1fr;
+    gap: 3mm;
+    align-items: end;
+    padding-top: 6.5mm;
+  }
+
+  .sheet-fields dt {
+    font-weight: 600;
+  }
+
+  .sheet-fields dd {
+    border-bottom: 1px solid #000;
+    height: 1.4em;
+  }
+
+  .sheet-fields .tall dd {
+    height: 3.6em;
+  }
+
+  .sheet-big {
+    font-family: var(--font-serif);
+    font-size: 22pt;
+    line-height: 1.15;
+    font-variant-numeric: lining-nums;
+  }
+
+  .print-sheet .map {
+    max-width: none !important;
+  }
+
+  .print-sheet .map svg {
+    background: #fff;
+  }
+
+  .print-sheet .map figcaption {
+    font-size: 10pt;
+    color: #000;
+  }
+
+  .sheet-foot {
+    margin-top: 6mm;
+    padding-top: 2mm;
+    border-top: 1px solid #000;
+    font-size: 10.5pt;
   }
 }

@@ -42,7 +42,7 @@ const year = new Date().getFullYear();
         </ul>
       </nav>
 
-      <div>
+      <div class="contact">
         <p class="label" id="footer-contact">Contact</p>
         {/* No email link here: every email link on the site sits beside the
             full privacy note (design spec §7), and the footer is not the
@@ -78,8 +78,8 @@ const year = new Date().getFullYear();
 
   .columns {
     display: grid;
-    gap: var(--space-7) var(--col-gap);
-    padding-top: var(--space-7);
+    gap: var(--space-6) var(--col-gap);
+    padding-top: var(--space-6);
   }
 
   .name {
@@ -113,11 +113,26 @@ const year = new Date().getFullYear();
   /* Each link is a finger-sized target: the padding is on the link itself. */
   li a {
     display: inline-block;
-    padding-block: 0.5rem;
+    min-width: 2.75rem;
+    padding-block: 0.625rem;
   }
 
   li.plain {
-    padding-block: 0.5rem;
+    padding-block: 0.625rem;
+  }
+
+  /* Phones: the two link lists sit side by side, so the footer is half as
+     long. The practice and the contact details keep the full width. */
+  @media (max-width: 39.99rem) {
+    .columns {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6) var(--space-4);
+    }
+
+    .about,
+    .contact {
+      grid-column: 1 / -1;
+    }
   }
 
   .site-footer a {
@@ -131,7 +146,7 @@ const year = new Date().getFullYear();
   }
 
   .emergency {
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
     padding-top: var(--space-5);
     border-top: 1px solid var(--rule-on-ink);
   }

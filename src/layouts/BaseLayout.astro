@@ -64,6 +64,10 @@ const canonical = site.url + path;
     {/* "<" is escaped so no value can close the script element early. */}
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
+    {/* Sets .text-large on <html> before first paint when the visitor chose
+        "Larger text" on an earlier page. A file, not inline script (CSP). */}
+    <script is:inline src={withBase('/text-size.js')}></script>
+
     {/* Without scripting the menu cannot be opened, so it is shown in full.
         A linked file, not an inline style block, so the CSP stays style-src 'self'. */}
     <noscript><link rel="stylesheet" href={withBase('/noscript.css')} /></noscript>

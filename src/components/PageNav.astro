@@ -1,6 +1,8 @@
 ---
 // "On this page" row for the long pages: a short list of jump links under
-// the hero. Plain links; nothing here needs scripting.
+// the hero. Plain links that work without scripting. On a phone the row is
+// one line that scrolls sideways and stays under the header, and ui.ts marks
+// the link for the section being read (aria-current="location").
 interface Props {
   items: { label: string; href: string }[];
 }
@@ -8,7 +10,7 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="page-nav" aria-label="On this page">
+<nav class="page-nav" aria-label="On this page" data-page-nav>
   <div class="container inner">
     <p class="label">On this page</p>
     <ul class="list-plain">
@@ -26,16 +28,13 @@ const { items } = Astro.props;
 <style>
   .page-nav {
     border-bottom: 1px solid var(--rule);
+    background: var(--paper);
   }
 
   .inner {
     display: grid;
     gap: 0 var(--space-6);
-    padding-block: var(--space-3);
-  }
-
-  .label {
-    padding-block: 0.5rem 0;
+    padding-block: var(--space-2);
   }
 
   ul {
@@ -46,14 +45,76 @@ const { items } = Astro.props;
 
   a {
     display: inline-block;
-    padding-block: 0.5rem;
+    padding-block: 0.625rem;
     color: var(--ink);
     text-decoration-color: var(--rule);
+    white-space: nowrap;
   }
 
   a:hover {
     color: var(--teal);
     text-decoration-color: currentColor;
+  }
+
+  a[aria-current] {
+    color: var(--teal-deep);
+    font-weight: 600;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
+
+  /* Phones: one row under the header that scrolls sideways. The label is
+     kept for screen readers (the nav is named "On this page") and dropped
+     from view to give the row to the links. The right edge fades to show
+     there is more. */
+  @media (max-width: 47.99rem) {
+    .page-nav {
+      position: sticky;
+      top: calc(var(--header-h) / var(--text-scale) + 1px);
+      z-index: 40;
+    }
+
+    .inner {
+      width: 100%;
+      padding-block: 0;
+    }
+
+    .label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    ul {
+      flex-wrap: nowrap;
+      gap: 0 var(--space-5);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-inline: var(--gutter);
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+
+    ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    li {
+      flex: none;
+    }
+
+    /* Room for the last link to scroll clear of the fade. */
+    li:last-child {
+      padding-right: 2.5rem;
+    }
+
+    a {
+      padding-block: 0.75rem;
+    }
   }
 
   @media (min-width: 48rem) {
@@ -63,7 +124,7 @@ const { items } = Astro.props;
     }
 
     .label {
-      padding-block: 0.5rem;
+      padding-block: 0.625rem;
     }
   }
 </style>

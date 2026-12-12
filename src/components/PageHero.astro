@@ -10,10 +10,14 @@ interface Props {
 }
 
 const { eyebrow, title, lede, actions = false } = Astro.props;
+// An optional block for the right-hand side of the hero on wide screens
+// (the forensic page puts the evaluator there). Below it on small screens.
+const hasAside = Astro.slots.has('aside');
 ---
 
-<section class="page-hero">
+<section class:list={['page-hero', { 'has-aside': hasAside }]}>
   <div class="container">
+    <div class="main">
     {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
     <h1>{title}</h1>
     <div class="body">
@@ -34,6 +38,14 @@ const { eyebrow, title, lede, actions = false } = Astro.props;
         )
       }
     </div>
+    </div>
+    {
+      hasAside && (
+        <div class="aside">
+          <slot name="aside" />
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -50,7 +62,11 @@ const { eyebrow, title, lede, actions = false } = Astro.props;
   h1 {
     max-width: 18ch;
     /* The floor keeps "Neuropsychological" on one line at 320px. */
-    font-size: clamp(2.125rem, 1.4rem + 3.6vw, 4.5rem);
+    font-size: min(clamp(2.125rem, 1.4rem + 3.6vw, 4.5rem), 10.6vw);
+  }
+
+  .aside {
+    margin-top: var(--space-6);
   }
 
   .body {
@@ -84,6 +100,33 @@ const { eyebrow, title, lede, actions = false } = Astro.props;
 
     .actions {
       justify-self: end;
+    }
+
+    /* With an aside: the text keeps the left seven columns, the aside takes
+       the right four, level with the foot of the text. */
+    .has-aside .container {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+      align-items: end;
+    }
+
+    .has-aside .main {
+      grid-column: 1 / span 7;
+    }
+
+    .has-aside .aside {
+      grid-column: 9 / -1;
+      margin-top: 0;
+    }
+
+    .has-aside .body {
+      grid-template-columns: 1fr;
+      row-gap: var(--space-6);
+    }
+
+    .has-aside .actions {
+      justify-self: start;
     }
   }
 </style>
