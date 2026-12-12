@@ -54,6 +54,7 @@ html {
    jump. Breakpoints are unaffected: a phone keeps its phone layout. */
 html.text-large {
   font-size: 120%;
+  --text-scale: 1.2;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -88,21 +89,36 @@ h4 {
   overflow-wrap: break-word;
 }
 
-/* The vw ceilings only bite on narrow screens with "Larger text" on: they
-   keep the longest words ("Neuropsychological") whole at 320px. */
+/* The vw ceilings keep the longest words whole on a 320px screen at the
+   standard size. They grow with "Larger text" like everything else
+   (--text-scale, tokens.css). On a phone with "Larger text" on, a word that
+   no longer fits its line breaks at the soft hyphen written into it
+   ("Neuro-psychological", words.ts); everywhere else the soft hyphens are
+   switched off, so no heading is hyphenated that has room to stay whole. */
 h1 {
-  font-size: min(var(--step-4), 11.25vw);
+  font-size: min(var(--step-4), 11.25vw * var(--text-scale));
   line-height: 1.05;
   letter-spacing: -0.022em;
-  hyphens: manual;
+}
+
+h1,
+h2,
+h3 {
+  hyphens: none;
+}
+
+@media (max-width: 30rem) {
+  html.text-large :is(h1, h2, h3) {
+    hyphens: manual;
+  }
 }
 
 h2 {
-  font-size: min(var(--step-3), 9.7vw);
+  font-size: min(var(--step-3), 9.7vw * var(--text-scale));
 }
 
 h3 {
-  font-size: min(var(--step-2), 8.4vw);
+  font-size: min(var(--step-2), 8.4vw * var(--text-scale));
   line-height: 1.2;
 }
 
@@ -151,8 +167,10 @@ a:hover {
   text-decoration-thickness: 2px;
 }
 
+/* Focus: a 2.5px ink ring, 3px clear of the control, on the light surfaces
+   (12.8:1 on paper); aqua on the ink ones (.tone-ink, below). */
 :focus-visible {
-  outline: 2px solid var(--teal);
+  outline: 2.5px solid var(--ink);
   outline-offset: 3px;
   border-radius: 1px;
 }
@@ -284,7 +302,7 @@ a:hover {
 }
 
 /* Focus on the ink surfaces (the audience row, the dark bands, the footer)
-   is drawn in aqua; everywhere else it is the 2px teal ring above. */
+   is drawn in aqua; everywhere else it is the ink ring above. */
 
 /* ---------- Tones ---------- */
 
@@ -410,9 +428,14 @@ a:hover {
   gap: var(--space-4) var(--col-gap);
 }
 
-.reference-head > p {
+.reference-head > p,
+.reference-head > div > p {
   max-width: 38em;
   color: var(--text-soft);
+}
+
+.reference-head > div > p + p {
+  margin-top: var(--space-3);
 }
 
 .reference-body {
@@ -473,11 +496,12 @@ a:hover {
     align-items: end;
   }
 
-  .reference-head > h2 {
+  .reference-head > :is(h2, h3) {
     grid-column: 1 / span 5;
   }
 
-  .reference-head > p {
+  .reference-head > p,
+  .reference-head > div {
     grid-column: 7 / -1;
   }
 
@@ -492,6 +516,23 @@ a:hover {
 
   .reference-list > :nth-child(2) {
     border-top-color: var(--rule-strong);
+  }
+
+  /* An odd number of items: the last one takes the whole row and closes the
+     list, its term in the left column and its description in the right, so
+     no list ends beside an empty cell. */
+  .reference-list > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .reference-list > div:last-child:nth-child(odd) {
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+
+  .reference-list > div:last-child:nth-child(odd) > dd {
+    margin-top: 0;
   }
 
   .tone-ink .reference-list > :nth-child(2) {
@@ -715,10 +756,6 @@ a:hover {
 
 .disclosure > summary:hover {
   color: var(--teal-deep);
-}
-
-.disclosure > summary:focus-visible {
-  outline-offset: 0;
 }
 
 /* The answer fades in as it opens. Browsers that cannot do this open it at

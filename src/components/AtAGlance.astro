@@ -1,6 +1,7 @@
 ---
 // "At a glance": the one summary at the top of a long page. A sentence that
-// says what happens, a few short facts, and the page's main action. For
+// says what happens, a few short facts, and (in the slot) a link the reader
+// is likely to want next. The page's main actions are in the hero above. For
 // readers who will not read the page: older adults with memory concerns, and
 // the relative skimming on a phone. Every line restates a fact given further
 // down the same page; nothing here is new, and nothing is said twice.
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { lead, facts, foot } = Astro.props;
+const hasAction = Astro.slots.has('default');
 ---
 
 <section class="glance" aria-labelledby="glance-heading">
@@ -32,19 +34,23 @@ const { lead, facts, foot } = Astro.props;
           ))
         }
       </dl>
-      <div class="foot">
-        {
-          foot && (
-            <p class="foot-line">
-              <span class="label">{foot.term}</span>
-              <span>{foot.detail}</span>
-            </p>
-          )
-        }
-        <div class="action">
-          <slot />
-        </div>
-      </div>
+      {
+        (foot || hasAction) && (
+          <div class="foot">
+            {foot && (
+              <p class="foot-line">
+                <span class="label">{foot.term}</span>
+                <span>{foot.detail}</span>
+              </p>
+            )}
+            {hasAction && (
+              <div class="action">
+                <slot />
+              </div>
+            )}
+          </div>
+        )
+      }
     </div>
   </div>
 </section>
@@ -96,6 +102,47 @@ const { lead, facts, foot } = Astro.props;
     display: grid;
     gap: var(--space-4);
     align-items: center;
+  }
+
+  /* Phones: the panel is kept short, so the page proper starts sooner. The
+     sentence is one paragraph at reading size; the facts sit 14px apart
+     between one rule above and one below, not a rule apiece. */
+  @media (max-width: 39.99rem) {
+    .panel {
+      gap: var(--space-4);
+    }
+
+    .lead p {
+      font-size: var(--step-1);
+      line-height: 1.35;
+    }
+
+    .facts {
+      row-gap: 0.875rem;
+      padding-block: var(--space-4);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .facts > div {
+      padding-block: 0;
+      border-bottom: 0;
+    }
+
+    /* Nothing under the facts: no rule to close them. */
+    .facts:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .facts dd {
+      margin-top: 0;
+      font-size: var(--step-0);
+      line-height: 1.4;
+    }
+
+    .foot {
+      gap: var(--space-2);
+    }
   }
 
   .foot-line {

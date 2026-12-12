@@ -2,7 +2,7 @@
 // The site's one icon set, drawn here: a 24-unit grid, 1.5px line, round
 // caps and joins, in the colour of the text beside it (global.css, .icon).
 // Icons mark an action or a kind of link (call, print, directions, a link
-// that leaves the site). They are not used on lists of conditions,
+// that leaves the site), the office hours, and each thing to pack. They are not used on lists of conditions,
 // credentials or steps, where a row of symbols would only add noise.
 // Every icon is decoration for assistive technology: the words beside it
 // carry the meaning.
@@ -17,7 +17,8 @@ type Name =
   | 'alert'
   | 'parking'
   | 'transit'
-  | 'check';
+  | 'clock'
+  | 'box';
 
 interface Props {
   name: Name;
@@ -111,5 +112,14 @@ const px = size === 'small' ? 15 : 20;
       </>
     )
   }
-  {name === 'check' && <path d="m5 12.5 4.5 4.5L19 7.5" />}
+  {
+    name === 'clock' && (
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.25V12l3.25 2" />
+      </>
+    )
+  }
+  {/* An empty box, as on a packing list: something still to do. */}
+  {name === 'box' && <rect x="4.5" y="4.5" width="15" height="15" rx="2.25" />}
 </svg>

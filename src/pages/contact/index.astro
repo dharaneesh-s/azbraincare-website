@@ -9,7 +9,7 @@ import { site } from '../../data/site';
 import { clinicSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
 import Icon from '../../components/Icon.astro';
-import External from '../../components/External.astro';
+import DirectionsActions from '../../components/DirectionsActions.astro';
 import GettingHere from '../../components/GettingHere.astro';
 
 const { address } = site;
@@ -73,7 +73,7 @@ const routes = [
         <dd><PrivacyNote /></dd>
       </div>
       <div>
-        <dt class="label">Office hours</dt>
+        <dt class="label"><Icon name="clock" />Office hours</dt>
         <dd class="hours">{site.hours}</dd>
         <dd class="note">Messages left outside these hours are returned when the office reopens.</dd>
       </div>
@@ -91,14 +91,8 @@ const routes = [
         {/* One button, for the thing most people want: a route to the door.
             The second link only shows where the address is. */}
         <div class="map-links">
-          <a class="button" href={address.directionsUrl} rel="noopener noreferrer">
-            <Icon name="pin" />Get directions
-          </a>
-          <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">
-            <External label="Open the address in Google Maps" announce={false} />
-          </a>
+          <DirectionsActions />
         </div>
-        <p class="note">Both links open Google Maps, which is run by Google under its own privacy policy.</p>
 
         <GettingHere />
 
@@ -275,16 +269,7 @@ const routes = [
   }
 
   .map-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2) var(--space-5);
-    margin-top: var(--space-4);
-  }
-
-  .visit-text > .note {
-    margin-block: var(--space-2) var(--space-5);
-    max-width: 30em;
+    margin-block: var(--space-4) var(--space-5);
   }
 
   .arriving {

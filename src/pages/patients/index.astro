@@ -8,7 +8,7 @@ import Evaluator from '../../components/Evaluator.astro';
 import PageNav from '../../components/PageNav.astro';
 import AtAGlance from '../../components/AtAGlance.astro';
 import Icon from '../../components/Icon.astro';
-import External from '../../components/External.astro';
+import DirectionsActions from '../../components/DirectionsActions.astro';
 import GettingHere from '../../components/GettingHere.astro';
 import PrintSheet from '../../components/PrintSheet.astro';
 import LocationMap from '../../components/LocationMap.astro';
@@ -131,7 +131,9 @@ const sections = [
     </button>
   </PageHero>
 
-  <AtAGlance lead={glance.lead} facts={glance.facts} foot={glance.foot} />
+  <AtAGlance lead={glance.lead} facts={glance.facts} foot={glance.foot}>
+    <a class="link-line" href="#arriving"><Icon name="pin" />Directions and parking</a>
+  </AtAGlance>
 
   <PageNav items={sections} />
 
@@ -187,7 +189,7 @@ const sections = [
         {
           bring.map((entry) => (
             <li class="with-icon">
-              <Icon name="check" />
+              <Icon name="box" />
               <span>
                 <span class="term">{entry.item}</span>
                 {entry.detail && <span class="detail">{entry.detail}</span>}
@@ -224,11 +226,6 @@ const sections = [
         <h2>Arriving and parking</h2>
         <p>Allow a little extra time to park and find the suite.</p>
         <p><a class="link-line link-go" href={withBase('/contact/')}>Directions and contact details</a></p>
-        <p>
-          <button type="button" class="button button--quiet" data-print>
-            <Icon name="printer" />Print your visit sheet
-          </button>
-        </p>
       </div>
       <div class="split-body">
         <GettingHere />
@@ -244,9 +241,9 @@ const sections = [
                 {address.street}, {address.suite}<br />
                 {address.city}, {address.region}&nbsp;{address.postal}
               </address>
-              <a class="map link-line" href={address.mapsUrl} rel="noopener noreferrer">
-                <External label="Open in Google Maps" announce={false} />
-              </a>
+              <div class="directions-block">
+                <DirectionsActions />
+              </div>
             </dd>
           </div>
           <div>
@@ -454,7 +451,8 @@ const sections = [
   }
 
   /* ---------- What to bring ----------
-     A checklist: a tick beside each thing, two columns on a wide screen. */
+     A packing list: an empty box beside each thing, to tick off on paper or
+     in the head; two columns on a wide screen. */
   .bring :global(.icon) {
     width: 1.5rem;
     height: 1.5rem;
@@ -480,6 +478,20 @@ const sections = [
     max-width: 30em;
   }
 
+  /* The fifth thing closes the list across both columns: its name under
+     the left column, its note under the right. */
+  @media (min-width: 64rem) {
+    .bring li:last-child:nth-child(odd) > span {
+      display: grid;
+      grid-template-columns: calc(50% + 0.125rem) minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .bring li:last-child:nth-child(odd) .detail {
+      margin-top: 0;
+    }
+  }
+
   /* ---------- Arriving ---------- */
   .arriving {
     margin-top: var(--space-5);
@@ -500,8 +512,8 @@ const sections = [
     font-style: normal;
   }
 
-  .map {
-    font-size: var(--step-0);
+  .directions-block {
+    margin-top: var(--space-3);
   }
 
   /* ---------- Arranging for someone else ---------- */

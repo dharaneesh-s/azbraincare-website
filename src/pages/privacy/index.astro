@@ -2,6 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
+import PageNav from '../../components/PageNav.astro';
+import Icon from '../../components/Icon.astro';
 import { site } from '../../data/site';
 import { withBase } from '../../lib/url';
 
@@ -13,6 +15,11 @@ const summary = [
   { term: 'Analytics and tracking', detail: 'None' },
   { term: 'Advertising', detail: 'None' },
   { term: 'Forms', detail: 'None' },
+];
+
+const sections = [
+  { label: 'Website privacy policy', href: '#website-policy' },
+  { label: 'Notice of Privacy Practices', href: '#notice-of-privacy-practices' },
 ];
 ---
 
@@ -27,15 +34,9 @@ const summary = [
     lede="This website does not track you. It sets no cookies, runs no analytics and has no forms. This page explains what that means, and how to get the practice’s Notice of Privacy Practices."
   />
 
-  <Section id="website-policy" width="narrow">
-    <nav class="contents" aria-label="On this page">
-      <p class="label">On this page</p>
-      <ul class="list-plain">
-        <li><a href="#website-policy">Website privacy policy</a></li>
-        <li><a href="#notice-of-privacy-practices">Notice of Privacy Practices</a></li>
-      </ul>
-    </nav>
+  <PageNav items={sections} narrow />
 
+  <Section id="website-policy" width="narrow">
     <dl class="summary">
       {
         summary.map((item) => (
@@ -96,54 +97,65 @@ const summary = [
   <Section id="notice-of-privacy-practices" tone="stone" width="narrow">
     <p class="label">For patients</p>
     <h2 class="notice-heading">Notice of Privacy Practices</h2>
+    {/* How to get it comes first; what it is comes after. */}
+    <div class="request">
+      <p class="request-line">
+        A copy of the notice is available from the office on request. Call the office, or ask at your visit.
+      </p>
+      <p>
+        <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
+      </p>
+    </div>
     <div class="notice flow">
-      <p class="lede">
+      <p>
         The Notice of Privacy Practices is a separate document from the website policy above. It explains how{' '}
         {site.name} may use and share your health information as a patient, and the rights you have over that
         information under federal law (HIPAA).
       </p>
-      <p>
-        A copy of the notice is available from the office on request. Call{' '}
-        <a href={site.phone.href} class="nowrap">{site.phone.display}</a> or ask at your visit. The full notice will be
-        posted on this page.
-      </p>
+      <p>The full notice will be posted on this page.</p>
     </div>
   </Section>
 </BaseLayout>
 
 <style>
-  .contents ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--space-5);
-    margin-top: var(--space-1);
-  }
-
-  /* Links that stand by themselves: a finger-sized target each. */
-  .contents a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-
   .summary {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: var(--col-gap);
-    margin-top: var(--space-6);
     border-bottom: 1px solid var(--rule);
   }
 
+  /* A label may take two lines ("Analytics and tracking"); the four answers
+     still stand on one line, at the foot of their cells. */
   .summary > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-1);
     padding-block: var(--space-4);
     border-top: 1px solid var(--rule-strong);
   }
 
   .summary dd {
-    margin-top: var(--space-1);
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.2;
+  }
+
+  /* How to get the notice: the first thing under its heading. */
+  .request {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+    padding-block: var(--space-5);
+    border-block: 1px solid var(--rule-strong);
+  }
+
+  .request-line {
+    max-width: 26em;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.35;
   }
 
   .policy h2 {

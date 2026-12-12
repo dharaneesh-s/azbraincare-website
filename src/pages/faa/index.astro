@@ -33,13 +33,14 @@ const glance = [
   { term: 'Coordination', detail: 'With your AME or HIMS AME, with your authorization' },
 ];
 
+// The acceptance question is answered in the hero, above this row, so it is
+// not listed in it.
 const sections = [
-  { label: 'Will the FAA accept it?', href: '#accept' },
   { label: 'The evaluator', href: '#evaluator' },
   { label: 'Evaluations provided', href: '#evaluations' },
   { label: 'How it works', href: '#steps' },
   { label: 'What to send', href: '#send' },
-  { label: 'How evaluations are conducted', href: '#conduct' },
+  { label: 'How they are conducted', href: '#conduct' },
   { label: 'For AMEs', href: '#ames' },
 ];
 
@@ -192,8 +193,6 @@ const conduct = [
     </aside>
   </PageHero>
 
-  <PageNav items={sections} />
-
   <div class="container">
     <dl class="fact-row glance">
       {
@@ -206,6 +205,8 @@ const conduct = [
       }
     </dl>
   </div>
+
+  <PageNav items={sections} />
 
   <Section id="evaluator">
     <div class="split">
@@ -223,19 +224,21 @@ const conduct = [
   </Section>
 
   <Section id="who">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Who these evaluations are for</h2>
-        <p>
-          The FAA may require a pilot, an air traffic controller or an applicant to have a psychological or
-          neuropsychological evaluation as part of deciding medical certification or clearance.
-        </p>
-        <p>
-          The FAA makes that decision. The evaluation gives the FAA the examination, test results and report it has
-          asked for.
-        </p>
+        <div>
+          <p>
+            The FAA may require a pilot, an air traffic controller or an applicant to have a psychological or
+            neuropsychological evaluation as part of deciding medical certification or clearance.
+          </p>
+          <p>
+            The FAA makes that decision. The evaluation gives the FAA the examination, test results and report it has
+            asked for.
+          </p>
+        </div>
       </div>
-      <div class="split-body pair">
+      <div class="reference-body reference-pair">
         <div>
           <h3 class="label list-label">Who is evaluated</h3>
           <ul class="ruled plain-rows list-plain">
@@ -409,7 +412,7 @@ const conduct = [
   }
 
   /* ---------- At a glance ---------- */
-  /* Directly under the page links, which already draw a rule. */
+  /* Directly under the hero, which already draws a rule. */
   .glance {
     border-top: 0;
   }
@@ -419,12 +422,6 @@ const conduct = [
     margin-bottom: var(--space-3);
     font-family: var(--font-sans);
     letter-spacing: 0;
-  }
-
-  .pair {
-    display: grid;
-    gap: var(--space-6) var(--col-gap);
-    align-items: start;
   }
 
   .plain-rows li {
@@ -502,10 +499,6 @@ const conduct = [
   }
 
   @media (min-width: 40rem) {
-    .pair {
-      grid-template-columns: 1fr 1fr;
-    }
-
     .timelines {
       grid-template-columns: 14rem 1fr;
       align-items: baseline;

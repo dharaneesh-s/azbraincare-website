@@ -86,8 +86,8 @@ const glance = [
 ];
 
 const sections = [
-  { label: 'Scope of work', href: '#scope' },
   { label: 'How to retain', href: '#retain' },
+  { label: 'Scope of work', href: '#scope' },
   { label: 'Records', href: '#records' },
   { label: 'Report and testimony', href: '#deliverables' },
   { label: 'Test security', href: '#test-security' },
@@ -110,9 +110,9 @@ const sections = [
     <EvaluatorSummary slot="aside" />
   </PageHero>
 
-  <PageNav items={sections} />
-
-  <div class="container top">
+  {/* Hero, the four facts, the page links, then the sections: the same
+      order as the other audience pages. */}
+  <div class="container">
     <dl class="fact-row glance">
       {
         glance.map((item) => (
@@ -123,26 +123,32 @@ const sections = [
         ))
       }
     </dl>
-
-    {/* The three steps by name, with a link to the section that explains
-        them. The wording is the section's own. */}
-    <div class="retain-strip">
-      <p class="label" id="retain-strip-label">How to retain</p>
-      <ol class="list-plain" aria-labelledby="retain-strip-label">
-        {
-          retain.map((step, index) => (
-            <li>
-              <span class="strip-numeral" aria-hidden="true">
-                {index + 1}
-              </span>
-              {step.title}
-            </li>
-          ))
-        }
-      </ol>
-      <a class="link-line link-go" href="#retain">The three steps in detail</a>
-    </div>
   </div>
+
+  <PageNav items={sections} />
+
+  {/* Retention comes first: it is what an attorney has come to do. */}
+  <Section id="retain" tone="stone">
+    <div class="reference">
+      <div class="reference-head">
+        <h2>How to retain</h2>
+        <p>Retention begins with a call or an email to the office.</p>
+      </div>
+      <div class="reference-body">
+        <ProcessSteps steps={retain} />
+      </div>
+      <dl class="contacts">
+        <div>
+          <dt class="label">Phone</dt>
+          <dd><a href={site.phone.href} class="figure-link nowrap">{site.phone.display}</a></dd>
+        </div>
+        <div>
+          <dt class="label">Email</dt>
+          <dd><a href={`mailto:${site.email}`} class="figure-link">{site.email}</a></dd>
+        </div>
+      </dl>
+    </div>
+  </Section>
 
   <Section id="independence" tone="ink">
     <div class="principle">
@@ -199,28 +205,6 @@ const sections = [
           </dl>
         </div>
       </div>
-    </div>
-  </Section>
-
-  <Section id="retain" tone="stone">
-    <div class="reference">
-      <div class="reference-head">
-        <h2>How to retain</h2>
-        <p>Retention begins with a call or an email to the office.</p>
-      </div>
-      <div class="reference-body">
-        <ProcessSteps steps={retain} />
-      </div>
-      <dl class="contacts">
-        <div>
-          <dt class="label">Phone</dt>
-          <dd><a href={site.phone.href} class="figure-link nowrap">{site.phone.display}</a></dd>
-        </div>
-        <div>
-          <dt class="label">Email</dt>
-          <dd><a href={`mailto:${site.email}`} class="figure-link">{site.email}</a></dd>
-        </div>
-      </dl>
     </div>
   </Section>
 
@@ -302,38 +286,10 @@ const sections = [
 </BaseLayout>
 
 <style>
-  /* ---------- Under the hero: four facts, then the three steps ---------- */
-  /* Directly under the page links, which already draw a rule. */
+  /* ---------- Under the hero: four facts ---------- */
+  /* Directly under the hero, which already draws a rule. */
   .glance {
     border-top: 0;
-  }
-
-  .retain-strip {
-    display: grid;
-    gap: var(--space-2) var(--space-6);
-    align-items: center;
-    padding-block: var(--space-4);
-  }
-
-  .retain-strip ol {
-    display: grid;
-    gap: var(--space-2) var(--space-6);
-  }
-
-  .retain-strip li {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    font-family: var(--font-serif);
-    font-size: var(--step-1);
-    line-height: 1.25;
-  }
-
-  .strip-numeral {
-    color: var(--clay);
-    font-size: var(--step-2);
-    line-height: 1;
-    font-variant-numeric: lining-nums;
   }
 
   /* ---------- Independence ---------- */
@@ -432,16 +388,5 @@ const sections = [
       grid-template-columns: repeat(2, 1fr);
     }
 
-    .retain-strip ol {
-      grid-template-columns: repeat(3, auto);
-      justify-content: start;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .retain-strip {
-      grid-template-columns: auto 1fr auto;
-      border-bottom: 1px solid var(--rule);
-    }
   }
 </style>

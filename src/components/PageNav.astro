@@ -7,13 +7,15 @@
 // the section being read (aria-current="location").
 interface Props {
   items: { label: string; href: string }[];
+  /** For a page set in the narrow column (the privacy policy). */
+  narrow?: boolean;
 }
 
-const { items } = Astro.props;
+const { items, narrow = false } = Astro.props;
 ---
 
 <nav class="page-nav" aria-label="On this page" data-page-nav>
-  <div class="container inner">
+  <div class:list={['container', 'inner', { 'container--narrow': narrow }]}>
     <p class="label" aria-hidden="true">On this page</p>
     <ul class="list-plain">
       {

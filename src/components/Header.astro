@@ -17,9 +17,10 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 {/* One link per destination. The four audience pages are in the row above
     the bar ("Information for"), each with the same standing; the bar's own
     navigation holds the practice pages and nothing the row already offers.
-    From 860px the row is on screen and scrolls away with the page. On smaller
+    From 768px the row is on screen and scrolls away with the page. On smaller
     screens the same four links open the menu, as its first and largest rows,
-    and "Larger text" is a compact button in the bar. */}
+    and "Larger text" is a compact button in the bar. (A 768–859px screen with
+    "Larger text" on has no room for the row, and gets the small-screen form.) */}
 <div class="utility tone-ink">
   <div class="container utility-inner">
     <nav class="utility-nav" aria-labelledby="utility-label">
@@ -96,7 +97,7 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 </header>
 
 <style>
-  /* ---------- Audience row (860px and up) ----------
+  /* ---------- Audience row (768px and up) ----------
      The words on the left, in line with the wordmark; "Larger text" on the
      right, in line with the call button. Everything is sized in rem, so the
      row grows with "Larger text"; when the links no longer fit one line they
@@ -105,7 +106,7 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     display: none;
   }
 
-  @media (min-width: 53.75rem) {
+  @media (min-width: 48rem) {
     .utility {
       display: block;
     }
@@ -271,6 +272,21 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     display: none;
   }
 
+  /* From 768px the bar has room for the handset and the number. */
+  @media (min-width: 48rem) {
+    .call :global(.icon) {
+      display: block;
+    }
+
+    .call-number {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
   .menu-toggle {
     border: 1px solid var(--ink);
     background: transparent;
@@ -397,9 +413,9 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     font-weight: 500;
   }
 
-  /* The audience row is on screen from 860px: the menu then holds only the
+  /* The audience row is on screen from 768px: the menu then holds only the
      practice links, and "Larger text" is in the row, not the bar. */
-  @media (min-width: 53.75rem) {
+  @media (min-width: 48rem) {
     .menu-audiences,
     .actions :global(.text-toggle) {
       display: none;
@@ -407,6 +423,41 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
 
     .menu-practice {
       margin-top: 0;
+    }
+  }
+
+  /* 768–859px: the row fits one line at the standard size, drawn tighter.
+     With "Larger text" on it does not, so that one state keeps the
+     small-screen form: the four links lead the menu, and "AA" is in the bar. */
+  @media (min-width: 48rem) and (max-width: 53.74rem) {
+    .utility-inner {
+      font-size: 1rem;
+    }
+
+    .utility-inner,
+    .utility-nav,
+    .utility-nav ul {
+      column-gap: 0.7rem;
+    }
+
+    .utility :global(.text-toggle) {
+      padding-inline: 0.6em;
+    }
+
+    :global(html.text-large) .utility {
+      display: none;
+    }
+
+    :global(html.text-large) .menu-audiences {
+      display: block;
+    }
+
+    :global(html.text-large) .actions :global(.text-toggle) {
+      display: inline-flex;
+    }
+
+    :global(html.text-large) .menu-practice {
+      margin-top: var(--space-5);
     }
   }
 
@@ -514,18 +565,6 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
       margin-left: 0;
     }
 
-    .call :global(.icon) {
-      display: block;
-    }
-
-    .call-number {
-      position: static;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      clip-path: none;
-    }
-
     .brand img {
       width: 3.25rem;
     }
@@ -603,6 +642,24 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     :global(html.text-large) .utility-nav,
     :global(html.text-large) .utility-nav ul {
       column-gap: 1rem;
+    }
+  }
+
+  /* "Larger text" on a tablet on its side: still one line, and still above
+     16px, with the row drawn at the tablet's tighter measure. */
+  @media (min-width: 53.75rem) and (max-width: 63.99rem) {
+    :global(html.text-large) .utility-inner {
+      font-size: 0.875rem;
+    }
+
+    :global(html.text-large) .utility-inner,
+    :global(html.text-large) .utility-nav,
+    :global(html.text-large) .utility-nav ul {
+      column-gap: 0.7rem;
+    }
+
+    :global(html.text-large) .utility :global(.text-toggle) {
+      padding-inline: 0.6em;
     }
   }
 

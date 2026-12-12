@@ -92,4 +92,16 @@ const { clinician } = site;
       width: 7rem;
     }
   }
+
+  /* "Larger text" on a phone: the long surname needs the card's full width,
+     so the portrait stands above the words there too. */
+  @media (max-width: 30rem) {
+    :global(html.text-large) .summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(html.text-large) .face {
+      width: 6rem;
+    }
+  }
 </style>

@@ -1,10 +1,10 @@
 ---
-// Who conducts the evaluation: the same block on every audience page, so a
-// physician, an attorney and a pilot all see the clinician's face, the same
-// verified credentials and the public registers where each can be checked.
+// Who conducts the evaluation, as a signature in words: her name and
+// credentials, each beside the public register where it can be checked. No
+// photograph here: her portrait is on the home and About pages and in the
+// forensic page's heading, and the records are the evidence.
 // Verified facts only (design spec §6). The doctorate is not listed: its
 // institution and year are unconfirmed (docs/content-confirmation.md, item 53).
-import { Picture } from 'astro:assets';
 import { site } from '../data/site';
 import { publications } from '../data/publications';
 import { withBase } from '../lib/url';
@@ -13,15 +13,16 @@ import External from './External.astro';
 import Icon from './Icon.astro';
 
 interface Props {
-  /** Show the National Provider Identifier row (physicians, FAA). */
+  /** Show the National Provider Identifier (physicians, FAA). */
   npi?: boolean;
   /** Show the research row, with a link to the publication list (attorneys). */
   research?: boolean;
   /** Show the "request a CV" row (attorneys). */
   cv?: boolean;
   /** The short form for pages where she is not the subject (patients,
-      physicians): face, name, "Board certified (ABPP)" and one link to the
-      About page, which has every credential and its public record. */
+      physicians): name, board certification, license, the link that verifies
+      the certification and one link to the About page, which has every
+      credential and its public record. */
   compact?: boolean;
 }
 
@@ -33,54 +34,45 @@ const publicationCount = countWord(publications.length, true);
 ---
 
 <div class:list={['evaluator', { compact }]}>
-  <figure class="face">
-    <Picture
-      src={clinician.portrait}
-      formats={['avif', 'webp']}
-      widths={[192, 288, 384]}
-      sizes="(min-width: 40rem) 11rem, 9rem"
-      width={384}
-      height={480}
-      fit="cover"
-      position="top"
-      alt={`Dr. ${clinician.name}`}
-    />
-  </figure>
-  <div class="who">
-    <p class="name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></p>
-    <p class="role">{clinician.jobTitle}</p>
-    {
-      compact && (
+  <p class="name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></p>
+  <p class="role">{clinician.jobTitle}</p>
+  {
+    compact && (
+      <>
         <ul class="short list-plain">
-          <li>Board certified (ABPP)</li>
+          <li>Board certified in clinical neuropsychology (ABPP)</li>
+          <li>Licensed psychologist, {clinician.license}</li>
           {npi && <li class="figures">NPI {clinician.npi}</li>}
         </ul>
-      )
-    }
-    {
-      !compact && (
-    <dl class="ruled rows">
-      <div>
-        <dt class="label">Board certification</dt>
-        <dd>
-          <p>{clinician.credentials}</p>
-          <p class="verify-links">
-            <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify in the ABPP directory" /></a>
-          </p>
-        </dd>
-      </div>
-      <div>
-        <dt class="label">License</dt>
-        <dd>
-          <p>Licensed psychologist, {clinician.license}</p>
-          <p class="verify-links">
-            <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer"><External label={`Verify with the ${clinician.licenseBoard}`} /></a>
-            <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
-          </p>
-        </dd>
-      </div>
-      {
-        npi && (
+        <p class="verify-links">
+          <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify board certification" /></a>
+        </p>
+      </>
+    )
+  }
+  {
+    !compact && (
+      <dl class="ruled rows">
+        <div>
+          <dt class="label">Board certification</dt>
+          <dd>
+            <p>{clinician.credentials}</p>
+            <p class="verify-links">
+              <a href={clinician.abppUrl} rel="noopener noreferrer"><External label="Verify in the ABPP directory" /></a>
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt class="label">License</dt>
+          <dd>
+            <p>Licensed psychologist, {clinician.license}</p>
+            <p class="verify-links">
+              <a href={clinician.licenseVerifyUrl} rel="noopener noreferrer"><External label={`Verify with the ${clinician.licenseBoard}`} /></a>
+              <span class="hint">On the board’s website, search for license {clinician.licenseNumber}.</span>
+            </p>
+          </dd>
+        </div>
+        {npi && (
           <div>
             <dt class="label">NPI</dt>
             <dd>
@@ -90,10 +82,8 @@ const publicationCount = countWord(publications.length, true);
               </p>
             </dd>
           </div>
-        )
-      }
-      {
-        research && (
+        )}
+        {research && (
           <div>
             <dt class="label">Research</dt>
             <dd>
@@ -106,10 +96,8 @@ const publicationCount = countWord(publications.length, true);
               </p>
             </dd>
           </div>
-        )
-      }
-      {
-        cv && (
+        )}
+        {cv && (
           <div>
             <dt class="label">Curriculum vitae</dt>
             <dd>
@@ -121,34 +109,18 @@ const publicationCount = countWord(publications.length, true);
               </p>
             </dd>
           </div>
-        )
-      }
-    </dl>
-      )
-    }
-    <slot />
-    <p class="more"><a class="link-line link-go" href={withBase('/about/')}>About {clinician.shortName}</a></p>
-  </div>
+        )}
+      </dl>
+    )
+  }
+  <slot />
+  <p class="more"><a class="link-line link-go" href={withBase('/about/')}>About {clinician.shortName}</a></p>
 </div>
 
 <style>
-  .evaluator {
-    display: grid;
-    gap: var(--space-5) var(--col-gap);
-  }
-
-  .face {
-    width: 9rem;
-  }
-
-  .face :global(img) {
-    width: 100%;
-    border-radius: var(--radius);
-  }
-
-  /* The rows set label beside value only when this column is wide enough;
+  /* The rows set label beside value only when this block is wide enough;
      in a narrow column the label sits above. */
-  .who {
+  .evaluator {
     container-type: inline-size;
   }
 
@@ -186,26 +158,29 @@ const publicationCount = countWord(publications.length, true);
     margin-top: var(--space-3);
   }
 
-
-  .short {
-    margin-top: var(--space-3);
-    font-size: var(--step-1);
-    line-height: 1.4;
+  /* The short form: a signature. A rule down the left edge holds the name
+     and the three lines under it together. */
+  .compact {
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--ink);
   }
 
-  .compact .more {
+  .short {
+    margin-top: var(--space-4);
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+
+  .short li + li {
+    margin-top: var(--space-1);
+  }
+
+  .compact .verify-links {
     margin-top: var(--space-2);
   }
 
-  @media (min-width: 40rem) {
-    .evaluator {
-      grid-template-columns: 11rem 1fr;
-      align-items: start;
-    }
-
-    .face {
-      width: auto;
-    }
+  .compact .more {
+    margin-top: 0;
   }
 
   @container (min-width: 32rem) {

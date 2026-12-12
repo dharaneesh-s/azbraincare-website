@@ -2,6 +2,7 @@
 import PrivacyNote from './PrivacyNote.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
+import { soften } from '../lib/words';
 
 interface Props {
   eyebrow?: string;
@@ -27,7 +28,7 @@ const hasSecondary = Astro.slots.has('secondary');
   <div class="container">
     <div class="main">
       {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
-      <h1>{title}</h1>
+      <h1>{soften(title)}</h1>
       <div class="body">
         <p class="lede">{lede}</p>
         {
@@ -75,8 +76,10 @@ const hasSecondary = Astro.slots.has('secondary');
 
   h1 {
     max-width: 18ch;
-    /* The floor keeps "Neuropsychological" on one line at 320px. */
-    font-size: min(clamp(2.125rem, 1.6rem + 2.4vw, 3.75rem), 10.6vw);
+    /* The ceiling keeps "Neuropsychological" on one line at 320px, at the
+       standard size. With "Larger text" on it grows like the rest, and the
+       word breaks at its soft hyphen where the line is too short for it. */
+    font-size: min(clamp(2.125rem, 1.6rem + 2.4vw * var(--text-scale), 3.75rem), 10.6vw * var(--text-scale));
   }
 
   .aside {

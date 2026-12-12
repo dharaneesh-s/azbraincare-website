@@ -6,11 +6,10 @@ import ProcessSteps from '../../components/ProcessSteps.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import PageNav from '../../components/PageNav.astro';
 import AtAGlance from '../../components/AtAGlance.astro';
-import Icon from '../../components/Icon.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { referralQuestions } from '../../data/questions';
-import { countWord } from '../../lib/words';
+import { countWord, soften } from '../../lib/words';
 import { withBase } from '../../lib/url';
 
 const { clinician } = site;
@@ -93,11 +92,12 @@ const reportContents = [
     eyebrow="Evaluations"
     title="Neuropsychological evaluation"
     lede="An evaluation measures how memory, attention, language, reasoning and mood are working, and explains what the results mean for diagnosis, treatment and daily life."
-  />
+    actions
+  >
+    <a slot="secondary" class="button button--quiet" href={withBase('/patients/')}>What to expect at a visit</a>
+  </PageHero>
 
-  <AtAGlance lead={glance.lead} facts={glance.facts}>
-    <a class="button" href={site.phone.href}><Icon name="phone" />Call {site.phone.display}</a>
-  </AtAGlance>
+  <AtAGlance lead={glance.lead} facts={glance.facts} />
 
   <PageNav items={sections} />
 
@@ -195,37 +195,37 @@ const reportContents = [
   </Section>
 
   <Section id="preparing">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Preparing for your visit</h2>
         <p>
           There is nothing to study for. The tests are meant to show how you function on an ordinary day, so the best
           preparation is to arrive rested and with what you normally rely on.
         </p>
-        <dl class="day-of">
-          <div>
-            <dt class="label">Arriving</dt>
-            <dd>{site.arrival}</dd>
-          </div>
-          <div>
-            <dt class="label">Parking</dt>
-            <dd>{site.parking}</dd>
-          </div>
-        </dl>
-        <p><a class="link-line link-go" href={withBase('/patients/')}>More for patients and families</a></p>
       </div>
-      <div class="split-body">
-        <ul class="ruled list-plain prep">
-          {
-            preparation.map((item) => (
-              <li>
-                <h3>{item.title}</h3>
-                <p>{item.detail}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <ul class="reference-body reference-list list-plain prep">
+        {
+          preparation.map((item) => (
+            <li>
+              <h3 class="term">{item.title}</h3>
+              <p>{item.detail}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <dl class="day-of">
+        <div>
+          <dt class="label">Arriving</dt>
+          <dd>{site.arrival}</dd>
+        </div>
+        <div>
+          <dt class="label">Parking</dt>
+          <dd>{site.parking}</dd>
+        </div>
+      </dl>
+      <p class="prep-more">
+        <a class="link-line link-go" href={withBase('/patients/')}>More for patients and families</a>
+      </p>
     </div>
   </Section>
 
@@ -257,7 +257,7 @@ const reportContents = [
 
   <Section id="school">
     <div class="school-head">
-      <h2>School evaluation vs. neuropsychological evaluation</h2>
+      <h2>School evaluation vs. {soften('neuropsychological')} evaluation</h2>
       <p class="statement">
         <span>A school evaluation asks whether a student has a problem with academic skills.</span>
         <span>A neuropsychological evaluation asks why.</span>
@@ -272,7 +272,7 @@ const reportContents = [
         </p>
       </div>
       <div>
-        <h3>Neuropsychological evaluation</h3>
+        <h3>{soften('Neuropsychological')} evaluation</h3>
         <p>
           A neuropsychologist looks at academic skills too, and also at the thinking skills needed to do well in and
           out of school, such as memory, attention and problem solving. The aim is to understand why a student is
@@ -395,27 +395,32 @@ const reportContents = [
   }
 
   /* ---------- Preparing ---------- */
+  /* Six things to do, two by two; then the two facts of the day itself,
+     closing the list between a strong rule and a light one. */
+  .prep p {
+    margin-top: var(--space-1);
+    color: var(--text-soft);
+    max-width: 34em;
+  }
+
   .day-of {
     display: grid;
-    gap: var(--space-4);
-    padding-block: var(--space-5);
-    border-block: 1px solid var(--rule);
-    margin-top: var(--space-6);
+    gap: var(--space-4) 2.5rem;
+    padding-block: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
   }
 
   .day-of dt {
     margin-bottom: var(--space-1);
   }
 
-  .prep h3 {
-    font-size: var(--step-1);
-    line-height: 1.25;
+  .day-of dd {
+    max-width: 34em;
   }
 
-  .prep p {
-    margin-top: var(--space-1);
-    color: var(--text-soft);
-    max-width: 36em;
+  .prep-more {
+    margin-top: var(--space-2);
   }
 
   /* ---------- Report ---------- */
@@ -499,6 +504,12 @@ const reportContents = [
 
     .ages li + li {
       border-top: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .day-of {
+      grid-template-columns: 1fr 1fr;
     }
   }
 

@@ -1,0 +1,43 @@
+---
+// The two map links, the same wherever they appear, each named for what it
+// does: the button plans a route to the door; the link only shows where the
+// address is. Both leave this website for Google Maps, and the line under
+// them says so. Both use the plain address, not the business listing
+// (src/data/site.ts).
+import Icon from './Icon.astro';
+import External from './External.astro';
+import { site } from '../data/site';
+
+const { address } = site;
+---
+
+<div class="directions">
+  <p class="directions-links">
+    <a class="button" href={address.directionsUrl} rel="noopener noreferrer">
+      <Icon name="pin" />Get directions
+    </a>
+    <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">
+      <External label="See the address on Google Maps" announce={false} />
+    </a>
+  </p>
+  <p class="note">Both links open Google Maps, which is run by Google under its own privacy policy.</p>
+</div>
+
+<style>
+  .directions {
+    font-size: var(--step-0);
+    line-height: var(--leading-body);
+  }
+
+  .directions-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .note {
+    margin-top: var(--space-2);
+    max-width: 30em;
+  }
+</style>

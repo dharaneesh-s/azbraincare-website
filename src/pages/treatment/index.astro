@@ -5,6 +5,7 @@ import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { site } from '../../data/site';
 import { withBase } from '../../lib/url';
+import { soften } from '../../lib/words';
 
 const { clinician } = site;
 
@@ -73,31 +74,31 @@ const memoryCauses = [
   </nav>
 
   <Section id="psychotherapy">
-    <div class="split">
-      <div class="split-head">
+    <div class="reference">
+      <div class="reference-head">
         <h2>Psychotherapy</h2>
-        <p>
-          Psychotherapy helps people make the most of their strengths and compensate for difficulties related to a
-          neuropsychological condition.
-        </p>
-        <p>
-          {clinician.shortName} works with patients and with their families. Each treatment plan is built around the
-          needs of the person and the people close to them.
-        </p>
+        <div>
+          <p>
+            Psychotherapy helps people make the most of their strengths and compensate for difficulties related to a
+            neuropsychological condition.
+          </p>
+          <p>
+            {clinician.shortName} works with patients and with their families. Each treatment plan is built around the
+            needs of the person and the people close to them.
+          </p>
+        </div>
       </div>
-      <div class="split-body">
-        <h3 class="label list-label">Therapy can help you</h3>
-        <ul class="ruled list-plain aims">
-          {therapyAims.map((aim) => <li>{aim}</li>)}
-        </ul>
-      </div>
+      <h3 class="label list-label aims-label">Therapy can help you</h3>
+      <ul class="reference-list list-plain aims">
+        {therapyAims.map((aim) => <li>{aim}</li>)}
+      </ul>
     </div>
   </Section>
 
   <Section id="neurorehabilitation" tone="ink">
     <div class="rehab">
       <div class="rehab-text">
-        <h2>Neurorehabilitation</h2>
+        <h2>{soften('Neurorehabilitation')}</h2>
         <div class="flow">
           <p>
             Individualized cognitive rehabilitation is part of treatment here. It is for people recovering from a brain
@@ -238,10 +239,21 @@ const memoryCauses = [
     letter-spacing: 0;
   }
 
+  .aims-label {
+    margin-top: var(--space-6);
+  }
+
   .aims li {
+    padding-block: var(--space-4);
     font-family: var(--font-serif);
     font-size: var(--step-1);
     line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* The list is closed with a rule, like the lists further down the page. */
+  .aims {
+    border-bottom: 1px solid var(--rule);
   }
 
   /* ---------- Neurorehabilitation ---------- */
@@ -371,16 +383,29 @@ const memoryCauses = [
   }
 
   @media (min-width: 64rem) {
+    /* Three columns. The names are set a little smaller here so that each
+       holds one line on a wide screen; where one still wraps (a small
+       laptop, "Larger text"), the three descriptions keep a common line,
+       because name and description are two rows shared by all three. */
     .service-list {
       grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
       border-bottom: 1px solid var(--rule);
     }
 
     .service-list li {
-      display: block;
+      grid-row: span 2;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      align-items: start;
       padding: var(--space-5) var(--space-5) var(--space-5);
       border-bottom: 0;
       border-left: 1px solid var(--rule);
+    }
+
+    .service-list a {
+      font-size: clamp(1.375rem, 1.15rem + 0.5vw * var(--text-scale), 1.625rem);
     }
 
     .service-list li:first-child {

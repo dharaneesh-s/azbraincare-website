@@ -24,15 +24,16 @@ const id = `map-${Astro.props.id ?? 'office'}`;
 
     {/* Cross streets: west side of Central Ave, then east side */}
     <g class="streets">
-      <line x1="14" y1="64" x2="388" y2="64"></line>
-      <line class="minor" x1="14" y1="124" x2="286" y2="124"></line>
+      <line x1="14" y1="76" x2="388" y2="76"></line>
+      <line class="minor" x1="14" y1="130" x2="286" y2="130"></line>
       <line x1="14" y1="216" x2="286" y2="216"></line>
       <line class="minor" x1="14" y1="296" x2="286" y2="296"></line>
       <line x1="14" y1="406" x2="388" y2="406"></line>
-      <line class="minor" x1="302" y1="196" x2="388" y2="196"></line>
+      <line class="minor" x1="306" y1="196" x2="388" y2="196"></line>
     </g>
-    <line class="central" x1="294" y1="20" x2="294" y2="428"></line>
-    <line class="rail" x1="294" y1="20" x2="294" y2="428"></line>
+    {/* Central Ave, the main road: a broad band, named across its top end */}
+    <line class="central" x1="294" y1="46" x2="294" y2="428"></line>
+    <line class="rail" x1="294" y1="46" x2="294" y2="428"></line>
 
     {/* The building, on the corner of Lewis Ave */}
     <rect class="building" x="232" y="146" width="48" height="58" rx="2"></rect>
@@ -45,12 +46,12 @@ const id = `map-${Astro.props.id ?? 'office'}`;
 
     {/* Street names */}
     <g class="names">
-      <text x="16" y="52">W Virginia Ave</text>
-      <text x="16" y="112">W Wilshire Dr</text>
+      <text x="16" y="64">W Virginia Ave</text>
+      <text x="16" y="118">W Wilshire Dr</text>
       <text x="16" y="244">W Lewis Ave</text>
       <text x="16" y="284">W Vernon Ave</text>
       <text x="16" y="394">Encanto Blvd</text>
-      <text class="along" x="332" y="356" transform="rotate(-90 332 356)">N Central Ave</text>
+      <text class="road-name" x="294" y="32" text-anchor="middle">N Central Ave</text>
     </g>
     <g class="stop-names">
       <text x="268" y="340" text-anchor="end">Encanto/Central</text>
@@ -60,14 +61,16 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     {/* The office */}
     <circle class="here-ring" cx="256" cy="175" r="16"></circle>
     <circle class="here" cx="256" cy="175" r="8"></circle>
-    {/* The label ends well short of the building, so the two do not crowd. */}
-    <text class="here-name" x="212" y="170" text-anchor="end">{address.street}</text>
-    <text class="here-note" x="212" y="196" text-anchor="end">{address.suite}</text>
+    {/* The label ends well short of the building, so the two do not crowd;
+        a short line joins the address to the building it names. */}
+    <text class="here-name" x="210" y="170" text-anchor="end">{address.street}</text>
+    <text class="here-note" x="210" y="196" text-anchor="end">{address.suite}</text>
+    <line class="leader" x1="215" y1="163" x2="231" y2="163"></line>
 
     {/* North */}
     <g class="north">
-      <path d="M362 130 L362 96 M355 107 L362 95 L369 107"></path>
-      <text x="362" y="156" text-anchor="middle">N</text>
+      <path d="M358 142 L358 108 M351 119 L358 107 L365 119"></path>
+      <text x="358" y="168" text-anchor="middle">N</text>
     </g>
   </svg>
   {/* The key uses the same three marks as the drawing. */}
@@ -154,11 +157,21 @@ const id = `map-${Astro.props.id ?? 'office'}`;
     opacity: 0.55;
   }
 
-  /* Central Ave: a wide pale road with the light rail down the middle. */
+  /* Central Ave: a broad band, darker than the paper so that it reads as
+     the main road, with the light rail down the middle. */
   .central {
-    stroke: var(--stone);
-    stroke-width: 16;
+    stroke: #dfd9ca;
+    stroke-width: 20;
     stroke-linecap: butt;
+  }
+
+  .road-name {
+    font-weight: 600;
+  }
+
+  .leader {
+    stroke: var(--ink);
+    stroke-width: 1.25;
   }
 
   .rail {
@@ -240,6 +253,7 @@ const id = `map-${Astro.props.id ?? 'office'}`;
 
     .streets line,
     .building,
+    .leader,
     .north path {
       stroke: CanvasText;
     }
