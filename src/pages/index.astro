@@ -181,7 +181,7 @@ const years = publications.map((item) => item.year);
       <div class="location-text">
         <h2>Visit the office</h2>
         <address>
-          {address.street}, {address.suite}<br />
+          {address.street}, <span class="nowrap">{address.suite}</span><br />
           {`${address.city}, ${address.region} ${address.postal}`}
         </address>
         <div class="fact-links">
