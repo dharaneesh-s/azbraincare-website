@@ -693,13 +693,17 @@ test('credentials are verifiable wherever the evaluator is introduced', () => {
     abpp: 'https://abpp.org/directory/entry/244001',
     board: 'https://psychboard.az.gov',
     npi: 'https://npiregistry.cms.hhs.gov/provider-view/1851689376',
+    // The patients and physicians pages carry the short form of the block:
+    // her face, name, "Board certified (ABPP)" and one link to the About
+    // page, where every credential has its public record.
+    about: '/about/',
   };
   const expected = {
     '/about/': ['abpp', 'board', 'npi'],
     '/forensic/': ['abpp', 'board'],
-    '/physicians/': ['abpp', 'board', 'npi'],
+    '/physicians/': ['about'],
     '/faa/': ['abpp', 'board', 'npi'],
-    '/patients/': ['abpp', 'board'],
+    '/patients/': ['about'],
     '/': ['abpp', 'board'],
   };
   for (const [route, wanted] of Object.entries(expected)) {
@@ -707,8 +711,19 @@ test('credentials are verifiable wherever the evaluator is introduced', () => {
     for (const key of wanted) {
       const link = anchors.find((t) => attr(t, 'href') === links[key]);
       assert.ok(link, `${route} has no ${key} verification link`);
-      assert.equal(attr(link, 'rel'), 'noopener noreferrer', `${route} ${key} link needs rel`);
+      if (key !== 'about') assert.equal(attr(link, 'rel'), 'noopener noreferrer', `${route} ${key} link needs rel`);
     }
+  }
+  for (const route of ['/patients/', '/physicians/']) {
+    const block = page(route).html.match(/<div class="evaluator compact[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
+    assert.ok(text(block).includes('Board certified (ABPP)'), `${route} short evaluator block should say "Board certified (ABPP)"`);
+    assert.ok(tags(block, 'a').some((t) => attr(t, 'href') === '/about/'), `${route} short evaluator block should link to /about/`);
+    assert.equal(tags(block, 'a').length, 1, `${route} short evaluator block should have one link`);
+  }
+  assert.ok(text(page('/physicians/').html).includes('NPI 1851689376'), '/physicians/ should still give the NPI number');
+  // The board's website has no address for one licensee, so the number to search for is beside the link.
+  for (const route of ['/', '/about/', '/forensic/', '/faa/']) {
+    assert.match(text(page(route).html), /search for license 4203/, `${route} does not say which license number to search for`);
   }
   for (const route of ['/forensic/', '/physicians/', '/faa/', '/patients/', '/']) {
     const body = text(page(route).html);
@@ -830,5 +845,146 @@ test('map links open the address, not the business listing', () => {
       assert.ok(decoded.includes('2400 N Central Ave'), `${route}: map link has no street address: ${href}`);
       assert.ok(!/BrainCare/i.test(decoded), `${route}: map link names the practice, which opens the rated listing: ${href}`);
     }
+  }
+});
+
+// ---------- Polish round: older visitors, phones, print ----------
+
+test('every page loads the text-size script from <head>, and offers "Larger text" as a real button', () => {
+  for (const { route, html } of everyPage) {
+    const head = html.match(/<head>[\s\S]*?<\/head>/)?.[0] ?? '';
+    const early = tags(head, 'script').filter((t) => attr(t, 'src') === '/text-size.js');
+    assert.equal(early.length, 1, `${route} should load /text-size.js once, in <head>`);
+    assert.doesNotMatch(early[0], /\s(defer|async|type="module")/, `${route}: the text-size script must run before first paint`);
+    const buttons = tags(html, 'button').filter((t) => /\sdata-text-size/.test(t));
+    assert.equal(buttons.length, 2, `${route} should offer "Larger text" in the audience row and in the menu`);
+    for (const button of buttons) {
+      assert.equal(attr(button, 'type'), 'button');
+      assert.equal(attr(button, 'aria-pressed'), 'false', `${route}: "Larger text" should start unpressed`);
+    }
+  }
+  const script = read('text-size.js');
+  assert.ok(script, 'dist/text-size.js is missing');
+  assert.match(script, /try\s*\{[\s\S]*localStorage[\s\S]*\}\s*catch/, 'reading the stored preference must be inside try/catch');
+  // The one key is the only thing the site stores, and nothing sets a cookie.
+  const scripts = walk(DIST).filter((file) => file.endsWith('.js')).map((file) => readFileSync(file, 'utf8')).join('\n');
+  assert.doesNotMatch(scripts, /document\.cookie|sessionStorage|indexedDB/, 'the site should store nothing but the text-size preference');
+  assert.deepEqual([...new Set([...scripts.matchAll(/["'`](azbc-[a-z-]+)["'`]/g)].map((m) => m[1]))], ['azbc-text-size']);
+  assert.match(read('noscript.css') ?? '', /\[data-text-size\]/, 'without scripting the control should be removed');
+});
+
+test('the smallest type token is 16px, and the stylesheet handles forced colours and print', () => {
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.match(css, /--step--1:\s*1rem/, '--step--1 should be 1rem (16px)');
+  assert.match(css, /@media\s*\(forced-colors:\s*active\)/, 'no forced-colors styles');
+  assert.match(css, /@media print/, 'no print styles');
+  assert.match(css, /html\.text-large\{[^}]*font-size:\s*120%/, 'no .text-large rule on the root');
+});
+
+test('patients and evaluations open with an "In short" box of three plain lines', () => {
+  for (const route of ['/patients/', '/evaluations/']) {
+    const html = page(route).html;
+    const box = html.match(/<section class="in-short[\s\S]*?<\/section>/)?.[0];
+    assert.ok(box, `${route} has no "In short" box`);
+    assert.ok(html.indexOf('class="in-short') < html.indexOf('aria-label="On this page"'), `${route}: "In short" should come before the page links`);
+    assert.deepEqual(
+      [...box.matchAll(/<dt[^>]*>([^<]*)<\/dt>/g)].map((m) => m[1].trim()),
+      ['What happens', 'How long', 'What to bring'],
+      `${route} "In short" lines`,
+    );
+    const body = text(box);
+    assert.ok(body.includes('Usually four to six hours'), `${route} "In short" should give the length`);
+    assert.match(body, /Photo ID, your insurance card, a list of your medications/, `${route} "In short" should say what to bring`);
+    // No insurance plan, fee or turnaround is stated anywhere near the top.
+    assert.doesNotMatch(body, /Medicare|Medicaid|AHCCCS|\$\s?\d|within \d+ (business )?(days|weeks)/i);
+  }
+});
+
+test('patients page has the four key facts, with no plan, fee or referral rule', () => {
+  const html = page('/patients/').html;
+  const strip = html.match(/<dl class="fact-row[\s\S]*?<\/dl>/)?.[0] ?? '';
+  const facts = [...strip.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1].trim(), m[2].trim()]);
+  assert.deepEqual(facts, [
+    ['Length', 'Usually four to six hours'],
+    ['Who', 'Age 14 and older'],
+    ['Arrive', '15–20 minutes early, with photo ID and insurance card'],
+    ['Insurance', 'Call to check your coverage'],
+  ]);
+  assert.doesNotMatch(text(html), /Medicare|Medicaid|AHCCCS|referral is required|no referral/i, '/patients/ states an unconfirmed insurance or referral fact');
+});
+
+test('forensic page has four confirmed facts and the evaluator in its hero, and adds no owner facts', () => {
+  const html = page('/forensic/').html;
+  const strip = html.match(/<dl class="fact-row[\s\S]*?<\/dl>/)?.[0] ?? '';
+  const facts = [...strip.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*>([^<]*)<\/dd>/g)].map((m) => [m[1].trim(), m[2].trim()]);
+  assert.deepEqual(facts, [
+    ['Role', 'Independent evaluator'],
+    ['Examination', 'In person in Phoenix'],
+    ['Records', 'Reviewed before the examination'],
+    ['Testimony', 'Deposition and trial, on request'],
+  ]);
+  const hero = html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok(tags(hero, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), 'the forensic hero has no portrait');
+  assert.ok(text(hero).includes('Arizona license #4203'), 'the forensic hero should give the license');
+  assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'https://abpp.org/directory/entry/244001'), 'the forensic hero should link to the ABPP entry');
+  assert.doesNotMatch(text(html), /plaintiff|defen[cs]e counsel|criminal|testamentary|fee schedule|retainer/i, '/forensic/ states something only the owner can confirm');
+});
+
+test('faa page puts the acceptance question first, directly under the facts', () => {
+  const html = page('/faa/').html;
+  const nav = html.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.equal(attr(tags(nav, 'a')[0], 'href'), '#accept', 'the acceptance question should be first in "On this page"');
+  const callout = html.match(/<aside class="accept[\s\S]*?<\/aside>/)?.[0];
+  assert.ok(callout, '/faa/ has no acceptance callout');
+  assert.match(callout, /<h2[^>]*>Will the FAA accept an evaluation from this office\?<\/h2>/, 'the acceptance question should be an h2');
+  assert.ok(html.indexOf('class="accept') > html.indexOf('class="fact-row'), 'the callout should follow the facts row');
+  assert.ok(html.indexOf('class="accept') < html.indexOf('id="evaluator"'), 'the callout should come before the evaluator section');
+  assert.equal((text(html).match(/Will the FAA accept an evaluation from this office\?/g) ?? []).length, 1, 'the question should appear once');
+});
+
+test('contact page: directions come before "Who to contact", with one map button', () => {
+  const html = page('/contact/').html;
+  assert.ok(html.indexOf('id="directions"') < html.indexOf('id="routes"'), '"Finding the office" should come before "Who to contact, and how"');
+  const section = html.match(/<section id="directions"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const mapLinks = tags(section, 'a').filter((t) => (attr(t, 'href') ?? '').includes('google.com/maps'));
+  assert.equal(mapLinks.length, 2);
+  assert.equal(mapLinks.filter((t) => /class="[^"]*\bbutton\b/.test(t)).length, 1, 'one map link should be the button');
+  assert.match(mapLinks.find((t) => /\bbutton\b/.test(attr(t, 'class')))?.toString() ?? '', /maps\/dir\//, 'the button should be "Get directions"');
+  // The poster still is only ever the video's poster, inside the closed disclosure.
+  assert.equal((html.match(/directions-poster\.jpg/g) ?? []).length, 1, 'the directions poster should not be shown outside the video');
+});
+
+test('patients and physicians carry a print sheet built from existing facts', () => {
+  const patients = page('/patients/').html.match(/<section class="print-sheet[\s\S]*?<\/section>/)?.[0];
+  assert.ok(patients, '/patients/ has no print sheet');
+  const visit = text(patients);
+  for (const fact of ['AZ BrainCare', '2400 N Central Ave, Suite 204', '(602) 892-4403', 'Monday – Friday, 9:00 AM – 5:00 PM', '“1-hour visitor”', '15–20 minutes early', 'Photo ID', 'Insurance card']) {
+    assert.ok(visit.includes(fact), `the visit sheet does not give "${fact}"`);
+  }
+  assert.match(patients, /<svg[^>]*role="img"/, 'the visit sheet has no map');
+  assert.ok(tags(page('/patients/').html, 'button').some((t) => /\sdata-print/.test(t)), '/patients/ has no print button');
+
+  const physicians = page('/physicians/').html.match(/<section class="print-sheet[\s\S]*?<\/section>/)?.[0];
+  assert.ok(physicians, '/physicians/ has no fax cover sheet');
+  const fields = [...physicians.matchAll(/<dt[^>]*>([^<]*)<\/dt>\s*<dd[^>]*><\/dd>/g)].map((m) => m[1].trim().toLowerCase());
+  assert.deepEqual(fields, ['patient name', 'date of birth', 'contact number', 'reason for referral', 'relevant records', 'insurance information']);
+  assert.ok(text(physicians).includes('(602) 847-2586') && text(physicians).includes('(602) 892-4403'), 'the cover sheet needs the fax and phone numbers');
+});
+
+test('home: the clinician section is not headed with her name a third time, and the cards are links', () => {
+  const html = page('/').html;
+  const headings = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => text(m[1]).trim());
+  assert.ok(headings.includes('About the clinician'), 'the clinician section should be headed "About the clinician"');
+  assert.ok(!headings.some((h) => /Perumparaichallai/.test(h)), 'no h2 on the homepage should repeat her full name');
+  const doors = html.match(/<ul class="doors[\s\S]*?<\/ul>/)?.[0] ?? '';
+  assert.deepEqual(tags(doors, 'a').map((t) => attr(t, 'href')), ['/patients/', '/physicians/', '/forensic/', '/faa/']);
+  assert.equal((doors.match(/<li/g) ?? []).length, 4);
+  assert.equal((doors.match(/<h3/g) ?? []).length, 4, 'each card should keep its heading');
+});
+
+test('checklist covers the wording changed in the polish round', () => {
+  const doc = readFileSync(fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url)), 'utf8');
+  for (const topic of ['In short', 'Larger text', 'Print your visit details', 'fax cover sheet', 'search for license 4203', 'About the clinician']) {
+    assert.ok(doc.includes(topic), `content-confirmation.md does not cover "${topic}"`);
   }
 });
