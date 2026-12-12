@@ -693,17 +693,17 @@ test('credentials are verifiable wherever the evaluator is introduced', () => {
     abpp: 'https://abpp.org/directory/entry/244001',
     board: 'https://psychboard.az.gov',
     npi: 'https://npiregistry.cms.hhs.gov/provider-view/1851689376',
-    // The patients and physicians pages carry the short form of the block:
-    // her face, name, "Board certified (ABPP)" and one link to the About
-    // page, where every credential has its public record.
+    // The patients and physicians pages carry the short form of the block: a
+    // signature in words (design round 2: no second portrait), with the ABPP
+    // record and the About page, where every credential has its public record.
     about: '/about/',
   };
   const expected = {
     '/about/': ['abpp', 'board', 'npi'],
     '/forensic/': ['abpp', 'board'],
-    '/physicians/': ['about'],
+    '/physicians/': ['abpp', 'about'],
     '/faa/': ['abpp', 'board', 'npi'],
-    '/patients/': ['about'],
+    '/patients/': ['abpp', 'about'],
     '/': ['abpp', 'board'],
   };
   for (const [route, wanted] of Object.entries(expected)) {
@@ -715,10 +715,12 @@ test('credentials are verifiable wherever the evaluator is introduced', () => {
     }
   }
   for (const route of ['/patients/', '/physicians/']) {
-    const block = page(route).html.match(/<div class="evaluator compact[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
-    assert.ok(text(block).includes('Board certified (ABPP)'), `${route} short evaluator block should say "Board certified (ABPP)"`);
-    assert.ok(tags(block, 'a').some((t) => attr(t, 'href') === '/about/'), `${route} short evaluator block should link to /about/`);
-    assert.equal(tags(block, 'a').length, 1, `${route} short evaluator block should have one link`);
+    const block = page(route).html.match(/<div class="evaluator compact[\s\S]*?<\/div>/)?.[0] ?? '';
+    const words = text(block);
+    assert.ok(words.includes('Kavitha Perumparaichallai, PhD, ABPP-CN'), `${route} short evaluator block should give her name and credentials`);
+    assert.ok(words.includes('Board certified in clinical neuropsychology (ABPP)'), `${route} short evaluator block should give the board certification`);
+    assert.ok(words.includes('Arizona license #4203'), `${route} short evaluator block should give the license`);
+    assert.deepEqual(tags(block, 'a').map((t) => attr(t, 'href')), [links.abpp, '/about/'], `${route} short evaluator block: the ABPP record, then the About page`);
   }
   assert.ok(text(page('/physicians/').html).includes('NPI 1851689376'), '/physicians/ should still give the NPI number');
   // The board's website has no address for one licensee, so the number to search for is beside the link.
@@ -728,8 +730,27 @@ test('credentials are verifiable wherever the evaluator is introduced', () => {
   for (const route of ['/forensic/', '/physicians/', '/faa/', '/patients/', '/']) {
     const body = text(page(route).html);
     assert.doesNotMatch(body, /NIMHANS|Bengaluru|Bangalore/i, `${route} publishes the unverified doctorate`);
-    assert.ok(tags(page(route).html, 'img').some((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')), `${route} does not show the clinician`);
   }
+  // Design round 2: the portrait is shown once per page, and only where it
+  // introduces her: Home, About and the forensic hero card. The evaluator
+  // blocks lower down are a signature in words.
+  const portraits = (html) => tags(html, 'img').filter((t) => /Perumparaichallai/.test(attr(t, 'alt') ?? '')).length;
+  for (const route of ['/', '/about/', '/forensic/']) {
+    assert.equal(portraits(page(route).html), 1, `${route} should show the portrait once`);
+  }
+  for (const route of ['/physicians/', '/faa/', '/patients/']) {
+    assert.equal(portraits(page(route).html), 0, `${route} should not repeat the portrait`);
+  }
+  for (const route of ['/physicians/', '/faa/', '/forensic/', '/patients/']) {
+    const blocks = page(route).html.match(/<div class="evaluator[\s"][\s\S]*?<\/section>/g) ?? [];
+    assert.equal(blocks.length, 1, `${route} should have one evaluator block`);
+    assert.equal(tags(blocks[0], 'img').length, 0, `${route}: the evaluator block should carry no photograph`);
+    assert.ok(text(blocks[0]).includes('Arizona license #4203'), `${route}: the evaluator block should give the license`);
+    assert.ok(tags(blocks[0], 'a').some((t) => attr(t, 'href') === links.abpp), `${route}: the evaluator block should link to the ABPP record`);
+    assert.ok(tags(blocks[0], 'a').some((t) => attr(t, 'href') === '/about/'), `${route}: the evaluator block should link to the About page`);
+  }
+  assert.ok(text(page('/faa/').html).includes('she acts as an independent evaluator'), '/faa/ lost the independence wording');
+  assert.ok(text(page('/forensic/').html).includes('independent evaluator, not a treating provider'), '/forensic/ lost the independence wording');
   assert.ok(page('/forensic/').html.includes('/about/#publications"'), '/forensic/ does not point to the publications');
 });
 
@@ -920,9 +941,13 @@ test('patients and evaluations open with one "At a glance" panel, and no second 
     // No insurance plan, fee or turnaround is stated anywhere near the top.
     assert.doesNotMatch(body, /Medicare|Medicaid|AHCCCS|\$\s?\d|within \d+ (business )?(days|weeks)/i);
   }
-  // Each page has a primary action at the top: a button in the panel, or in the hero above it.
+  // Design round 2: each page has its primary actions in the hero, where the
+  // other audience pages have them, and the panel does not repeat the call.
   const evaluations = page('/evaluations/').html.match(/<section class="glance[\s\S]*?<\/section>/)[0];
-  assert.ok(tags(evaluations, 'a').some((t) => /\bbutton\b/.test(attr(t, 'class') ?? '') && attr(t, 'href') === 'tel:+16028924403'), '/evaluations/ "At a glance" has no call button');
+  assert.ok(!tags(evaluations, 'a').some((t) => attr(t, 'href') === 'tel:+16028924403'), '/evaluations/ "At a glance" repeats the call button');
+  const evaluationsHero = page('/evaluations/').html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  const heroButtons = (evaluationsHero.match(/<a[^>]*class="[^"]*\bbutton\b[^>]*>[\s\S]*?<\/a>/g) ?? []).map((a) => [attr(tags(a, 'a')[0], 'href'), text(a).trim()]);
+  assert.deepEqual(heroButtons, [['tel:+16028924403', 'Call (602) 892-4403'], ['/patients/', 'What to expect at a visit']], 'the /evaluations/ hero should offer the call and "What to expect at a visit"');
   const hero = page('/patients/').html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.ok(tags(hero, 'a').some((t) => attr(t, 'href') === 'tel:+16028924403'), 'the /patients/ hero has no call button');
   assert.match(hero.match(/<button[^>]*data-print[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '', /Print your visit sheet/, 'the /patients/ hero should offer "Print your visit sheet"');
@@ -951,7 +976,9 @@ test('forensic page has four confirmed facts and the evaluator in its hero, and 
 test('faa page answers the acceptance question first, in its hero, with a call button', () => {
   const html = page('/faa/').html;
   const nav = html.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0] ?? '';
-  assert.equal(attr(tags(nav, 'a')[0], 'href'), '#accept', 'the acceptance question should be first in "On this page"');
+  // Design round 2: the callout is in the hero, so it is not a jump target.
+  assert.ok(!tags(nav, 'a').some((t) => attr(t, 'href') === '#accept'), '"On this page" should not list the callout in the hero');
+  assert.equal(attr(tags(nav, 'a')[0], 'href'), '#evaluator');
   const hero = html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
   const callout = hero.match(/<aside class="accept[\s\S]*?<\/aside>/)?.[0];
   assert.ok(callout, 'the /faa/ hero has no acceptance callout');
@@ -986,7 +1013,7 @@ test('patients and physicians carry a print sheet built from existing facts', ()
     assert.ok(visit.includes(fact), `the visit sheet does not give "${fact}"`);
   }
   assert.match(patients, /<svg[^>]*role="img"/, 'the visit sheet has no map');
-  assert.ok(tags(page('/patients/').html, 'button').some((t) => /\sdata-print/.test(t)), '/patients/ has no print button');
+  assert.equal(tags(page('/patients/').html, 'button').filter((t) => /\sdata-print/.test(t)).length, 1, '/patients/ should have one print button, in the hero');
 
   const physicians = page('/physicians/').html.match(/<section class="print-sheet[\s\S]*?<\/section>/)?.[0];
   assert.ok(physicians, '/physicians/ has no fax cover sheet');
@@ -1150,12 +1177,15 @@ test('audience pages put the task first', () => {
   assert.equal((steps.match(/<ol class="steps[\s\S]*?<\/ol>/)?.[0].match(/<li/g) ?? []).length, 4, 'the physicians process should have four steps');
 
   const forensic = page('/forensic/').html;
-  const strip = forensic.match(/<[a-z]+ class="retain-strip[\s\S]*?<\/a>/)?.[0] ?? '';
+  // Design round 2: the three steps are given once, as the first section.
+  assert.doesNotMatch(forensic, /retain-strip/, 'the forensic page still has the summary strip');
+  const retain = forensic.match(/<section id="retain"[\s\S]*?<\/section>/)?.[0] ?? '';
   for (const step of ['Contact the office', 'Conflict check', 'Engagement terms']) {
-    assert.ok(text(strip).includes(step), `the forensic "How to retain" strip has no "${step}"`);
+    assert.ok(text(retain).includes(step), `the forensic "How to retain" section has no "${step}"`);
+    assert.equal(text(forensic.replace(/<section class="print-sheet[\s\S]*?<\/section>/g, '')).split(step).length - 1, 1, `"${step}" should appear once`);
   }
-  assert.ok(forensic.indexOf('retain-strip') < forensic.indexOf('id="scope"'), 'the retain strip should be near the top');
-  assert.ok(tags(strip, 'a').some((t) => attr(t, 'href') === '#retain'), 'the strip should lead to the steps in detail');
+  assert.equal(forensic.match(/<section id="([^"]+)"/)?.[1], 'retain', '"How to retain" should be the first section after the facts');
+  assert.ok(forensic.indexOf('class="fact-row') < forensic.indexOf('id="retain"'), 'the facts should come before "How to retain"');
   assert.match(forensic.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '', /class="[^"]*\bsummary\b[^"]*\bcard\b|class="[^"]*\bcard\b[^"]*\bsummary\b/, 'the evaluator summary should be a framed card');
 
   // About: the portrait comes first in the hero, so a phone shows the face with the name.
@@ -1171,6 +1201,91 @@ test('contact: one "Get directions" button with a pin, and a plain second link m
   const second = (section.match(/<a[^>]*class="[^"]*\blink-line\b[^>]*>[\s\S]*?<\/a>/g) ?? []).find((a) => a.includes('google.com/maps'));
   assert.ok(second, 'no second map link');
   assert.match(second, /icon--external/, 'the second map link is not marked as leaving the site');
+  assert.equal(text(second).replace('(external site)', '').trim(), 'See the address on Google Maps');
   assert.match(page('/contact/').html, /<ul class="key[^"]*"[^>]*aria-label="Map key"/, 'the map has no key');
 });
 
+
+// ---------- Design round 2 ----------
+
+test('directions are offered the same way everywhere: one button, one named link, one notice', () => {
+  for (const route of ['/', '/patients/', '/contact/']) {
+    const html = page(route).html.replace(/<section class="print-sheet[\s\S]*?<\/section>/g, '');
+    const blocks = html.match(/<div class="directions"[\s\S]*?<\/div>/g) ?? [];
+    assert.equal(blocks.length, 1, `${route} should have one directions block`);
+    const [block] = blocks;
+    const links = (block.match(/<a\b[\s\S]*?<\/a>/g) ?? []).map((a) => [text(a).replace('(external site)', '').trim(), attr(tags(a, 'a')[0], 'href')]);
+    assert.deepEqual(links.map(([label]) => label), ['Get directions', 'See the address on Google Maps'], `${route}: directions labels`);
+    assert.match(links[0][1], /^https:\/\/www\.google\.com\/maps\/dir\//, `${route}: the button should open directions`);
+    assert.match(links[1][1], /^https:\/\/www\.google\.com\/maps\/search\//, `${route}: the link should open the address`);
+    assert.match(block, /<a[^>]*class="[^"]*\bbutton\b[^>]*>\s*<svg class="icon icon--pin/, `${route}: the button should carry the pin`);
+    assert.match(block, /icon--external/, `${route}: the second link should be marked as leaving the site`);
+    assert.ok(text(block).includes('Both links open Google Maps, which is run by Google under its own privacy policy.'), `${route}: the notice should sit with the links`);
+    // No other link on the page goes to Google Maps.
+    assert.equal(tags(html, 'a').filter((t) => (attr(t, 'href') ?? '').includes('google.com/maps')).length, 2, `${route} has a map link outside the block`);
+    assert.doesNotMatch(text(html), /Open in Google Maps/, `${route} still uses the old link wording`);
+  }
+});
+
+test('the four audience pages share one order: hero, summary, "On this page", sections', () => {
+  const summary = { '/patients/': 'class="glance', '/evaluations/': 'class="glance', '/faa/': 'class="fact-row', '/forensic/': 'class="fact-row' };
+  for (const [route, marker] of Object.entries(summary)) {
+    const html = page(route).html.replace(/<section class="print-sheet[\s\S]*?<\/section>/g, '');
+    const main = html.slice(html.indexOf('<main'));
+    const order = [main.indexOf('class="page-hero'), main.indexOf(marker), main.indexOf('aria-label="On this page"'), main.search(/<section id="/)];
+    assert.ok(order.every((at) => at > -1), `${route} is missing one of: hero, summary, "On this page", a section`);
+    assert.deepEqual([...order].sort((a, b) => a - b), order, `${route}: hero, summary, "On this page", then the sections`);
+    // Every "On this page" link lands on a section below the links, in page order.
+    const nav = main.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    const targets = tags(nav, 'a').map((t) => attr(t, 'href').slice(1));
+    const places = targets.map((id) => main.indexOf(`id="${id}"`));
+    assert.ok(places.every((at) => at > order[2]), `${route}: an "On this page" link points above the links`);
+    assert.deepEqual([...places].sort((a, b) => a - b), places, `${route}: "On this page" is not in page order`);
+  }
+  const forensicNav = page('/forensic/').html.match(/<nav[^>]*aria-label="On this page"[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.equal(attr(tags(forensicNav, 'a')[0], 'href'), '#retain', 'the forensic links should start with "How to retain"');
+});
+
+test('the horizon is drawn once on a page, in the footer', () => {
+  for (const { route, html } of everyPage) {
+    const horizons = html.match(/<svg[^>]*class="[^"]*\bhorizon\b/g) ?? [];
+    assert.equal(horizons.length, 1, `${route} should draw the horizon once`);
+    const footer = html.match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+    assert.match(footer, /class="[^"]*\bhorizon\b/, `${route}: the horizon should be in the footer`);
+  }
+});
+
+test('privacy: how to request the notice comes first, with a call button, and the page uses the shared page links', () => {
+  const html = page('/privacy/').html;
+  const notice = html.match(/<section[^>]*id="notice-of-privacy-practices"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const request = notice.indexOf('A copy of the notice is available from the office on request');
+  assert.ok(request > -1, 'the request instruction is missing');
+  assert.ok(request < notice.indexOf('The Notice of Privacy Practices is a separate document'), 'the request instruction should come before the explanation');
+  const button = notice.match(/<a[^>]*class="[^"]*\bbutton\b[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  assert.match(button, /href="tel:\+16028924403"/, 'the notice section has no call button');
+  assert.match(html, /<nav[^>]*aria-label="On this page"/, '/privacy/ should use the shared "On this page" links');
+  assert.doesNotMatch(html, /class="contents/, '/privacy/ still has its own contents list');
+});
+
+test('small things from design round 2: a clock by the hours, an empty box by each thing to bring', () => {
+  const contact = page('/contact/').html;
+  assert.match(contact, /<dt[^>]*>\s*<svg class="icon icon--clock[\s\S]*?<\/svg>\s*Office hours\s*<\/dt>/, 'the office hours have no clock');
+  const bring = page('/patients/').html.match(/<section id="what-to-bring"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.ok((bring.match(/icon--box/g) ?? []).length >= 4, '"What to bring" should use the empty box');
+  for (const { route, html } of everyPage) assert.doesNotMatch(html, /icon--check/, `${route} still draws a tick`);
+  const glance = page('/patients/').html.match(/<section class="glance[\s\S]*?<\/section>/)?.[0] ?? '';
+  const link = (glance.match(/<a\b[\s\S]*?<\/a>/g) ?? []).find((a) => text(a).trim() === 'Directions and parking');
+  assert.ok(link, 'the patients "At a glance" has no "Directions and parking" link');
+  assert.match(link, /icon--pin/);
+  const target = attr(tags(link, 'a')[0], 'href');
+  assert.match(target, /^#/);
+  assert.ok(page('/patients/').html.includes(`id="${target.slice(1)}"`), 'the "Directions and parking" link has no target');
+});
+
+test('focus ring: 2.5px of ink, 3px off the control, aqua on the ink grounds, and no override pulls it in', () => {
+  const css = walk(DIST).filter((file) => file.endsWith('.css')).map((file) => readFileSync(file, 'utf8')).join('');
+  assert.match(css, /:focus-visible\{outline:2\.5px solid var\(--ink\);outline-offset:3px/, 'the focus ring is not 2.5px ink, 3px off');
+  assert.match(css, /:focus-visible\{outline-color:var\(--aqua\)\}/, 'the ink grounds have no aqua ring');
+  assert.doesNotMatch(css, /summary:focus-visible\{[^}]*outline-offset:0/, 'a disclosure pulls its ring in');
+  assert.doesNotMatch(css, /:focus-visible\{[^}]*outline-color:var\(--alert\)/, 'a control draws its ring in red');
+});

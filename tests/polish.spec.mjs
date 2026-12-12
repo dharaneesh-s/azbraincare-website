@@ -427,7 +427,7 @@ test('without scripting "On this page" is still a plain row of working links', a
   await page.goto('http://localhost:4321/faa/');
   const links = page.locator('[data-page-nav] a');
   expect(await links.count()).toBeGreaterThanOrEqual(6);
-  await expect(links.first()).toHaveAttribute('href', '#accept');
+  await expect(links.first()).toHaveAttribute('href', '#evaluator');
   await context.close();
 });
 
@@ -578,25 +578,47 @@ test('print: the physicians page prints as a one-page fax cover sheet with the s
 
 // ---------- Tablet header ----------
 
-test('from 860px the header shows the four audience links and "Larger text" on one line', async ({ page }, testInfo) => {
-  test.skip(isMobile(testInfo), 'desktop project only');
-  for (const [width, shown] of [[768, false], [860, true], [900, true], [1024, true]]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/about/');
-    const row = page.locator('.utility');
-    if (!shown) {
-      await expect(row).toBeHidden();
-      continue;
+// Design round 2: the row is on screen from a tablet held upright. With
+// "Larger text" on, 768–859px keeps the small-screen form (the links lead the
+// menu, "AA" is in the bar); every other state is one line.
+test('from 768px the header shows the four audience links and "Larger text" on one line', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const large of [false, true]) {
+    for (const width of [768, 800, 860, 1024]) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      if (large) await context.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
+      const page = await context.newPage();
+      await page.goto('http://localhost:4321/about/');
+      await page.evaluate(() => document.fonts.ready);
+      const state = `${width}px${large ? ', larger text' : ''}`;
+      const row = page.locator('.utility');
+      // The call button shows the telephone and the number from 768px.
+      const call = page.locator('.site-header .bar .call');
+      await expect(call.locator('svg.icon--phone'), state).toBeVisible();
+      await expect(call, state).toContainText('(602) 892-4403');
+      const bar = await page.locator('.site-header .bar').evaluate((el) => [...el.querySelectorAll('.brand, .call, .menu-toggle, .actions [data-text-size]')].filter((item) => item.getClientRects().length).map((item) => Math.round(item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2)));
+      expect(Math.max(...bar) - Math.min(...bar), `${state}: the bar is one row`).toBeLessThanOrEqual(3);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(width);
+      if (large && width < 860) {
+        await expect(row, state).toBeHidden();
+        await expect(page.locator('.site-header .actions [data-text-size]'), state).toBeVisible();
+        await page.locator('.menu-toggle').click();
+        await expect(page.locator('.menu-audiences').getByRole('link', { name: 'Attorneys' }), state).toBeVisible();
+        await context.close();
+        continue;
+      }
+      await expect(row, state).toBeVisible();
+      for (const name of ['Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']) {
+        await expect(row.getByRole('link', { name }), state).toBeVisible();
+      }
+      await expect(row.locator('[data-text-size]'), state).toBeVisible();
+      // One line: every item in the row shares a vertical centre, and the text is never under 16px.
+      const items = await row.locator('a, button, p').evaluateAll((els) => els.map((el) => ({ centre: Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2), size: parseFloat(getComputedStyle(el).fontSize) })));
+      const centres = items.map((item) => item.centre);
+      expect(Math.max(...centres) - Math.min(...centres), `${state}: the row is one line`).toBeLessThanOrEqual(2);
+      expect(Math.min(...items.map((item) => item.size)), `${state}: text size`).toBeGreaterThanOrEqual(16);
+      await context.close();
     }
-    await expect(row).toBeVisible();
-    for (const name of ['Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']) {
-      await expect(row.getByRole('link', { name })).toBeVisible();
-    }
-    await expect(row.locator('[data-text-size]')).toBeVisible();
-    // One line: every item in the row shares a vertical centre.
-    const centres = await row.locator('a, button, p').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2)));
-    expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(2);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
 
@@ -803,3 +825,154 @@ test('focus on the dark sections is drawn in aqua', async ({ page }) => {
   }));
 });
 
+
+// ---------- Design round 2 ----------
+
+test('focus is drawn in ink on the light pages, 2.5px wide and 3px off the control', async ({ page }) => {
+  const token = (name) => page.evaluate((value) => {
+    const probe = document.createElement('i');
+    probe.style.color = `var(${value})`;
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  }, name);
+  const ring = (locator) => locator.evaluate((el) => {
+    const style = getComputedStyle(el);
+    // The declared 2.5px is drawn on whole device pixels, so the computed width is 2px, 2.5px or 3px by screen.
+    return { colour: style.outlineColor, width: parseFloat(style.outlineWidth) >= 2 && parseFloat(style.outlineWidth) <= 3 ? 'about 2.5px' : style.outlineWidth, offset: style.outlineOffset, line: style.outlineStyle };
+  });
+  await page.goto('/patients/');
+  const ink = await token('--ink');
+  const aqua = await token('--aqua');
+  for (const selector of ['.page-hero a.button', '.page-hero button[data-print]', '[data-page-nav] a', '.disclosure > summary', '.emergency .pill']) {
+    const control = page.locator(selector).first();
+    await control.scrollIntoViewIfNeeded();
+    await page.keyboard.press('Tab');
+    await control.focus();
+    expect(await ring(control), selector).toEqual({ colour: ink, width: 'about 2.5px', offset: '3px', line: 'solid' });
+  }
+  // On the ink grounds the same ring is aqua.
+  const footerLink = page.locator('.site-footer a').first();
+  await page.keyboard.press('Tab');
+  await footerLink.focus();
+  expect(await ring(footerLink)).toEqual({ colour: aqua, width: 'about 2.5px', offset: '3px', line: 'solid' });
+});
+
+test('"Larger text" enlarges the headings on a phone too, and long words still fit at 320px', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const route of ['/', '/evaluations/', '/forensic/']) {
+    const sizes = {};
+    for (const large of [false, true]) {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+      if (large) await context.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
+      const page = await context.newPage();
+      await page.goto(`http://localhost:4321${route}`);
+      await page.evaluate(() => document.fonts.ready);
+      sizes[large] = await page.locator('h1').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${route} at 390px`).toBeLessThanOrEqual(390);
+      await context.close();
+    }
+    expect(sizes[true] / sizes[false], `${route}: the h1 should grow with "Larger text"`).toBeGreaterThanOrEqual(1.15);
+  }
+  for (const large of [false, true]) {
+    const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
+    if (large) await context.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
+    const page = await context.newPage();
+    for (const route of routes) {
+      await page.goto(`http://localhost:4321${route}`);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), `${route} at 320px${large ? ', larger text' : ''}`).toBeLessThanOrEqual(320);
+      // No heading is wider than the page: a long word breaks at its soft hyphen instead of running off.
+      const widest = await page.locator('main :is(h1, h2, h3):not(.visually-hidden)').evaluateAll((els) => Math.max(0, ...els.map((el) => el.scrollWidth - el.clientWidth)));
+      expect(widest, `${route}: a heading overflows at 320px${large ? ', larger text' : ''}`).toBeLessThanOrEqual(1);
+    }
+    await context.close();
+  }
+});
+
+test('on a phone the home page gives the four audience cards before the clinician', async ({ page }, testInfo) => {
+  test.skip(!isMobile(testInfo), 'mobile viewport only');
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const top = (selector) => page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const order = [await top('h1'), await top('.hero a.button[href^="tel:"]'), await top('#doors-heading'), await top('.doors > li:first-child'), await top('.doors > li:last-child'), await top('.hero-portrait')];
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator('.hero a.button', { hasText: 'What to expect at a visit' })).toBeVisible();
+  // The cards start within the second screen.
+  expect(order[3]).toBeLessThan(2 * 844);
+});
+
+test('at 1440 by 900 the home page shows each card\u2019s description starting in the first screen', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const blurbs = await page.locator('.doors > li p').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+  expect(blurbs.length).toBeGreaterThanOrEqual(4);
+  expect(Math.min(...blurbs)).toBeLessThan(900 - 16);
+  // The ink band has a clean top edge: the horizon is only in the footer.
+  expect(await page.locator('main .horizon').count()).toBe(0);
+  expect(await page.locator('.site-footer .horizon').count()).toBe(1);
+});
+
+test('reference sections: the heading has room, and no list ends beside an empty cell', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let heads = 0;
+  let lists = 0;
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const widths = await page.locator('.reference-head > :is(h2, h3)').evaluateAll((els) => els.map((el) => ({ own: el.getBoundingClientRect().width, parent: el.parentElement.getBoundingClientRect().width, words: el.textContent.trim() })));
+    for (const { own, parent, words } of widths) {
+      heads += 1;
+      expect(own, `${route}: "${words}" is squeezed`).toBeGreaterThanOrEqual(Math.max(200, parent * 0.3));
+    }
+    // A list in two columns: the last row is either full, or one item across both.
+    const ends = await page.locator('.reference-list, .reference-pair').evaluateAll((els) => els.map((el) => {
+      const items = [...el.children].map((child) => child.getBoundingClientRect());
+      const box = el.getBoundingClientRect();
+      const lefts = new Set(items.map((item) => Math.round(item.left)));
+      if (lefts.size < 2) return { columns: 1, ok: true };
+      const lastTop = Math.round(items[items.length - 1].top);
+      const lastRow = items.filter((item) => Math.round(item.top) === lastTop);
+      const covered = lastRow.reduce((sum, item) => sum + item.width, 0);
+      return { columns: lefts.size, ok: lastRow.length === lefts.size || covered >= box.width - 2, label: el.className };
+    }));
+    for (const end of ends) {
+      lists += 1;
+      expect(end.ok, `${route}: a ${end.label} ends beside an empty cell`).toBe(true);
+    }
+  }
+  expect(heads).toBeGreaterThanOrEqual(6);
+  expect(lists).toBeGreaterThanOrEqual(6);
+});
+
+test('the map labels are large enough to read, the street name is level, and a line joins the address to the building', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const [width, least] of [[390, 14], [768, 16], [1440, 16]]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4321/contact/');
+    const map = page.locator('svg[role="img"]').first();
+    await map.scrollIntoViewIfNeeded();
+    const labels = await map.locator('text').evaluateAll((els) => els.map((el) => ({ height: parseFloat(getComputedStyle(el).fontSize) * (el.ownerSVGElement.getBoundingClientRect().width / el.ownerSVGElement.viewBox.baseVal.width), turned: el.hasAttribute('transform'), words: el.textContent.trim() })));
+    for (const label of labels) {
+      expect(label.height, `${width}px: "${label.words}"`).toBeGreaterThanOrEqual(least - 0.5);
+      expect(label.turned, `${width}px: "${label.words}" is turned`).toBe(false);
+    }
+    expect(labels.some((label) => label.words === 'N Central Ave')).toBe(true);
+    await expect(map.locator('.leader')).toHaveCount(1);
+    await context.close();
+  }
+});
+
+test('treatment: the three service titles are each one line at 1440px', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/treatment/');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.locator('.service-list > li a').evaluateAll((els) => els.map((el) => el.getClientRects().length));
+  expect(lines).toEqual([1, 1, 1]);
+});
