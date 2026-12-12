@@ -35,8 +35,8 @@ const years = publications.map((item) => item.year);
           Clear answers about memory, attention and thinking, and a plan for what to do&nbsp;next.
         </p>
         <p class="hero-practice">
-          {site.name} is the practice of {clinician.name}, <span class="nowrap">{clinician.postnominals}</span>. She
-          trained at Barrow Neurological Institute in Phoenix, has 15 years of experience, and evaluates and treats
+          {site.name} is the practice of Dr.&nbsp;{clinician.name}. She completed her residency at
+          Barrow Neurological Institute in Phoenix, later served on its faculty, and has 15 years of experience. She sees
           adolescents, adults and&nbsp;seniors.
         </p>
         <div class="button-row">
@@ -64,7 +64,6 @@ const years = publications.map((item) => item.year);
         />
         <figcaption>
           <span class="caption-name">{clinician.name}, <span class="nowrap">{clinician.postnominals}</span></span>
-          <span class="caption-role">Board certified in clinical neuropsychology</span>
           <a class="caption-verify" href={clinician.abppUrl} rel="noopener noreferrer">
             <External label="Verify board certification" />
           </a>
@@ -256,7 +255,7 @@ const years = publications.map((item) => item.year);
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
-    align-items: center;
+    align-items: start;
     padding-block: var(--space-4) 0;
     border-top: 1px solid var(--rule-strong);
   }
@@ -283,14 +282,11 @@ const years = publications.map((item) => item.year);
     line-height: 1.2;
   }
 
-  .caption-role {
-    margin-top: 0.15rem;
-    color: var(--text-muted);
-  }
-
   .caption-verify {
     justify-self: start;
-    padding-block: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-weight: 600;
   }
 
@@ -436,13 +432,21 @@ const years = publications.map((item) => item.year);
   @media (min-width: 64rem) {
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      row-gap: clamp(1.75rem, 0.5rem + 1.6vw, 2.5rem);
+      row-gap: clamp(1.5rem, 0.5rem + 1.2vw, 2rem);
       align-items: start;
     }
 
     .hero-text {
       grid-column: 1 / span 8;
       grid-row: 1;
+    }
+
+    .hero {
+      padding-top: var(--space-4);
+    }
+
+    .doors-heading {
+      margin-bottom: var(--space-2);
     }
 
     .hero h1 {
@@ -463,7 +467,7 @@ const years = publications.map((item) => item.year);
       justify-self: end;
       display: block;
       width: 100%;
-      max-width: 16rem;
+      max-width: 14rem;
       padding-top: 0;
       border-top: 0;
     }
@@ -477,8 +481,8 @@ const years = publications.map((item) => item.year);
     }
 
     .hero-portrait figcaption {
-      margin-top: var(--space-3);
-      padding-top: var(--space-3);
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
       border-top: 1px solid var(--rule-strong);
     }
 
@@ -496,6 +500,7 @@ const years = publications.map((item) => item.year);
        line under them. */
     .hero-doors :global(.door) {
       align-content: start;
+      padding-block: var(--space-3);
     }
 
     .hero-doors :global(.door h3) {

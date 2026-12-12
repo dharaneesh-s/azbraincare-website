@@ -1024,7 +1024,7 @@ test('home at 1440 by 900: all four audience cards are whole in the first screen
   // The portrait sits beside the headline, tops aligned within a line.
   const portrait = await page.locator('.hero-portrait img').boundingBox();
   const heading = await page.locator('.hero h1').boundingBox();
-  expect(portrait.width).toBeGreaterThanOrEqual(240);
+  expect(portrait.width).toBeGreaterThanOrEqual(220);
   expect(portrait.x).toBeGreaterThan(heading.x + heading.width);
   expect(Math.abs(portrait.y - heading.y)).toBeLessThanOrEqual(24);
   // Readable type in the cards.

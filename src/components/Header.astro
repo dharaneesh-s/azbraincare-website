@@ -349,6 +349,8 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     overscroll-behavior: contain;
     padding-block: var(--space-4) var(--space-5);
     border-top: 1px solid var(--rule);
+    /* A closing rule, so the open menu does not run into the page under it. */
+    border-bottom: 1px solid var(--rule-strong);
   }
 
   .menu[data-open] {
