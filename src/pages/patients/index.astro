@@ -126,8 +126,8 @@ const sections = [
     lede="It is normal to feel unsure before an evaluation. This page tells you what happens on the day, what to bring and how to find the office."
     actions
   >
-    <button slot="secondary" type="button" class="button button--quiet" data-print>
-      <Icon name="printer" />Print your visit sheet
+    <button slot="secondary" type="button" class="button button--quiet button--wrap" data-print>
+      <Icon name="printer" />Print your visit sheet (one page)
     </button>
   </PageHero>
 
@@ -201,7 +201,7 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="arranging">
+  <Section id="arranging" rule={false}>
     <div class="reference">
       <div class="reference-head">
         <h2>If you are arranging this for a family member</h2>
@@ -476,20 +476,6 @@ const sections = [
     margin-top: var(--space-1);
     color: var(--text-soft);
     max-width: 30em;
-  }
-
-  /* The fifth thing closes the list across both columns: its name under
-     the left column, its note under the right. */
-  @media (min-width: 64rem) {
-    .bring li:last-child:nth-child(odd) > span {
-      display: grid;
-      grid-template-columns: calc(50% + 0.125rem) minmax(0, 1fr);
-      align-items: baseline;
-    }
-
-    .bring li:last-child:nth-child(odd) .detail {
-      margin-top: 0;
-    }
   }
 
   /* ---------- Arriving ---------- */

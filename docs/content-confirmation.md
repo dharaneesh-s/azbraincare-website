@@ -8,6 +8,10 @@ Nothing on the site states a fee, an insurance plan or a report turnaround time.
 
 How to use this list: each row gives the page, the wording as it stands, and a question. A short answer is enough ("yes", "no", or the correct wording). Items are numbered straight through so they can be referred to by number. Rows marked **(needed from the clinic)** cannot be finished without something from you.
 
+## LAUNCH BLOCKER — please answer this before the site goes live
+
+**Parking (item 116, in the last table of this list).** The site tells patients to "Park in the “1-hour visitor” spaces on the ground floor of the parking garage", and the same pages say "An evaluation usually takes four to six hours." The two do not fit together. The site has not been changed, because only you know the answer: **1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation?**
+
 ## FAA evaluations page (`/faa/`)
 
 | # | Where | Current website wording | Question for Dr. Perumparaichallai |
@@ -212,3 +216,15 @@ This round tidied how the pages are composed. No fact was added; every line belo
 | 113 | Privacy page — "Notice of Privacy Practices" | The first thing under the heading is now how to get it: "A copy of the notice is available from the office on request. Call the office, or ask at your visit." with a button "Call (602) 892-4403". The explanation follows, and the wording is otherwise unchanged (items 62 to 66). | Is a copy available on request by phone and at the visit, as the page already said? |
 | 114 | FAA page — "On this page" | The links no longer list "Will the FAA accept an evaluation from this office?", because that box is at the top of the page already. | Acceptable? |
 | 115 | The drawn map | "N Central Ave" is now written level along the top of the street, and a short line joins "2400 N Central Ave, Suite 204" to the building. The drawing is still not to scale and says so. | Does the map still match the corner as you know it? |
+
+## Added in design round 3 (December 2026)
+
+This round was the last tidy before you see the site. No fact was added; every line below restates something already on the site. The one open question it raised is the parking question at the top of this list (item 116).
+
+| # | Where | Current website wording | Question for Dr. Perumparaichallai |
+|---|---|---|---|
+| 116 | **LAUNCH BLOCKER.** Home, Patients, Evaluations and Contact pages, and the printed visit sheet — parking | The site tells patients: "Park in the “1-hour visitor” spaces on the ground floor of the parking garage." The same pages say "An evaluation usually takes four to six hours." The two do not fit together, and the site has not been changed, because only you know the answer. | 1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation? Please give the exact instruction you want patients to read (where to park, for how long, and whether the office validates). |
+| 117 | Home, Patients and Contact pages — directions (replaces the labels in item 112) | The button now reads "Plan a route in Google Maps" and the link "View the address in Google Maps", so each says what it does before it is pressed. The line under them is unchanged. | Acceptable? |
+| 118 | Home page — the four audience cards | Each card's line is shorter. Patients & Families: "How to prepare, and what to bring to your first visit." Physicians: "When a referral helps, how to send one, and what you receive back." Attorneys: "Independent forensic evaluation and records review for legal matters." Pilots & ATC: "FAA-required evaluations for pilots and controllers, conducted in person." On a wide screen the cards now sit in two rows of two beside your portrait, so all four are on the first screen. | Acceptable? |
+| 119 | Patients page — print button | The button now reads "Print your visit sheet (one page)". | Acceptable? |
+| 120 | Forensic page — "How to retain" and "Curriculum vitae" | The line "Please don't include medical, legal, or FAA case details by email. We'll arrange a secure way to share records." now also appears under the email address in "How to retain" and under "Request the CV by email", as it does beside every other email link. | Acceptable? |

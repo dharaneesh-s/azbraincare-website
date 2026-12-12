@@ -331,7 +331,7 @@ const conduct = [
     </div>
   </Section>
 
-  <Section id="conduct">
+  <Section id="conduct" tone="stone">
     <div class="reference">
       <div class="reference-head">
         <h2>How evaluations are conducted</h2>
@@ -363,11 +363,11 @@ const conduct = [
         </p>
         <dl class="ame-contacts">
           <div>
-            <dt class="label">Office phone</dt>
+            <dt class="label"><Icon name="phone" />Office phone</dt>
             <dd><a class="figure-link" href={site.phone.href}>{site.phone.display}</a></dd>
           </div>
           <div>
-            <dt class="label">Fax</dt>
+            <dt class="label"><Icon name="fax" />Fax</dt>
             <dd>{site.fax.display}</dd>
           </div>
         </dl>
@@ -431,12 +431,6 @@ const conduct = [
     line-height: 1.25;
   }
 
-  .after-list {
-    margin-top: var(--space-2);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule);
-  }
-
   .terms dd {
     font-size: var(--step-0);
   }
@@ -490,7 +484,25 @@ const conduct = [
     margin-block: var(--space-4);
   }
 
+  .ame-contacts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  /* The phone number is a link and the fax number is not: both sit in a row
+     of the same height, centred, so the two figures share a line. */
+  .ame-contacts .figure-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0;
+  }
+
   .ame-contacts dd {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.2;

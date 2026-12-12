@@ -7,6 +7,8 @@ import Evaluator from '../../components/Evaluator.astro';
 import EvaluatorSummary from '../../components/EvaluatorSummary.astro';
 import PageNav from '../../components/PageNav.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
+import PrivacyNote from '../../components/PrivacyNote.astro';
+import Icon from '../../components/Icon.astro';
 import { site } from '../../data/site';
 
 const { clinician } = site;
@@ -137,16 +139,19 @@ const sections = [
       <div class="reference-body">
         <ProcessSteps steps={retain} />
       </div>
-      <dl class="contacts">
-        <div>
-          <dt class="label">Phone</dt>
-          <dd><a href={site.phone.href} class="figure-link nowrap">{site.phone.display}</a></dd>
-        </div>
-        <div>
-          <dt class="label">Email</dt>
-          <dd><a href={`mailto:${site.email}`} class="figure-link">{site.email}</a></dd>
-        </div>
-      </dl>
+      <div class="contacts-block">
+        <dl class="contacts">
+          <div>
+            <dt class="label"><Icon name="phone" />Phone</dt>
+            <dd><a href={site.phone.href} class="figure-link nowrap">{site.phone.display}</a></dd>
+          </div>
+          <div>
+            <dt class="label"><Icon name="mail" />Email</dt>
+            <dd><a href={`mailto:${site.email}`} class="figure-link">{site.email}</a></dd>
+          </div>
+        </dl>
+        <PrivacyNote />
+      </div>
     </div>
   </Section>
 
@@ -208,7 +213,7 @@ const sections = [
     </div>
   </Section>
 
-  <Section id="records">
+  <Section id="records" tone="stone">
     <div class="reference">
       <div class="reference-head">
         <h2>Records typically reviewed</h2>
@@ -336,13 +341,27 @@ const sections = [
   }
 
   /* ---------- Retain ---------- */
+  .contacts-block {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
   .contacts {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-4) var(--space-8);
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule);
+  }
+
+  .contacts-block :global(.privacy-note) {
+    margin-top: var(--space-2);
+    max-width: 34em;
+  }
+
+  .contacts dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
   }
 
   .contacts dd {

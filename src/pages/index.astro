@@ -45,12 +45,22 @@ const years = publications.map((item) => item.year);
         </div>
       </div>
 
+      {/* The four audience pages come before the portrait in the source, and
+          on the screen at every width: under the buttons on a phone or a
+          tablet, and in the left-hand column, with the portrait to their
+          right, on a wide screen. What is read, what Tab reaches and what is
+          seen are in one order. */}
+      <div class="hero-doors">
+        <h2 id="doors-heading" class="doors-heading">Start with the page written for you</h2>
+        <AudienceDoors />
+      </div>
+
       <figure class="hero-portrait">
         <Picture
           src={clinician.portrait}
           formats={['avif', 'webp']}
           widths={[160, 320, 480, 640]}
-          sizes="(min-width: 64rem) 18rem, (min-width: 48rem) 30vw, 5rem"
+          sizes="(min-width: 64rem) 18rem, 5rem"
           width={800}
           height={1000}
           fit="cover"
@@ -67,14 +77,6 @@ const years = publications.map((item) => item.year);
           </a>
         </figcaption>
       </figure>
-
-      {/* The four audience pages. In the source they follow the portrait,
-          which is the order a wide screen shows; on a phone they are drawn
-          above it, straight after the two buttons. */}
-      <div class="hero-doors">
-        <h2 id="doors-heading" class="doors-heading">Start with the page written for you</h2>
-        <AudienceDoors />
-      </div>
     </div>
   </section>
 
@@ -211,31 +213,22 @@ const years = publications.map((item) => item.year);
 
 <style>
   /* ---------- Hero ----------
-     Small screens: headline, lede, the practice in a sentence, two buttons,
-     then the four audience cards, and after them a byline: her portrait
-     small, her name, and the link that verifies the certification. From
-     48rem the portrait stands in the right-hand column and the cards run
-     under both. The hero is kept short enough that, on a 1440 by 900 screen,
-     the cards' descriptions begin inside the first screen. */
+     One order at every width, the order of the source: headline, lede, the
+     practice in a sentence, two buttons, the four audience cards, then the
+     clinician. Below 64rem that is one column, and the clinician is a
+     byline: her portrait small, her name, and the link that verifies the
+     certification. From 64rem the headline and lede run across the top; under
+     them the left-hand column holds the sentence, the buttons and the cards,
+     and the right-hand column her portrait, large. Left column, then right:
+     the cards are still met before the portrait's link. The hero is short
+     enough that a 1440 by 900 screen shows all four cards. */
   .hero {
-    padding-block: clamp(1.75rem, 1.2rem + 2.2vw, 2.5rem) var(--section-y);
+    padding-block: clamp(1.25rem, 0.9rem + 1.5vw, 1.75rem) var(--section-y);
   }
 
   .hero-grid {
     display: grid;
-    gap: var(--space-6) var(--col-gap);
-  }
-
-  .hero-text {
-    order: 1;
-  }
-
-  .hero-doors {
-    order: 2;
-  }
-
-  .hero-portrait {
-    order: 3;
+    gap: var(--space-5) var(--col-gap);
   }
 
   .hero h1 {
@@ -243,7 +236,7 @@ const years = publications.map((item) => item.year);
   }
 
   .hero .lede {
-    margin-top: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+    margin-top: clamp(0.75rem, 0.6rem + 0.7vw, 1.25rem);
     font-family: var(--font-serif);
     font-size: var(--step-2);
     line-height: 1.3;
@@ -258,7 +251,7 @@ const years = publications.map((item) => item.year);
   }
 
   .hero .button-row {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   /* The byline: portrait beside the caption; when the caption has no room
@@ -305,14 +298,6 @@ const years = publications.map((item) => item.year);
     font-weight: 600;
   }
 
-  /* Two-column hero on tablets: the text column is narrow, so the longest
-     word in the headline has to fit it. */
-  @media (min-width: 48rem) and (max-width: 63.99rem) {
-    .hero h1 {
-      font-size: clamp(2.5rem, 5.6vw * var(--text-scale), 3.25rem);
-    }
-  }
-
   @media (max-width: 30rem) {
     .hero .button-row {
       flex-direction: column;
@@ -322,7 +307,7 @@ const years = publications.map((item) => item.year);
 
   /* ---------- Doors ---------- */
   .doors-heading {
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-3);
     font-size: var(--step-2);
   }
 
@@ -458,47 +443,69 @@ const years = publications.map((item) => item.year);
     }
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 64rem) {
     .hero-grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
-      align-items: center;
-      row-gap: clamp(1.75rem, 1rem + 1.6vw, 2.5rem);
+      grid-template-rows: auto auto auto auto 1fr;
+      row-gap: 0;
+      align-items: start;
     }
 
+    /* The text block gives its four parts to the grid. */
     .hero-text {
-      grid-column: 1 / span 7;
+      display: contents;
+    }
+
+    .hero h1,
+    .hero .lede {
+      grid-column: 1 / -1;
+    }
+
+    .hero h1 {
       grid-row: 1;
+    }
+
+    .hero .lede {
+      grid-row: 2;
+      max-width: none;
+    }
+
+    .hero-practice,
+    .hero .button-row,
+    .hero-doors {
+      grid-column: 1 / span 8;
+    }
+
+    .hero-practice {
+      grid-row: 3;
+      margin-top: var(--space-5);
+    }
+
+    .hero .button-row {
+      grid-row: 4;
+    }
+
+    .hero-doors {
+      grid-row: 5;
+      margin-top: var(--space-5);
     }
 
     .hero-portrait {
       grid-column: 9 / -1;
-      grid-row: 1;
+      grid-row: 3 / span 3;
+      justify-self: end;
       display: block;
+      width: 100%;
+      max-width: 18rem;
+      margin-top: var(--space-5);
       padding-top: 0;
       border-top: 0;
-    }
-
-    .hero-doors {
-      grid-column: 1 / -1;
-      grid-row: 2;
     }
 
     .hero-portrait figcaption {
       margin-top: var(--space-3);
       padding-top: var(--space-3);
       border-top: 1px solid var(--rule-strong);
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .hero-text {
-      grid-column: 1 / span 8;
-    }
-
-    .hero-portrait {
-      justify-self: end;
-      width: 100%;
-      max-width: 18rem;
     }
 
     .location {
@@ -521,7 +528,7 @@ const years = publications.map((item) => item.year);
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--col-gap);
-      align-items: end;
+      align-items: baseline;
     }
 
     .band-head h2,

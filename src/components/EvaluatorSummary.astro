@@ -4,6 +4,7 @@
 // The same verified facts as Evaluator.astro, which gives them in full.
 import { Picture } from 'astro:assets';
 import External from './External.astro';
+import NoBreak from './NoBreak.astro';
 import { site } from '../data/site';
 
 const { clinician } = site;
@@ -26,7 +27,7 @@ const { clinician } = site;
   </figure>
   <div class="who">
     <p class="label">The evaluator</p>
-    <p class="name">{clinician.name}, PhD, <span class="nowrap">ABPP-CN</span></p>
+    <p class="name"><NoBreak text={clinician.displayName} /></p>
     <ul class="list-plain facts">
       <li>Board certified in clinical neuropsychology (ABPP)</li>
       <li>Licensed psychologist, {clinician.license}</li>

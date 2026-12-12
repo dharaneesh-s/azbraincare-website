@@ -1,6 +1,7 @@
 ---
 import PrivacyNote from './PrivacyNote.astro';
 import Icon from './Icon.astro';
+import NoBreak from './NoBreak.astro';
 import { site } from '../data/site';
 import { soften } from '../lib/words';
 
@@ -30,7 +31,7 @@ const hasSecondary = Astro.slots.has('secondary');
       {eyebrow && <p class="label eyebrow">{eyebrow}</p>}
       <h1>{soften(title)}</h1>
       <div class="body">
-        <p class="lede">{lede}</p>
+        <p class="lede"><NoBreak text={lede} /></p>
         {
           actions && (
             <div class="actions">

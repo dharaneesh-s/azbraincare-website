@@ -7,6 +7,7 @@ import Evaluator from '../../components/Evaluator.astro';
 import PrintSheet from '../../components/PrintSheet.astro';
 import ProcessSteps from '../../components/ProcessSteps.astro';
 import Icon from '../../components/Icon.astro';
+import NoBreak from '../../components/NoBreak.astro';
 import { site } from '../../data/site';
 import { conditions } from '../../data/conditions';
 import { withBase } from '../../lib/url';
@@ -117,7 +118,7 @@ const reportContents =
     </p>
   </Section>
 
-  <Section id="when">
+  <Section id="when" rule={false}>
     <div class="split">
       <div class="split-head">
         <h2>When to refer</h2>
@@ -201,7 +202,7 @@ const reportContents =
       <div>
         <dt>To</dt>
         <dd>
-          {site.name}, {clinician.displayName}<br />
+          {site.name}, <NoBreak text={clinician.displayName} /><br />
           {address.street}, {address.suite}, {address.city}, {address.region}&nbsp;{address.postal}
         </dd>
       </div>

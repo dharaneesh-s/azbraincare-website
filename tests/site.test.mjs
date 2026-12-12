@@ -1000,7 +1000,7 @@ test('contact page: directions come before "Who to contact", with one map button
   const mapLinks = tags(section, 'a').filter((t) => (attr(t, 'href') ?? '').includes('google.com/maps'));
   assert.equal(mapLinks.length, 2);
   assert.equal(mapLinks.filter((t) => /class="[^"]*\bbutton\b/.test(t)).length, 1, 'one map link should be the button');
-  assert.match(mapLinks.find((t) => /\bbutton\b/.test(attr(t, 'class')))?.toString() ?? '', /maps\/dir\//, 'the button should be "Get directions"');
+  assert.match(mapLinks.find((t) => /\bbutton\b/.test(attr(t, 'class')))?.toString() ?? '', /maps\/dir\//, 'the button should plan a route');
   // The poster still is only ever the video's poster, inside the closed disclosure.
   assert.equal((html.match(/directions-poster\.jpg/g) ?? []).length, 1, 'the directions poster should not be shown outside the video');
 });
@@ -1193,15 +1193,15 @@ test('audience pages put the task first', () => {
   assert.ok(about.indexOf('<img') > -1 && about.indexOf('<img') < about.indexOf('<h1'), 'the About portrait should come before the name');
 });
 
-test('contact: one "Get directions" button with a pin, and a plain second link marked as external', () => {
+test('contact: one "Plan a route" button with a pin, and a plain second link marked as external', () => {
   const section = page('/contact/').html.match(/<section id="directions"[\s\S]*?<\/section>/)?.[0] ?? '';
   const button = section.match(/<a[^>]*class="[^"]*\bbutton\b[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
   assert.match(button, /icon--pin/, 'the directions button has no pin');
-  assert.equal(text(button).trim(), 'Get directions');
+  assert.equal(text(button).trim(), 'Plan a route in Google Maps');
   const second = (section.match(/<a[^>]*class="[^"]*\blink-line\b[^>]*>[\s\S]*?<\/a>/g) ?? []).find((a) => a.includes('google.com/maps'));
   assert.ok(second, 'no second map link');
   assert.match(second, /icon--external/, 'the second map link is not marked as leaving the site');
-  assert.equal(text(second).replace('(external site)', '').trim(), 'See the address on Google Maps');
+  assert.equal(text(second).replace('(external site)', '').trim(), 'View the address in Google Maps');
   assert.match(page('/contact/').html, /<ul class="key[^"]*"[^>]*aria-label="Map key"/, 'the map has no key');
 });
 
@@ -1215,7 +1215,7 @@ test('directions are offered the same way everywhere: one button, one named link
     assert.equal(blocks.length, 1, `${route} should have one directions block`);
     const [block] = blocks;
     const links = (block.match(/<a\b[\s\S]*?<\/a>/g) ?? []).map((a) => [text(a).replace('(external site)', '').trim(), attr(tags(a, 'a')[0], 'href')]);
-    assert.deepEqual(links.map(([label]) => label), ['Get directions', 'See the address on Google Maps'], `${route}: directions labels`);
+    assert.deepEqual(links.map(([label]) => label), ['Plan a route in Google Maps', 'View the address in Google Maps'], `${route}: directions labels`);
     assert.match(links[0][1], /^https:\/\/www\.google\.com\/maps\/dir\//, `${route}: the button should open directions`);
     assert.match(links[1][1], /^https:\/\/www\.google\.com\/maps\/search\//, `${route}: the link should open the address`);
     assert.match(block, /<a[^>]*class="[^"]*\bbutton\b[^>]*>\s*<svg class="icon icon--pin/, `${route}: the button should carry the pin`);
@@ -1288,4 +1288,45 @@ test('focus ring: 2.5px of ink, 3px off the control, aqua on the ink grounds, an
   assert.match(css, /:focus-visible\{outline-color:var\(--aqua\)\}/, 'the ink grounds have no aqua ring');
   assert.doesNotMatch(css, /summary:focus-visible\{[^}]*outline-offset:0/, 'a disclosure pulls its ring in');
   assert.doesNotMatch(css, /:focus-visible\{[^}]*outline-color:var\(--alert\)/, 'a control draws its ring in red');
+});
+
+// ---------- Design round 3 ----------
+
+test('home: the audience cards come before the portrait in the source, with short descriptions', () => {
+  const html = page('/').html;
+  const hero = html.match(/<section class="hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  const [textAt, doorsAt, portraitAt] = ['class="hero-text', 'class="hero-doors', 'class="hero-portrait'].map((mark) => hero.indexOf(mark));
+  assert.ok(textAt > -1 && doorsAt > textAt && portraitAt > doorsAt, 'the hero should read: text, audience cards, portrait');
+  const blurbs = (hero.match(/<p class="blurb[^>]*>([\s\S]*?)<\/p>/g) ?? []).map((p) => text(p).trim());
+  assert.equal(blurbs.length, 4);
+  for (const blurb of blurbs) {
+    const words = blurb.split(/\s+/).length;
+    assert.ok(words >= 8 && words <= 13, `"${blurb}" has ${words} words (want 8 to 12 or so)`);
+  }
+});
+
+test('the parking question is flagged for the owner as a launch blocker, and the instruction is unchanged', () => {
+  const doc = readFileSync(fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url)), 'utf8');
+  const row = doc.split('\n').find((line) => /^\|\s*\d+\s*\|/.test(line) && line.includes('LAUNCH BLOCKER'));
+  assert.ok(row, 'no numbered checklist row is marked LAUNCH BLOCKER');
+  assert.match(row, /1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation\?/);
+  assert.match(row, /validation/i);
+  assert.ok(doc.indexOf('LAUNCH BLOCKER') < doc.indexOf('## FAA evaluations page'), 'the blocker should also be called out at the top of the checklist');
+  for (const route of ['/', '/patients/', '/contact/', '/evaluations/']) {
+    assert.ok(text(page(route).html).includes('Park in the “1-hour visitor” spaces on the ground floor of the parking garage.'), `${route}: the parking instruction changed`);
+  }
+});
+
+test('labels changed in round 3: the patients print button, and the treatment jump list', () => {
+  const hero = page('/patients/').html.match(/<section class="page-hero[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.equal(text(hero.match(/<button[^>]*data-print[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '').trim(), 'Print your visit sheet (one page)');
+  const services = page('/treatment/').html.match(/<nav class="services[\s\S]*?<\/nav>/)?.[0] ?? '';
+  assert.match(services, /<p class="label services-label[^"]*"[^>]*>On this page<\/p>/, 'the treatment jump list has no "On this page" label');
+});
+
+test('FAA "For AMEs" and forensic "How to retain": contact labels carry their icons', () => {
+  const ame = page('/faa/').html.match(/<dl class="ame-contacts[\s\S]*?<\/dl>/)?.[0] ?? '';
+  assert.match(ame, /icon--phone[\s\S]*Office phone[\s\S]*icon--fax[\s\S]*Fax/);
+  const retain = page('/forensic/').html.match(/<dl class="contacts[\s\S]*?<\/dl>/)?.[0] ?? '';
+  assert.match(retain, /icon--phone[\s\S]*Phone[\s\S]*icon--mail[\s\S]*Email/);
 });

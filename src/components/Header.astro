@@ -19,8 +19,7 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
     navigation holds the practice pages and nothing the row already offers.
     From 768px the row is on screen and scrolls away with the page. On smaller
     screens the same four links open the menu, as its first and largest rows,
-    and "Larger text" is a compact button in the bar. (A 768–859px screen with
-    "Larger text" on has no room for the row, and gets the small-screen form.) */}
+    and "Larger text" is a compact button in the bar. */}
 <div class="utility tone-ink">
   <div class="container utility-inner">
     <nav class="utility-nav" aria-labelledby="utility-label">
@@ -128,7 +127,10 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
       min-width: 0;
     }
 
+    /* The label stands a little further from the first link than the links
+       stand from each other, so it reads as their heading. */
     .utility-nav p {
+      margin-right: 0.5rem;
       color: var(--sand);
       font-weight: 600;
     }
@@ -427,8 +429,9 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
   }
 
   /* 768–859px: the row fits one line at the standard size, drawn tighter.
-     With "Larger text" on it does not, so that one state keeps the
-     small-screen form: the four links lead the menu, and "AA" is in the bar. */
+     With "Larger text" on it does not: the four links wrap onto a second
+     line beside their label, and the button stays where it was pressed, at
+     the top right. */
   @media (min-width: 48rem) and (max-width: 53.74rem) {
     .utility-inner {
       font-size: 1rem;
@@ -444,20 +447,20 @@ const isCurrent = (href: string) => path === href || (href !== '/' && path.start
       padding-inline: 0.6em;
     }
 
-    :global(html.text-large) .utility {
-      display: none;
+    :global(html.text-large) .utility-inner {
+      align-items: start;
     }
 
-    :global(html.text-large) .menu-audiences {
-      display: block;
+    :global(html.text-large) .utility-nav {
+      flex-wrap: nowrap;
+      align-items: start;
     }
 
-    :global(html.text-large) .actions :global(.text-toggle) {
-      display: inline-flex;
-    }
-
-    :global(html.text-large) .menu-practice {
-      margin-top: var(--space-5);
+    :global(html.text-large) .utility-nav p {
+      flex: none;
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
     }
   }
 

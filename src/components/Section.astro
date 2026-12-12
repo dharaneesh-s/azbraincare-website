@@ -3,12 +3,16 @@ interface Props {
   id?: string;
   tone?: 'paper' | 'stone' | 'ink';
   width?: 'narrow' | 'wide';
+  /** Set false when the section before ends with a rule of its own (a
+      closed list): that rule is then the line between the two, and this
+      section draws none. */
+  rule?: boolean;
 }
 
-const { id, tone = 'paper', width = 'wide' } = Astro.props;
+const { id, tone = 'paper', width = 'wide', rule = true } = Astro.props;
 ---
 
-<section id={id} class:list={['section', `tone-${tone}`]}>
+<section id={id} class:list={['section', `tone-${tone}`, { seamless: !rule }]}>
   <div class:list={['container', { 'container--narrow': width === 'narrow' }]}>
     <slot />
   </div>
@@ -20,7 +24,7 @@ const { id, tone = 'paper', width = 'wide' } = Astro.props;
   }
 
   /* Two paper sections in a row are separated by a rule, not by a colour change. */
-  .tone-paper + .tone-paper > .container {
+  .tone-paper + .tone-paper:not(.seamless) > .container {
     border-top: 1px solid var(--rule);
     padding-top: var(--section-y);
   }

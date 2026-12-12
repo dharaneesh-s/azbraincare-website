@@ -8,6 +8,7 @@ import { publications, pubmedUrl } from '../../data/publications';
 import { personSchema } from '../../lib/schema';
 import { withBase } from '../../lib/url';
 import External from '../../components/External.astro';
+import NoBreak from '../../components/NoBreak.astro';
 
 const { clinician } = site;
 
@@ -50,7 +51,7 @@ const interests = [
         <p class="label">About the clinician</p>
         <h1>
           {clinician.name}<span class="visually-hidden">, </span>
-          <span class="postnominals">{clinician.postnominals}</span>
+          <span class="postnominals"><NoBreak text={clinician.postnominals} /></span>
         </h1>
         <p class="role">{clinician.jobTitle}</p>
         <p class="lede">

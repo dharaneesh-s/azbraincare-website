@@ -14,10 +14,10 @@ const { address } = site;
 <div class="directions">
   <p class="directions-links">
     <a class="button" href={address.directionsUrl} rel="noopener noreferrer">
-      <Icon name="pin" />Get directions
+      <Icon name="pin" />Plan a route in Google Maps
     </a>
     <a class="link-line" href={address.mapsUrl} rel="noopener noreferrer">
-      <External label="See the address on Google Maps" announce={false} />
+      <External label="View the address in Google Maps" announce={false} />
     </a>
   </p>
   <p class="note">Both links open Google Maps, which is run by Google under its own privacy policy.</p>
@@ -34,6 +34,12 @@ const { address } = site;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) var(--space-5);
+  }
+
+  /* The button's words wrap on a narrow screen with "Larger text" on. */
+  .button {
+    white-space: normal;
+    text-align: left;
   }
 
   .note {

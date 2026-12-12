@@ -599,20 +599,19 @@ test('from 768px the header shows the four audience links and "Larger text" on o
       const bar = await page.locator('.site-header .bar').evaluate((el) => [...el.querySelectorAll('.brand, .call, .menu-toggle, .actions [data-text-size]')].filter((item) => item.getClientRects().length).map((item) => Math.round(item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2)));
       expect(Math.max(...bar) - Math.min(...bar), `${state}: the bar is one row`).toBeLessThanOrEqual(3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(width);
-      if (large && width < 860) {
-        await expect(row, state).toBeHidden();
-        await expect(page.locator('.site-header .actions [data-text-size]'), state).toBeVisible();
-        await page.locator('.menu-toggle').click();
-        await expect(page.locator('.menu-audiences').getByRole('link', { name: 'Attorneys' }), state).toBeVisible();
-        await context.close();
-        continue;
-      }
       await expect(row, state).toBeVisible();
       for (const name of ['Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']) {
         await expect(row.getByRole('link', { name }), state).toBeVisible();
       }
       await expect(row.locator('[data-text-size]'), state).toBeVisible();
-      // One line: every item in the row shares a vertical centre, and the text is never under 16px.
+      // The text is never under 16px. One line: every item in the row shares a vertical centre
+      // (768 to 859px with "Larger text" on has no room for that; a test further down covers its two lines).
+      const sizes = await row.locator('a, button, p').evaluateAll((els) => els.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      expect(Math.min(...sizes), `${state}: text size`).toBeGreaterThanOrEqual(16);
+      if (large && width < 860) {
+        await context.close();
+        continue;
+      }
       const items = await row.locator('a, button, p').evaluateAll((els) => els.map((el) => ({ centre: Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2), size: parseFloat(getComputedStyle(el).fontSize) })));
       const centres = items.map((item) => item.centre);
       expect(Math.max(...centres) - Math.min(...centres), `${state}: the row is one line`).toBeLessThanOrEqual(2);
@@ -975,4 +974,280 @@ test('treatment: the three service titles are each one line at 1440px', async ({
   await page.evaluate(() => document.fonts.ready);
   const lines = await page.locator('.service-list > li a').evaluateAll((els) => els.map((el) => el.getClientRects().length));
   expect(lines).toEqual([1, 1, 1]);
+});
+
+// ---------- Design round 3 ----------
+
+test('home: what Tab reaches, what is read and what is seen are in one order, on a phone, a tablet and a desktop', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
+    const context = await browser.newContext({ viewport: { width, height } });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4321/');
+    await page.evaluate(() => document.fonts.ready);
+    // In the source: text, cards, portrait.
+    expect(await page.evaluate(() => Boolean(document.querySelector('.hero-doors').compareDocumentPosition(document.querySelector('.hero-portrait')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    // With the keyboard: the two buttons, the four cards, then the link under the portrait.
+    await page.locator('.hero a.button[href^="tel:"]').focus();
+    const reached = ['call'];
+    for (let press = 0; press < 6; press += 1) {
+      await page.keyboard.press('Tab');
+      reached.push(await page.evaluate(() => {
+        const el = document.activeElement;
+        if (el.matches('.door')) return el.querySelector('h3').textContent.trim();
+        if (el.matches('.caption-verify')) return 'verify';
+        return el.textContent.trim();
+      }));
+    }
+    expect(reached, `${width}px: Tab order`).toEqual(['call', 'What to expect at a visit', 'Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC', 'verify']);
+    // On the screen: every card starts above the portrait's link, and is wholly above it or wholly to its left.
+    const seen = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const verify = box(document.querySelector('.hero-portrait .caption-verify'));
+      const buttons = box(document.querySelector('.hero .button-row'));
+      return [...document.querySelectorAll('.door')].map((door) => ({ before: box(door).top < verify.top && (box(door).bottom <= verify.top || box(door).right <= verify.left), afterButtons: box(door).top >= buttons.bottom }));
+    });
+    for (const door of seen) expect(door, `${width}px: a card is out of visual order`).toEqual({ before: true, afterButtons: true });
+    await context.close();
+  }
+});
+
+test('home at 1440 by 900: all four audience cards are whole in the first screen, beside the large portrait', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const doors = await page.locator('.door').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(doors.length).toBe(4);
+  for (const door of doors) expect(door.bottom).toBeLessThanOrEqual(900);
+  const portrait = await page.locator('.hero-portrait img').boundingBox();
+  expect(portrait.width).toBeGreaterThanOrEqual(240);
+  expect(portrait.x).toBeGreaterThan(Math.max(...doors.map((door) => door.right)));
+  // Type is not made smaller to get there.
+  expect(await page.locator('.door h3').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(29);
+  expect(await page.locator('.door .blurb').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(17.5);
+});
+
+test('home on a phone: the four audience cards end within a screen and a half', async ({ page }, testInfo) => {
+  test.skip(!isMobile(testInfo), 'mobile viewport only');
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const last = await page.locator('.doors > li').last().boundingBox();
+  expect(last.y + last.height).toBeLessThanOrEqual(1.5 * 844);
+  const first = await page.locator('.doors > li').first().boundingBox();
+  expect(first.y + first.height, 'the first card is whole in the first screen').toBeLessThanOrEqual(844);
+});
+
+test('section headings stay at the top left: no heading is pushed down beside its introduction', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let heads = 0;
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const rows = await page.locator('.reference-head, .band-head, .process-head, .section-head, .report').evaluateAll((els) => els.filter((el) => el.children.length > 1).map((el) => {
+      const heading = el.querySelector('h2, h3');
+      const other = [...el.children].find((child) => !child.contains(heading));
+      return { words: heading.textContent.trim(), heading: heading.getBoundingClientRect().top, other: other.getBoundingClientRect().top, row: el.getBoundingClientRect().top, align: getComputedStyle(el).alignItems };
+    }));
+    for (const row of rows) {
+      heads += 1;
+      expect(row.align, `${route}: "${row.words}"`).not.toBe('end');
+      expect(row.heading - row.row, `${route}: "${row.words}" is not at the top of its row`).toBeLessThanOrEqual(8);
+      expect(row.heading, `${route}: "${row.words}" starts below its introduction`).toBeLessThanOrEqual(row.other + 1);
+    }
+  }
+  expect(heads).toBeGreaterThanOrEqual(12);
+  // The page that showed it: at 1440 by 900 "Psychotherapy" is on the first screen, with its copy beside it.
+  await page.goto('/treatment/');
+  await page.evaluate(() => document.fonts.ready);
+  const heading = await page.locator('#psychotherapy h2').boundingBox();
+  const copy = await page.locator('#psychotherapy .reference-head p').first().boundingBox();
+  expect(heading.y + heading.height).toBeLessThanOrEqual(900);
+  expect(heading.y).toBeLessThanOrEqual(copy.y + 1);
+});
+
+test('reference lists: every item is stacked, the last odd item keeps to the first column, and each list ends with one rule', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  let lists = 0;
+  let odd = 0;
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.locator('.reference-list').evaluateAll((els) => els.map((el) => {
+      const rule = (node, side) => (node && parseFloat(getComputedStyle(node)[`border${side}Width`]) > 0 ? 1 : 0);
+      const box = el.getBoundingClientRect();
+      const items = [...el.children];
+      const last = items[items.length - 1];
+      const words = document.createRange();
+      words.selectNodeContents(last);
+      const next = el.nextElementSibling;
+      return {
+        label: el.className,
+        // dt above dd, in every item.
+        sideBySide: items.filter((item) => item.querySelector(':scope > dt') && item.querySelector(':scope > dd').getBoundingClientRect().top < item.querySelector(':scope > dt').getBoundingClientRect().bottom - 1).length,
+        flipped: items.filter((item) => getComputedStyle(item).gridTemplateColumns.includes('subgrid')).length,
+        odd: items.length % 2 === 1 && getComputedStyle(el).gridTemplateColumns.split(' ').length === 2,
+        lastSpans: last.getBoundingClientRect().width >= box.width - 2,
+        lastWords: words.getBoundingClientRect().right - box.left,
+        half: box.width / 2,
+        em34: 34 * parseFloat(getComputedStyle(last).fontSize),
+        closing: rule(el, 'Bottom') + (next && next.getBoundingClientRect().top - box.bottom < 40 ? rule(next, 'Top') : 0),
+      };
+    }));
+    for (const list of found) {
+      lists += 1;
+      const where = `${route}: ${list.label}`;
+      expect(list.sideBySide, `${where}: an item sets its term beside its description`).toBe(0);
+      expect(list.flipped, `${where}: an item is laid out on a subgrid`).toBe(0);
+      expect(list.closing, `${where}: closing rules`).toBe(1);
+      if (list.odd) {
+        odd += 1;
+        expect(list.lastSpans, `${where}: the last item should close both columns`).toBe(true);
+        expect(list.lastWords, `${where}: the last item's words run past the first column`).toBeLessThanOrEqual(Math.min(list.half, list.em34) + 1);
+      }
+    }
+  }
+  expect(lists).toBeGreaterThanOrEqual(10);
+  expect(odd).toBeGreaterThanOrEqual(4);
+});
+
+test('every email link has the privacy note beside it', async ({ page }) => {
+  let links = 0;
+  for (const route of routes) {
+    await page.goto(route);
+    const found = await page.locator('a[href^="mailto:"]').evaluateAll((els) => els.map((el) => {
+      // The note sits in the same block as the link: its list, its card, or at the widest its section.
+      // The note sits in the same block as the link: within four steps up from it (its row, its list, its card).
+      const section = el.closest('section, footer');
+      let near = null;
+      for (let node = el.parentElement, step = 0; node && step < 4 && !near; node = node.parentElement, step += 1) near = node.querySelector('.privacy-note');
+      const note = near ?? section.querySelector('.privacy-note');
+      return { words: el.textContent.trim(), where: section?.id || section?.className || '', near: Boolean(near), note: note ? note.textContent.replace(/\s+/g, ' ').trim() : null };
+    }));
+    for (const link of found) {
+      links += 1;
+      expect(link.note, `${route}: "${link.words}" (${link.where}) has no privacy note`).toBe("Please don't include medical, legal, or FAA case details by email. We'll arrange a secure way to share records.");
+      expect(link.near, `${route}: the note for "${link.words}" (${link.where}) is not beside it`).toBe(true);
+    }
+  }
+  expect(links).toBeGreaterThanOrEqual(10);
+});
+
+test('768 to 859px: "Larger text" keeps the audience row, the links wrap, and the button stays under the finger', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const width of [768, 800, 859]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4321/about/');
+    await page.evaluate(() => document.fonts.ready);
+    const toggle = page.locator('.utility [data-text-size]');
+    const measure = () => page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const label = box(document.querySelector('#utility-label'));
+      const links = [...document.querySelectorAll('.utility-nav a')].map(box);
+      const sameRow = links.filter((link) => Math.abs(link.top - links[0].top) < 2);
+      return { labelGap: links[0].left - label.right, linkGap: sameRow.length > 1 ? sameRow[1].left - sameRow[0].right : 0, rows: new Set(links.map((link) => Math.round(link.top))).size, button: box(document.querySelector('.utility [data-text-size]')).toJSON(), buttonRight: box(document.querySelector('.utility [data-text-size]')).right, rowRight: box(document.querySelector('.utility-inner')).right, linksRight: Math.max(...links.map((link) => link.right)), pageWidth: document.documentElement.scrollWidth, small: links.filter((link) => link.height < 43.5).length };
+    });
+    const before = await measure();
+    expect(before.rows, `${width}px: one line at the standard size`).toBe(1);
+    expect(before.labelGap, `${width}px: "Information for" needs a clear gap`).toBeGreaterThanOrEqual(before.linkGap + 6);
+    const finger = { x: before.button.x + before.button.width / 2, y: before.button.y + before.button.height / 2 };
+    await page.mouse.click(finger.x, finger.y);
+    await expect(page.locator('html')).toHaveClass(/text-large/);
+    const after = await measure();
+    const state = `${width}px, larger text`;
+    await expect(page.locator('.utility'), state).toBeVisible();
+    for (const name of ['Patients & Families', 'Physicians', 'Attorneys', 'Pilots & ATC']) await expect(page.locator('.utility').getByRole('link', { name }), state).toBeVisible();
+    await expect(page.locator('.site-header .actions [data-text-size]'), state).toBeHidden();
+    // The button is still under the point that was pressed, so a second press turns it off again.
+    expect(finger.x > after.button.x && finger.x < after.button.x + after.button.width && finger.y > after.button.y && finger.y < after.button.y + after.button.height, `${state}: the button moved away`).toBe(true);
+    await page.mouse.click(finger.x, finger.y);
+    await expect(page.locator('html')).not.toHaveClass(/text-large/);
+    await page.mouse.click(finger.x, finger.y);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    // Nothing runs off the screen or under the button.
+    expect(after.pageWidth, state).toBeLessThanOrEqual(width);
+    expect(after.linksRight, `${state}: the links run under the button`).toBeLessThanOrEqual(after.button.x);
+    expect(after.buttonRight, state).toBeLessThanOrEqual(after.rowRight + 0.5);
+    expect(after.small, `${state}: links under 44px`).toBe(0);
+    expect(after.labelGap, state).toBeGreaterThanOrEqual(after.linkGap + 6);
+    await context.close();
+  }
+});
+
+test('her credentials are never broken mid-token: "ABPP-CN" stays on one line everywhere', async ({ browser }, testInfo) => {
+  test.skip(isMobile(testInfo), 'sets its own viewports');
+  for (const [width, large] of [[320, true], [390, true], [390, false], [1440, false]]) {
+    const context = await browser.newContext({ viewport: { width, height: 844 } });
+    if (large) await context.addInitScript((key) => localStorage.setItem(key, 'large'), STORAGE_KEY);
+    const page = await context.newPage();
+    let seen = 0;
+    for (const route of routes) {
+      await page.goto(`http://localhost:4321${route}`);
+      await page.evaluate(() => document.fonts.ready);
+      const broken = await page.evaluate(() => {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const out = { seen: 0, broken: [] };
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.parentElement.closest('script, style, noscript')) continue;
+          for (const match of node.data.matchAll(/ABPP-CN|PhD,/g)) {
+            out.seen += 1;
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            const lines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+            const whole = getComputedStyle(node.parentElement).whiteSpace === 'nowrap';
+            if (lines.size > 1 || (match[0] === 'ABPP-CN' && !whole)) out.broken.push(node.parentElement.closest('p, h1, li, dd, figcaption, span')?.textContent.trim().slice(0, 60));
+          }
+        }
+        return out;
+      });
+      seen += broken.seen;
+      expect(broken.broken, `${route} at ${width}px${large ? ', larger text' : ''}`).toEqual([]);
+    }
+    expect(seen).toBeGreaterThanOrEqual(10);
+    await context.close();
+  }
+});
+
+test('FAA "For AMEs": the phone and fax numbers share a line', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.goto('/faa/');
+  await page.evaluate(() => document.fonts.ready);
+  const tops = await page.locator('.ame-contacts dd').evaluateAll((els) => els.map((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el.querySelector('a') ?? el);
+    const rects = [...range.getClientRects()];
+    return { top: Math.round(rects[0].top), height: el.getBoundingClientRect().height };
+  }));
+  expect(tops.length).toBe(2);
+  expect(Math.abs(tops[0].top - tops[1].top)).toBeLessThanOrEqual(1);
+  for (const item of tops) expect(item.height).toBeGreaterThanOrEqual(44);
+});
+
+test('no two rules are pinched together between sections', async ({ page }, testInfo) => {
+  test.skip(isMobile(testInfo), 'desktop project only');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    // Where a paper section follows a paper section it draws a rule along its top. Nothing in the
+    // section before may end with a rule of its own within 120px of it.
+    const pinched = await page.locator('main .section.tone-paper + .section.tone-paper:not(.seamless)').evaluateAll((els) => els.map((el) => {
+      const seam = el.querySelector(':scope > .container').getBoundingClientRect().top;
+      const before = el.previousElementSibling;
+      const near = [...before.querySelectorAll('*')].filter((node) => {
+        const style = getComputedStyle(node);
+        const box = node.getBoundingClientRect();
+        if (!box.width || !box.height) return false;
+        // A rule, not a frame: a line along the top or the foot only.
+        if (parseFloat(style.borderLeftWidth) > 0 || box.width < 200) return false;
+        return (parseFloat(style.borderBottomWidth) > 0 && seam - box.bottom < 120) || (parseFloat(style.borderTopWidth) > 0 && seam - box.top < 120);
+      });
+      return near.length ? `${before.id} → ${el.id}: ${near[0].className || near[0].tagName}` : null;
+    }).filter(Boolean));
+    expect(pinched, route).toEqual([]);
+  }
 });

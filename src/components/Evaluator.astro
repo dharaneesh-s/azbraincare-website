@@ -11,6 +11,7 @@ import { withBase } from '../lib/url';
 import { countWord } from '../lib/words';
 import External from './External.astro';
 import Icon from './Icon.astro';
+import PrivacyNote from './PrivacyNote.astro';
 
 interface Props {
   /** Show the National Provider Identifier (physicians, FAA). */
@@ -107,6 +108,7 @@ const publicationCount = countWord(publications.length, true);
                   <Icon name="mail" />Request the CV by email
                 </a>
               </p>
+              <PrivacyNote />
             </dd>
           </div>
         )}

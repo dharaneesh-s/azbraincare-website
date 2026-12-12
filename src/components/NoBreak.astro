@@ -1,0 +1,12 @@
+---
+// A sentence that carries her credentials. "ABPP-CN" has a hyphen, and a
+// browser may end a line at it; here each set of letters after her name is
+// kept whole, so a line never ends "ABPP-" and starts "CN".
+interface Props {
+  text: string;
+}
+
+const parts = Astro.props.text.split(/(PhD,|ABPP-CN)/);
+---
+
+{parts.map((part, index) => (index % 2 ? <span class="nowrap">{part}</span> : part))}

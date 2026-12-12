@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo-mark-on-ink.png';
 import Horizon from './Horizon.astro';
+import NoBreak from './NoBreak.astro';
 import { site, practice, audiences } from '../data/site';
 import { withBase } from '../lib/url';
 
@@ -19,7 +20,7 @@ const year = new Date().getFullYear();
           {site.name}
         </p>
         <p class="note">
-          The neuropsychology practice of {clinician.displayName}.
+          The neuropsychology practice of <NoBreak text={clinician.displayName} />.
         </p>
         <address class="note">
           {address.street}, {address.suite}<br />

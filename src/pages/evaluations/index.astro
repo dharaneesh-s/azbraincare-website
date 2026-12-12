@@ -375,9 +375,6 @@ const reportContents = [
   }
 
   .after-list {
-    margin-top: var(--space-2);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--rule);
     max-width: none;
   }
 
@@ -397,6 +394,11 @@ const reportContents = [
   /* ---------- Preparing ---------- */
   /* Six things to do, two by two; then the two facts of the day itself,
      closing the list between a strong rule and a light one. */
+  /* The strong rule of the two facts under it closes this list. */
+  .prep {
+    border-bottom: 0;
+  }
+
   .prep p {
     margin-top: var(--space-1);
     color: var(--text-soft);
@@ -520,7 +522,7 @@ const reportContents = [
 
     .report {
       grid-template-columns: 7fr 5fr;
-      align-items: end;
+      align-items: start;
     }
   }
 
@@ -529,7 +531,7 @@ const reportContents = [
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--col-gap);
-      align-items: end;
+      align-items: baseline;
     }
 
     .section-head h2 {
@@ -545,7 +547,7 @@ const reportContents = [
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--col-gap);
-      align-items: end;
+      align-items: baseline;
     }
 
     .process-head h2 {

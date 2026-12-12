@@ -110,25 +110,25 @@ export const audiences: { label: string; href: string; blurb: string; linkLabel:
   {
     label: 'Patients & Families',
     href: '/patients/',
-    blurb: 'What an evaluation involves, how to prepare, and what to bring to your first visit.',
+    blurb: 'How to prepare, and what to bring to your first visit.',
     linkLabel: 'Information for patients',
   },
   {
     label: 'Physicians',
     href: '/physicians/',
-    blurb: 'When a neuropsychological referral helps, how to send one, and what you receive back.',
+    blurb: 'When a referral helps, how to send one, and what you receive back.',
     linkLabel: 'Information for physicians',
   },
   {
     label: 'Attorneys',
     href: '/forensic/',
-    blurb: 'Independent forensic neuropsychological evaluation and records review for legal matters.',
+    blurb: 'Independent forensic evaluation and records review for legal matters.',
     linkLabel: 'Information for attorneys',
   },
   {
     label: 'Pilots & ATC',
     href: '/faa/',
-    blurb: 'FAA-required psychological and neuropsychological evaluations, conducted in person.',
+    blurb: 'FAA-required evaluations for pilots and controllers, conducted in person.',
     linkLabel: 'Information for pilots and controllers',
   },
 ];

@@ -270,6 +270,13 @@ a:hover {
   color: var(--white);
 }
 
+/* A longer label wraps rather than running off a narrow screen. */
+.button--wrap {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
 .button--quiet {
   background: transparent;
   border-color: var(--ink);
@@ -443,10 +450,18 @@ a:hover {
 }
 
 /* Two columns of ruled items. Each item draws its own top rule, so the rows
-   line up across the gap; the first row carries the strong rule. */
+   line up across the gap; the first row carries the strong rule, and the
+   list closes itself with one rule along its foot. Every item is stacked,
+   its term above its description. */
 .reference-list {
   display: grid;
   column-gap: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A note under a list: the list's own rule is the line between them. */
+.after-list {
+  margin-top: var(--space-4);
 }
 
 .reference-list > * {
@@ -482,6 +497,10 @@ a:hover {
   color: var(--text);
 }
 
+.tone-ink .reference-list {
+  border-bottom-color: var(--rule-on-ink);
+}
+
 .tone-ink .reference-list > * {
   border-top-color: var(--rule-on-ink);
 }
@@ -493,7 +512,9 @@ a:hover {
 @media (min-width: 64rem) {
   .reference-head {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: end;
+    /* The heading stays at the top left; the first line of the introduction
+       shares its baseline. */
+    align-items: baseline;
   }
 
   .reference-head > :is(h2, h3) {
@@ -518,21 +539,12 @@ a:hover {
     border-top-color: var(--rule-strong);
   }
 
-  /* An odd number of items: the last one takes the whole row and closes the
-     list, its term in the left column and its description in the right, so
-     no list ends beside an empty cell. */
+  /* An odd number of items: the last one takes the whole row, so its rule
+     closes both columns and no list ends beside an empty cell. Its words
+     keep to the first column's width, stacked like every other item. */
   .reference-list > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
-  }
-
-  .reference-list > div:last-child:nth-child(odd) {
-    display: grid;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-  }
-
-  .reference-list > div:last-child:nth-child(odd) > dd {
-    margin-top: 0;
+    padding-right: calc(50% + 1.25rem);
   }
 
   .tone-ink .reference-list > :nth-child(2) {
