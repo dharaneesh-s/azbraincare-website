@@ -10,7 +10,7 @@ How to use this list: each row gives the page, the wording as it stands, and a q
 
 ## LAUNCH BLOCKER — please answer this before the site goes live
 
-**Parking (item 116, in the last table of this list).** The site tells patients to "Park in the “1-hour visitor” spaces on the ground floor of the parking garage", and the same pages say "An evaluation usually takes four to six hours." The two do not fit together. The site has not been changed, because only you know the answer: **1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation?**
+**Parking (item 116, in the last table of this list).** The site tells patients to "Park in the “1-hour visitor” spaces on the ground floor of the parking garage", and the same pages say "An evaluation usually takes three to six hours." The two do not fit together. The site has not been changed, because only you know the answer: **1-hour visitor spaces vs 3–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation?**
 
 ## Please answer soon — the Treatment page (item 121)
 
@@ -227,7 +227,7 @@ This round was the last tidy before you see the site. No fact was added; every l
 
 | # | Where | Current website wording | Question for Dr. Perumparaichallai |
 |---|---|---|---|
-| 116 | **LAUNCH BLOCKER.** Home, Patients, Evaluations and Contact pages, and the printed visit sheet — parking | The site tells patients: "Park in the “1-hour visitor” spaces on the ground floor of the parking garage." The same pages say "An evaluation usually takes four to six hours." The two do not fit together, and the site has not been changed, because only you know the answer. | 1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation? Please give the exact instruction you want patients to read (where to park, for how long, and whether the office validates). |
+| 116 | **LAUNCH BLOCKER.** Home, Patients, Evaluations and Contact pages, and the printed visit sheet — parking | The site tells patients: "Park in the “1-hour visitor” spaces on the ground floor of the parking garage." The same pages say "An evaluation usually takes three to six hours." The two do not fit together, and the site has not been changed, because only you know the answer. | 1-hour visitor spaces vs 3–6 hour evaluation — which parking should patients use for a full-day evaluation? Is there validation? Please give the exact instruction you want patients to read (where to park, for how long, and whether the office validates). |
 | 117 | Home, Patients and Contact pages — directions (replaces the labels in item 112) | The button now reads "Plan a route in Google Maps" and the link "View the address in Google Maps", so each says what it does before it is pressed. The line under them is unchanged. | Acceptable? |
 | 118 | Home page — the four audience cards | Each card's line is shorter. Patients & Families: "How to prepare, and what to bring to your first visit." Physicians: "When a referral helps, how to send one, and what you receive back." Attorneys: "Independent forensic evaluation and records review for legal matters." Pilots & ATC: "FAA-required evaluations for pilots and controllers, conducted in person." On a wide screen the cards now sit in two rows of two beside your portrait, so all four are on the first screen. | Acceptable? |
 | 119 | Patients page — print button | The button now reads "Print your visit sheet (one page)". | Acceptable? |

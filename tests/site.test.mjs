@@ -1313,7 +1313,7 @@ test('the parking question is flagged for the owner as a launch blocker, and the
   const doc = readFileSync(fileURLToPath(new URL('../docs/content-confirmation.md', import.meta.url)), 'utf8');
   const row = doc.split('\n').find((line) => /^\|\s*\d+\s*\|/.test(line) && line.includes('LAUNCH BLOCKER'));
   assert.ok(row, 'no numbered checklist row is marked LAUNCH BLOCKER');
-  assert.match(row, /1-hour visitor spaces vs 4–6 hour evaluation — which parking should patients use for a full-day evaluation\?/);
+  assert.match(row, /1-hour visitor spaces vs 3–6 hour evaluation — which parking should patients use for a full-day evaluation\?/);
   assert.match(row, /validation/i);
   assert.ok(doc.indexOf('LAUNCH BLOCKER') < doc.indexOf('## FAA evaluations page'), 'the blocker should also be called out at the top of the checklist');
   for (const route of ['/', '/patients/', '/contact/', '/evaluations/']) {
