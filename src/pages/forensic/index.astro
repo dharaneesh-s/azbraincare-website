@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Evaluator from '../../components/Evaluator.astro';
+import EvaluatorSummary from '../../components/EvaluatorSummary.astro';
 import PageNav from '../../components/PageNav.astro';
 import { site } from '../../data/site';
 
@@ -75,6 +76,14 @@ const deliverables = [
   },
 ];
 
+// Each fact restates a sentence further down the page; none is new.
+const glance = [
+  { term: 'Role', detail: 'Independent evaluator' },
+  { term: 'Examination', detail: 'In person in Phoenix' },
+  { term: 'Records', detail: 'Reviewed before the examination' },
+  { term: 'Testimony', detail: 'Deposition and trial, on request' },
+];
+
 const sections = [
   { label: 'Scope of work', href: '#scope' },
   { label: 'How to retain', href: '#retain' },
@@ -95,9 +104,24 @@ const sections = [
     title="Forensic neuropsychological evaluation"
     lede={`Independent evaluation for legal matters by ${clinician.name}, ${clinician.postnominals}, board certified in clinical neuropsychology.`}
     actions
-  />
+  >
+    <EvaluatorSummary slot="aside" />
+  </PageHero>
 
   <PageNav items={sections} />
+
+  <div class="container">
+    <dl class="fact-row glance">
+      {
+        glance.map((item) => (
+          <div>
+            <dt class="label">{item.term}</dt>
+            <dd>{item.detail}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 
   <Section id="independence" tone="ink">
     <div class="principle">
@@ -270,6 +294,13 @@ const sections = [
 </BaseLayout>
 
 <style>
+  /* ---------- At a glance ---------- */
+  /* Directly under the page links, which already draw a rule. */
+  .glance {
+    border-top: 0;
+    border-bottom: 0;
+  }
+
   /* ---------- Independence ---------- */
   .principle {
     max-width: 58rem;
@@ -309,7 +340,7 @@ const sections = [
 
   .rows dd {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 38em;
   }
 
@@ -319,7 +350,7 @@ const sections = [
   }
 
   .pairs dd {
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   /* ---------- Retain ---------- */
@@ -374,7 +405,7 @@ const sections = [
   .retain p {
     margin-top: var(--space-2);
     max-width: 36em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   /* ---------- Deliverables ---------- */
@@ -392,7 +423,7 @@ const sections = [
   .deliverables p {
     margin-top: var(--space-3);
     max-width: 34em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   /* ---------- Test security ---------- */
@@ -404,7 +435,7 @@ const sections = [
 
   .muted {
     max-width: 36em;
-    color: var(--text-muted);
+    color: var(--text-soft);
   }
 
   @media (min-width: 40rem) {
@@ -412,7 +443,6 @@ const sections = [
       grid-template-columns: 14rem 1fr;
       align-items: baseline;
     }
-
   }
 
   @media (min-width: 48rem) {

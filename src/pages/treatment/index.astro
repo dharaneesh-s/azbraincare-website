@@ -224,7 +224,7 @@ const memoryCauses = [
 
   .service-list p {
     margin-top: var(--space-2);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 26em;
   }
 
@@ -328,7 +328,7 @@ const memoryCauses = [
   }
 
   .clinic dd {
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 40em;
   }
 
@@ -345,9 +345,15 @@ const memoryCauses = [
     }
 
     .service-list li {
-      padding: var(--space-5) var(--space-6) var(--space-6);
+      padding: var(--space-5) var(--space-5) var(--space-6);
       border-bottom: 0;
       border-left: 1px solid var(--rule);
+    }
+
+    /* Three columns have to hold "Neurorehabilitation" whole, at either
+       text size, on the narrowest tablet. */
+    .service-list a {
+      font-size: min(var(--step-2), 3.1vw);
     }
 
     .service-list li:first-child {

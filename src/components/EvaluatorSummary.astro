@@ -1,0 +1,90 @@
+---
+// The evaluator at a glance, for the top of a page: face, name, board
+// certification, license and the link that verifies the certification.
+// The same verified facts as Evaluator.astro, which gives them in full.
+import { Picture } from 'astro:assets';
+import { site } from '../data/site';
+
+const { clinician } = site;
+---
+
+<div class="summary">
+  <figure class="face">
+    <Picture
+      src={clinician.portrait}
+      formats={['avif', 'webp']}
+      widths={[128, 256, 384]}
+      sizes="8rem"
+      width={384}
+      height={480}
+      fit="cover"
+      position="top"
+      loading="eager"
+      alt={`Dr. ${clinician.name}`}
+    />
+  </figure>
+  <div class="who">
+    <p class="label">The evaluator</p>
+    <p class="name">{clinician.name}, PhD, <span class="nowrap">ABPP-CN</span></p>
+    <ul class="list-plain facts">
+      <li>Board certified in clinical neuropsychology (ABPP)</li>
+      <li>Licensed psychologist, {clinician.license}</li>
+    </ul>
+    <p class="verify-links">
+      <a href={clinician.abppUrl} rel="noopener noreferrer">Verify board certification</a>
+    </p>
+  </div>
+</div>
+
+<style>
+  .summary {
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .face :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+
+  .name {
+    margin-top: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    line-height: 1.2;
+    letter-spacing: -0.008em;
+  }
+
+  .facts {
+    margin-top: var(--space-2);
+    color: var(--text-soft);
+    line-height: 1.4;
+  }
+
+  .facts li + li {
+    margin-top: var(--space-1);
+  }
+
+  @media (min-width: 30rem) {
+    .summary {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--space-5);
+    }
+  }
+
+  /* In the hero's right-hand column the block is narrow: the portrait
+     stands above the words until there is room beside it. */
+  @media (min-width: 64rem) and (max-width: 84.99rem) {
+    .summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .face {
+      width: 8rem;
+    }
+  }
+</style>

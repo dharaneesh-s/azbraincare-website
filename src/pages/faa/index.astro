@@ -31,6 +31,7 @@ const glance = [
 ];
 
 const sections = [
+  { label: 'Will the FAA accept it?', href: '#accept' },
   { label: 'The evaluator', href: '#evaluator' },
   { label: 'Evaluations provided', href: '#evaluations' },
   { label: 'How it works', href: '#steps' },
@@ -185,6 +186,17 @@ const conduct = [
         ))
       }
     </dl>
+
+    {/* The first thing a pilot asks. Wording is item 1 of the owner's
+        checklist: it makes no claim about FAA recognition. */}
+    <aside class="accept" id="accept" aria-labelledby="accept-heading">
+      <h2 id="accept-heading">Will the FAA accept an evaluation from this office?</h2>
+      <p>
+        For some evaluations the FAA says what kind of evaluator it will accept, and your letter may state the
+        requirement. Read that part of the letter to us when you call. The office will confirm before scheduling
+        whether an evaluation here meets it.
+      </p>
+    </aside>
   </div>
 
   <Section id="evaluator">
@@ -195,14 +207,6 @@ const conduct = [
           {clinician.shortName} is a board-certified clinical neuropsychologist, licensed in Arizona. In an FAA
           evaluation she acts as an independent evaluator, not as your treating provider.
         </p>
-        <div class="accept">
-          <h3>Will the FAA accept an evaluation from this office?</h3>
-          <p>
-            For some evaluations the FAA says what kind of evaluator it will accept, and your letter may state the
-            requirement. Read that part of the letter to us when you call. The office will confirm before scheduling
-            whether an evaluation here meets it.
-          </p>
-        </div>
       </div>
       <div class="split-body">
         <Evaluator npi />
@@ -395,19 +399,27 @@ const conduct = [
     border-top: 0;
   }
 
-  /* ---------- Evaluator ---------- */
+  /* ---------- The first question ---------- */
   .accept {
-    padding-left: var(--space-5);
-    border-left: 2px solid var(--clay);
+    display: grid;
+    gap: var(--space-4) var(--col-gap);
+    margin-top: var(--space-6);
+    padding: var(--space-5);
+    border-left: 3px solid var(--clay);
+    border-radius: var(--radius);
+    background: var(--stone);
+    scroll-margin-top: 9rem;
   }
 
-  .accept h3 {
-    font-size: var(--step-1);
-    line-height: 1.25;
+  .accept h2 {
+    max-width: 16em;
+    font-size: min(var(--step-3), 9.7vw);
   }
 
   .accept p {
-    margin-top: var(--space-2);
+    max-width: 34em;
+    font-size: var(--step-1);
+    line-height: 1.5;
   }
 
   /* ---------- Lists ---------- */
@@ -438,7 +450,7 @@ const conduct = [
 
   .rows dd {
     margin-top: var(--space-1);
-    color: var(--text-muted);
+    color: var(--text-soft);
     max-width: 38em;
   }
 
@@ -600,6 +612,12 @@ const conduct = [
     .ame {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       padding: var(--space-7);
+    }
+
+    .accept {
+      grid-template-columns: 5fr 6fr;
+      align-items: center;
+      padding: var(--space-6) var(--space-7);
     }
 
     .ame-head {
