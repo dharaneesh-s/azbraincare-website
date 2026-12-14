@@ -8,3 +8,6 @@ test-results/
 playwright-report/
 .claude/settings.local.json
 dist-base/
+
+# Owner-confirmation checklist: private, kept only on the maintainer's machine
+docs/content-confirmation.md
